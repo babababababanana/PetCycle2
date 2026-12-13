@@ -1,4 +1,5 @@
 import { defineConfig } from 'vite'
+import { fileURLToPath } from 'node:url'
 import { devtools } from '@tanstack/devtools-vite'
 
 import { tanstackStart } from '@tanstack/react-start/plugin/vite'
@@ -9,13 +10,24 @@ import { nitro } from 'nitro/vite'
 import { VitePWA } from 'vite-plugin-pwa'
 
 const config = defineConfig({
-  resolve: { tsconfigPaths: true },
+  publicDir: '../public',
+  resolve: {
+    tsconfigPaths: true,
+    dedupe: ['react', 'react-dom'],
+    alias: [
+      {
+        find: /^lucide-react$/,
+        replacement: fileURLToPath(
+          new URL(
+            './node_modules/lucide-react/dist/esm/lucide-react.js',
+            import.meta.url,
+          ),
+        ),
+      },
+    ],
+  },
+  server: { fs: { allow: ['..'] } },
   plugins: [
-    devtools(),
-    nitro({ rollupConfig: { external: [/^@sentry\//] } }),
-    tailwindcss(),
-    tanstackStart(),
-    viteReact(),
     VitePWA({
       outDir: '.output/public', // Matches where Nitro v3 outputs static client files
       registerType: 'autoUpdate',
@@ -32,18 +44,18 @@ const config = defineConfig({
         start_url: '/',
         icons: [
           {
-            src: '/pwa-192x192.png',
+            src: '/images/petcycle-logo-512.png',
             sizes: '192x192',
             type: 'image/png',
           },
           {
-            src: '/pwa-512x512.png',
+            src: '/images/petcycle-logo-512.png',
             sizes: '512x512',
             type: 'image/png',
             purpose: 'any',
           },
           {
-            src: '/pwa-512x512.png',
+            src: '/images/petcycle-logo-512.png',
             sizes: '512x512',
             type: 'image/png',
             purpose: 'maskable',
@@ -58,6 +70,11 @@ const config = defineConfig({
         type: 'module',
       },
     }),
+    devtools(),
+    nitro({ rollupConfig: { external: [/^@sentry\//] } }),
+    tailwindcss(),
+    tanstackStart(),
+    viteReact(),
   ],
 })
 

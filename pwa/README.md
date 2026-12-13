@@ -1,6 +1,10 @@
-Welcome to your new TanStack Start app!
+# PetCycle PWA
 
-# Getting Started
+PetCycle’s installable TanStack Start app lives in this directory. The home page
+contains the PetCycle landing experience and an interactive recycling-machine
+demo. From this directory, start it with:
+
+## Getting Started
 
 To run this application:
 

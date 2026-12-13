@@ -4,6 +4,41 @@
 
 @import 'tw-animate-css';
 
+@source "../../src/components";
+
+@font-face {
+  font-family: 'Atma';
+  src: url('/fonts/Atma-Bold.ttf') format('truetype');
+  font-weight: 700;
+  font-display: swap;
+}
+
+.font-atma {
+  font-family: 'Atma', cursive;
+}
+
+.text-gradient-brand {
+  display: inline-block;
+  width: fit-content;
+  background: linear-gradient(90deg, #a32801 0%, #00b46b 100%);
+  color: transparent;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.animate-fadeIn {
+  animation: petcycle-fade-in 220ms ease-out both;
+}
+
+@keyframes petcycle-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
 @custom-variant dark (&:is(.dark *));
 
 :root {
@@ -222,15 +257,17 @@ body::after {
   mask-image: radial-gradient(circle at 50% 30%, black, transparent 78%);
 }
 
-a {
-  color: var(--lagoon-deep);
-  text-decoration-color: rgba(50, 143, 151, 0.4);
-  text-decoration-thickness: 1px;
-  text-underline-offset: 2px;
-}
+@layer base {
+  a {
+    color: var(--lagoon-deep);
+    text-decoration-color: rgba(50, 143, 151, 0.4);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 2px;
+  }
 
-a:hover {
-  color: #246f76;
+  a:hover {
+    color: #246f76;
+  }
 }
 
 code {
