@@ -3,13 +3,11 @@
 import { useEffect, useRef, useState } from "react";
 import { Check, Coins, Play, Sparkles } from "lucide-react";
 import {
-  PET_AD_FOOD_BUNDLES,
   PET_FOOD_ITEMS,
   PET_FOOD_PACKS,
   PET_STORE_ITEMS,
 } from "@/lib/pet-game";
 import type {
-  PetAdFoodBundleId,
   PetFoodId,
   PetFoodPackId,
   PetGameProgress,
@@ -23,7 +21,6 @@ interface PetStoreProps {
   onEquip: (itemId: string) => boolean;
   onPurchaseFood: (foodId: PetFoodId) => boolean;
   onPurchaseFoodPack: (packId: PetFoodPackId) => boolean;
-  onExchangeAdFoodBundle: (bundleId: PetAdFoodBundleId) => boolean;
   onEarnAdCredit: () => boolean;
   initialCategory?: PetStoreCategory | "food" | "all";
 }
@@ -60,7 +57,6 @@ export default function PetStore({
   onEquip,
   onPurchaseFood,
   onPurchaseFoodPack,
-  onExchangeAdFoodBundle,
   onEarnAdCredit,
   initialCategory = "all",
 }: PetStoreProps) {
@@ -129,25 +125,12 @@ export default function PetStore({
 
   return (
     <div className="space-y-4 pb-5">
-      <div className="flex items-center justify-between gap-3 text-[#143b2f]">
+      <div className="text-[#143b2f]">
         <div>
           <div className="text-sm font-extrabold">Pet store</div>
           <div className="text-[10px] text-slate-500">
             Exchange points, collect food, and find room items.
           </div>
-        </div>
-        <div className="flex shrink-0 items-center gap-2 text-[10px] font-bold">
-          <span className="inline-flex items-center gap-1 text-emerald-800">
-            <Coins className="h-3 w-3" />
-            {progress.recyclingPoints}
-          </span>
-          <span className="inline-flex items-center gap-1 text-violet-800">
-            <Sparkles className="h-3 w-3" />
-            {progress.adCredits}
-          </span>
-          <span className="inline-flex items-center gap-1 text-orange-800">
-            🥣 {progress.foodServings}
-          </span>
         </div>
       </div>
 
@@ -162,7 +145,7 @@ export default function PetStore({
       </button>
 
       <div
-        className="grid grid-cols-6 gap-1 rounded-xl bg-slate-200/70 p-1"
+        className="flex gap-1 overflow-x-auto rounded-xl bg-slate-200/70 p-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
         role="tablist"
         aria-label="Pet store categories"
       >
@@ -173,7 +156,7 @@ export default function PetStore({
             role="tab"
             aria-selected={activeCategory === category.id}
             onClick={() => setActiveCategory(category.id)}
-            className={`flex min-h-12 flex-col items-center justify-center gap-0.5 rounded-lg px-0.5 text-[8px] font-bold transition ${
+            className={`flex min-h-12 min-w-max shrink-0 flex-col items-center justify-center gap-0.5 whitespace-nowrap rounded-lg px-2.5 text-[9px] font-bold transition ${
               activeCategory === category.id
                 ? "bg-white text-[#143b2f] shadow-sm"
                 : "text-slate-500"
@@ -223,6 +206,14 @@ export default function PetStore({
           <div className="grid grid-cols-2 gap-2">
             {foods.map((food) => {
               const balance = progress[food.currency];
+              const currencyLabel =
+                food.currency === "adCredits"
+                  ? food.cost === 1
+                    ? "ad credit"
+                    : "ad credits"
+                  : food.cost === 1
+                    ? "point"
+                    : "points";
               return (
                 <article
                   key={food.id}
@@ -253,7 +244,7 @@ export default function PetStore({
                     }
                     className="mt-2 rounded-full bg-emerald-800 px-2 py-2 text-[9px] font-bold text-white disabled:opacity-40"
                   >
-                    {food.cost} {food.currency === "adCredits" ? "ad credits" : "points"}
+                    {food.cost} {currencyLabel}
                     {" · "}Get {food.servings}
                   </button>
                 </article>
@@ -290,34 +281,6 @@ export default function PetStore({
           <p className="mt-2 text-[9px] text-slate-500">
             Prototype only: no payment is processed.
           </p>
-        </section>
-      )}
-
-      {showMoneyPacks && (
-        <section className="rounded-2xl bg-violet-50/80 p-3">
-          <h2 className="text-xs font-extrabold text-[#143b2f]">
-            Trade ad credits for food
-          </h2>
-          <div className="mt-2 grid grid-cols-3 gap-1.5">
-            {PET_AD_FOOD_BUNDLES.map((bundle) => (
-              <button
-                key={bundle.id}
-                type="button"
-                disabled={isLoading || progress.adCredits < bundle.adCredits}
-                onClick={() =>
-                  setActionMessage(
-                    onExchangeAdFoodBundle(bundle.id),
-                    `${bundle.foodServings} food ${bundle.foodServings === 1 ? "serving" : "servings"} added to your tray.`
-                  )
-                }
-                className="rounded-xl bg-white px-1 py-2 text-center text-[9px] font-bold text-violet-900 disabled:opacity-40"
-              >
-                {bundle.adCredits} credits
-                <br />
-                {bundle.foodServings} food
-              </button>
-            ))}
-          </div>
         </section>
       )}
 

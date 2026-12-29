@@ -100,6 +100,8 @@ export interface PetGameProgress {
   adCredits: number;
   foodServings: number;
   foodInventory: Record<PetFoodId, number>;
+  petCondition: PetCondition;
+  lastConditionCheckDate: string | null;
   streakDays: number;
   lastFedDate: string | null;
   happiness: number;
@@ -114,7 +116,15 @@ export interface PetGameProgress {
 
 export type PetColor = "peach" | "mint" | "lilac" | "sky";
 
-export type PetFoodId = "kibble" | "fish" | "veggie-treat" | "berry-bites";
+export type PetFoodId =
+  | "kibble"
+  | "fish"
+  | "veggie-treat"
+  | "berry-bites"
+  | "comfort-soup"
+  | "sunny-stew";
+
+export type PetCondition = "healthy" | "sick" | "starving";
 
 export interface PetFoodItem {
   id: PetFoodId;
@@ -124,6 +134,7 @@ export interface PetFoodItem {
   currency: "recyclingPoints" | "adCredits";
   cost: number;
   servings: number;
+  effect?: "recovery";
 }
 
 export type PetFoodPackId = "one" | "two" | "five" | "ten";
@@ -159,13 +170,4 @@ export interface PetStoreItem {
   cost: number;
   wallpaperColor?: string;
   petUse?: "chair";
-}
-
-export type PetAdFoodBundleId = "single" | "double" | "family";
-
-export interface PetAdFoodBundle {
-  id: PetAdFoodBundleId;
-  adCredits: number;
-  foodServings: number;
-  label: string;
 }

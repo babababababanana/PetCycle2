@@ -21,6 +21,7 @@ import {
   Recycle,
   ShoppingBag,
   Sparkles,
+  X,
 } from "lucide-react";
 import PetStore from "@/components/PetStore";
 import {
@@ -29,8 +30,8 @@ import {
   PET_STORE_ITEMS,
 } from "@/lib/pet-game";
 import type {
-  PetAdFoodBundleId,
   PetColor,
+  PetCondition,
   PetFoodId,
   PetFoodPackId,
   PetGameProgress,
@@ -57,7 +58,6 @@ interface PetGameProps {
   onExitGame: () => void;
   onFeed: (foodId: PetFoodId) => boolean;
   onPlay: () => boolean;
-  onExchangeAdFoodBundle: (bundleId: PetAdFoodBundleId) => boolean;
   onEarnAdCredit: () => boolean;
   onPurchasePetFood: (foodId: PetFoodId) => boolean;
   onPurchasePetFoodPack: (packId: PetFoodPackId) => boolean;
@@ -70,6 +70,7 @@ interface PetRoomSceneProps {
   name: string;
   room: PetRoom;
   progress: PetGameProgress;
+  petCondition: PetCondition;
   petIsUsingChair: boolean;
   petReaction: string;
   petMouthRef?: RefObject<HTMLDivElement | null>;
@@ -97,6 +98,7 @@ function PetRoomScene({
   name,
   room,
   progress,
+  petCondition,
   petIsUsingChair,
   petReaction,
   petMouthRef,
@@ -192,6 +194,15 @@ function PetRoomScene({
               {accessory.icon}
             </span>
           )}
+          {petCondition !== "healthy" && (
+            <span
+              className="absolute -top-12 z-20 text-3xl"
+              aria-label={petCondition === "sick" ? "Pet is sick" : "Pet is starving"}
+              title={petCondition === "sick" ? "Feeling sick" : "Very hungry"}
+            >
+              {petCondition === "sick" ? "🤒" : "🥺"}
+            </span>
+          )}
           <span className="absolute left-8 top-[3.55rem] h-3 w-2.5 rounded-full bg-[#143b2f]" />
           <span className="absolute right-8 top-[3.55rem] h-3 w-2.5 rounded-full bg-[#143b2f]" />
           <span
@@ -239,7 +250,6 @@ export default function PetGame({
   onExitGame,
   onFeed,
   onPlay,
-  onExchangeAdFoodBundle,
   onEarnAdCredit,
   onPurchasePetFood,
   onPurchasePetFoodPack,
@@ -249,6 +259,9 @@ export default function PetGame({
 }: PetGameProps) {
   const [room, setRoom] = useState<PetRoom>("home");
   const [screen, setScreen] = useState<GameScreen>("rooms");
+  const [customizeMode, setCustomizeMode] = useState<
+    "pet" | "accessories" | null
+  >(null);
   const [storeCategory, setStoreCategory] =
     useState<StoreCategoryFilter>("all");
   const [currencyInfo, setCurrencyInfo] = useState<PetCurrency | null>(null);
@@ -520,58 +533,123 @@ export default function PetGame({
         name={name}
         room="dress"
         progress={progress}
+        petCondition={progress.petCondition}
         petIsUsingChair={false}
         petReaction={petReaction}
         onPetPointerDown={handlePetPointerDown}
         onPetPointerMove={handlePetPointerMove}
         onPetPointerUp={handlePetPointerUp}
       />
-      <div className="relative z-20 shrink-0 space-y-2 bg-gradient-to-t from-[#f5e6db]/95 to-transparent px-4 pb-4 pt-8">
-        <div className="flex items-center justify-center gap-3">
-          {PET_COLORS.map((color) => (
-            <button
-              key={color.id}
-              type="button"
-              disabled={!isLoggedIn || isLoading}
-              aria-label={`${color.label} pet color`}
-              aria-pressed={progress.petColor === color.id}
-              onClick={() => onSetPetColor(color.id)}
-              className={`h-8 w-8 rounded-full border-2 ${
-                progress.petColor === color.id
-                  ? "border-white ring-2 ring-[#143b2f]/50"
-                  : "border-white/60"
-              }`}
-              style={{ backgroundImage: color.gradient }}
-            />
-          ))}
+      <div className="relative z-20 shrink-0 bg-gradient-to-t from-[#f5e6db]/95 to-transparent px-3 pb-4 pt-8">
+        <div className="grid grid-cols-2 gap-2">
           <button
             type="button"
-            onClick={() => openStore("accessory")}
-            className="ml-1 inline-flex items-center gap-1 text-[10px] font-bold text-[#143b2f]"
+            onClick={() => setCustomizeMode("pet")}
+            className="rounded-full bg-white/75 px-2 py-2.5 text-[10px] font-bold text-[#143b2f]"
           >
-            <ShoppingBag className="h-4 w-4" />
-            Dress
+            Customize pet
+          </button>
+          <button
+            type="button"
+            onClick={() => setCustomizeMode("accessories")}
+            className="rounded-full bg-white/75 px-2 py-2.5 text-[10px] font-bold text-[#143b2f]"
+          >
+            Customize accessories
           </button>
         </div>
-        <div className="flex justify-center gap-2">
-          {ownedAccessories.map((item) => (
-            <button
-              key={item.id}
-              type="button"
-              disabled={
-                !isLoggedIn ||
-                isLoading ||
-                progress.equippedAccessoryId === item.id
-              }
-              onClick={() => onEquipStoreItem(item.id)}
-              aria-label={`Wear ${item.name}`}
-              className="text-2xl disabled:opacity-50"
-            >
-              {item.icon}
-            </button>
-          ))}
-        </div>
       </div>
+      {customizeMode && (
+        <section className="absolute bottom-20 left-3 right-3 z-30 max-h-[52%] overflow-y-auto rounded-2xl bg-[#fffaf4]/95 p-3 text-[#143b2f] shadow-xl backdrop-blur">
+          <div className="flex items-center justify-between">
+            <h2 className="text-xs font-extrabold">
+              {customizeMode === "pet"
+                ? "Customize pet"
+                : "Customize accessories"}
+            </h2>
+            <button
+              type="button"
+              onClick={() => setCustomizeMode(null)}
+              aria-label="Close customization"
+              className="p-1 text-[#143b2f]/70"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          </div>
+          {customizeMode === "pet" ? (
+            <div className="mt-3 space-y-3">
+              <section>
+                <h3 className="text-[10px] font-bold">Pet color</h3>
+                <div className="mt-2 flex gap-3">
+                  {PET_COLORS.map((color) => (
+                    <button
+                      key={color.id}
+                      type="button"
+                      disabled={!isLoggedIn || isLoading}
+                      aria-label={color.label}
+                      aria-pressed={progress.petColor === color.id}
+                      onClick={() => onSetPetColor(color.id)}
+                      className={`h-8 w-8 rounded-full border-2 ${
+                        progress.petColor === color.id
+                          ? "border-white ring-2 ring-[#143b2f]/50"
+                          : "border-white/60"
+                      }`}
+                      style={{ backgroundImage: color.gradient }}
+                    />
+                  ))}
+                </div>
+              </section>
+              <div className="grid grid-cols-3 gap-3 border-t border-[#143b2f]/10 pt-2">
+                {["Ears", "Size", "Pattern"].map((label) => (
+                  <section key={label}>
+                    <h3 className="text-[10px] font-bold">{label}</h3>
+                    <p className="mt-1 text-[9px] text-slate-500">
+                      Coming soon
+                    </p>
+                  </section>
+                ))}
+              </div>
+            </div>
+          ) : (
+            <div className="mt-3">
+              <div className="flex items-center justify-between">
+                <h3 className="text-[10px] font-bold">Owned accessories</h3>
+                <button
+                  type="button"
+                  onClick={() => openStore("accessory")}
+                  className="inline-flex items-center gap-1 text-[9px] font-bold text-emerald-800"
+                >
+                  <ShoppingBag className="h-3 w-3" />
+                  Shop
+                </button>
+              </div>
+              <div className="mt-2 flex flex-wrap gap-3">
+                {ownedAccessories.map((item) => (
+                  <button
+                    key={item.id}
+                    type="button"
+                    disabled={
+                      !isLoggedIn ||
+                      isLoading ||
+                      progress.equippedAccessoryId === item.id
+                    }
+                    onClick={() => onEquipStoreItem(item.id)}
+                    aria-label={`Wear ${item.name}`}
+                    className="flex flex-col items-center text-[9px] disabled:opacity-50"
+                  >
+                    <span className="text-2xl">{item.icon}</span>
+                    {item.name}
+                  </button>
+                ))}
+                {ownedAccessories.length === 0 && (
+                  <p className="text-[9px] text-slate-500">
+                    No accessories yet.
+                  </p>
+                )}
+              </div>
+            </div>
+          )}
+        </section>
+      )}
     </div>
   );
 
@@ -581,6 +659,7 @@ export default function PetGame({
         name={name}
         room="home"
         progress={progress}
+        petCondition={progress.petCondition}
         petIsUsingChair={petIsUsingChair}
         petReaction={petReaction}
         petMouthRef={petMouthRef}
@@ -606,6 +685,7 @@ export default function PetGame({
         name={name}
         room="play"
         progress={progress}
+        petCondition={progress.petCondition}
         petIsUsingChair={false}
         petReaction={petReaction}
         onPetPointerDown={handlePetPointerDown}
@@ -772,7 +852,13 @@ export default function PetGame({
         className="relative flex h-dvh w-full flex-col overflow-hidden bg-[#f3eadc] shadow-2xl"
         style={{ width: "min(100vw, 430px, calc(100dvh * 0.5625))" }}
       >
-        <header className="absolute inset-x-0 top-0 z-40 flex items-start justify-between px-4 pb-3 pt-[max(0.75rem,env(safe-area-inset-top))] text-[#143b2f]">
+        <header
+          className={`z-40 flex shrink-0 items-start justify-between px-4 pb-3 pt-[max(0.75rem,env(safe-area-inset-top))] text-[#143b2f] ${
+            screen === "rooms"
+              ? "absolute inset-x-0 top-0"
+              : "relative border-b border-[#143b2f]/10 bg-[#f3eadc]/95 shadow-sm backdrop-blur"
+          }`}
+        >
           <button
             type="button"
             onClick={screen === "rooms" ? onExitGame : () => setScreen("rooms")}
@@ -847,7 +933,7 @@ export default function PetGame({
         {screen === "rooms" ? (
           renderRooms()
         ) : (
-          <main className="min-h-0 flex-1 overflow-y-auto bg-[#f3eadc] px-4 pb-4 pt-16">
+          <main className="min-h-0 flex-1 overflow-y-auto bg-[#f3eadc] px-4 pb-4 pt-3">
             <div className="mx-auto w-full max-w-sm">
               {screen === "store" && (
                 <PetStore
@@ -859,7 +945,6 @@ export default function PetGame({
                   onEquip={onEquipStoreItem}
                   onPurchaseFood={onPurchasePetFood}
                   onPurchaseFoodPack={onPurchasePetFoodPack}
-                  onExchangeAdFoodBundle={onExchangeAdFoodBundle}
                   onEarnAdCredit={onEarnAdCredit}
                 />
               )}

@@ -1,5 +1,4 @@
 import type {
-  PetAdFoodBundle,
   PetColorOption,
   PetFoodItem,
   PetFoodPack,
@@ -33,12 +32,6 @@ export const PET_COLORS: PetColorOption[] = [
   },
 ];
 
-export const PET_AD_FOOD_BUNDLES: PetAdFoodBundle[] = [
-  { id: "single", adCredits: 3, foodServings: 1, label: "Try it" },
-  { id: "double", adCredits: 5, foodServings: 2, label: "Good value" },
-  { id: "family", adCredits: 10, foodServings: 5, label: "Best value" },
-];
-
 export const PET_FOOD_ITEMS: PetFoodItem[] = [
   {
     id: "kibble",
@@ -46,7 +39,7 @@ export const PET_FOOD_ITEMS: PetFoodItem[] = [
     description: "A classic crunchy meal.",
     icon: "🥣",
     currency: "recyclingPoints",
-    cost: 5,
+    cost: 1,
     servings: 1,
   },
   {
@@ -55,7 +48,7 @@ export const PET_FOOD_ITEMS: PetFoodItem[] = [
     description: "Little bites for a happy pet.",
     icon: "🐟",
     currency: "recyclingPoints",
-    cost: 8,
+    cost: 1,
     servings: 1,
   },
   {
@@ -64,7 +57,7 @@ export const PET_FOOD_ITEMS: PetFoodItem[] = [
     description: "A light and crunchy treat.",
     icon: "🥕",
     currency: "adCredits",
-    cost: 3,
+    cost: 1,
     servings: 1,
   },
   {
@@ -73,8 +66,28 @@ export const PET_FOOD_ITEMS: PetFoodItem[] = [
     description: "A sweet little snack.",
     icon: "🫐",
     currency: "adCredits",
-    cost: 5,
+    cost: 1,
     servings: 2,
+  },
+  {
+    id: "comfort-soup",
+    name: "Comfort soup",
+    description: "Cures sickness or starvation and restores happiness.",
+    icon: "🍲",
+    currency: "adCredits",
+    cost: 2,
+    servings: 1,
+    effect: "recovery",
+  },
+  {
+    id: "sunny-stew",
+    name: "Sunny stew",
+    description: "A special meal that cures sickness and fills happiness.",
+    icon: "🍛",
+    currency: "adCredits",
+    cost: 3,
+    servings: 1,
+    effect: "recovery",
   },
 ];
 

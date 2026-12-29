@@ -60,7 +60,6 @@ export default function CommunityUserMobileApp() {
     petGameError,
     feedPet,
     playWithPet,
-    exchangeAdFoodBundle,
     earnPetAdCredit,
     purchasePetFood,
     purchasePetFoodPack,
@@ -141,7 +140,6 @@ export default function CommunityUserMobileApp() {
         }}
         onFeed={feedPet}
         onPlay={playWithPet}
-        onExchangeAdFoodBundle={exchangeAdFoodBundle}
         onEarnAdCredit={earnPetAdCredit}
         onPurchasePetFood={purchasePetFood}
         onPurchasePetFoodPack={purchasePetFoodPack}

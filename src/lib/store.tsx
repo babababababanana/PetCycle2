@@ -9,8 +9,8 @@ import {
   TransactionItem,
   LeaderboardEntry,
   PetGameProgress,
-  PetAdFoodBundleId,
   PetColor,
+  PetCondition,
   PetFoodId,
   PetFoodPackId,
 } from "./types";
@@ -22,13 +22,7 @@ import {
   INITIAL_TRANSACTIONS,
   INITIAL_LEADERBOARD,
 } from "./mock-data";
-import {
-  PET_AD_FOOD_BUNDLES,
-  PET_COLORS,
-  PET_FOOD_ITEMS,
-  PET_FOOD_PACKS,
-  PET_STORE_ITEMS,
-} from "./pet-game";
+import { PET_COLORS, PET_FOOD_ITEMS, PET_FOOD_PACKS, PET_STORE_ITEMS } from "./pet-game";
 import { createClient } from "./supabase/client";
 import type { AuthChangeEvent, Session, User } from "@supabase/supabase-js";
 
@@ -63,8 +57,6 @@ interface PetCycleStoreContextType {
   ) => void;
   feedPet: (foodId: PetFoodId) => boolean;
   playWithPet: () => boolean;
-  exchangeRecyclingPoints: () => boolean;
-  exchangeAdFoodBundle: (bundleId: PetAdFoodBundleId) => boolean;
   earnPetAdCredit: () => boolean;
   purchasePetFood: (foodId: PetFoodId) => boolean;
   purchasePetFoodPack: (packId: PetFoodPackId) => boolean;
@@ -79,7 +71,17 @@ const PetCycleStoreContext = createContext<PetCycleStoreContextType | undefined>
 
 const STORAGE_KEY_AUTH = "petcycle_auth_user_v1";
 const PET_GAME_STORAGE_KEY = "petcycle_pet_game_v1";
-const PET_FOOD_POINT_COST = 5;
+const DEMO_PET_SEED_KEY = "petcycle_demo_pet_seed_v1";
+const DEMO_PET_STORE_ITEM_IDS = [
+  "cozy-chair",
+  "plant-shelf",
+  "bottle-ball",
+  "feather-wand",
+  "star-cap",
+  "meadow-wallpaper",
+];
+const PET_ILLNESS_INACTIVITY_DAYS = 3;
+const PET_ILLNESS_CHANCE = 0.75;
 const INITIAL_PET_GAME: PetGameProgress = {
   recyclingPoints: 0,
   adCredits: 0,
@@ -89,7 +91,11 @@ const INITIAL_PET_GAME: PetGameProgress = {
     fish: 0,
     "veggie-treat": 0,
     "berry-bites": 0,
+    "comfort-soup": 0,
+    "sunny-stew": 0,
   },
+  petCondition: "healthy",
+  lastConditionCheckDate: null,
   streakDays: 0,
   lastFedDate: null,
   happiness: 70,
@@ -121,6 +127,10 @@ function isPetColor(value: unknown): value is PetColor {
   return PET_COLORS.some((color) => color.id === value);
 }
 
+function isPetCondition(value: unknown): value is PetCondition {
+  return value === "healthy" || value === "sick" || value === "starving";
+}
+
 function parsePetGameProgress(value: string | null): PetGameProgress {
   if (!value) return INITIAL_PET_GAME;
 
@@ -142,20 +152,57 @@ function parsePetGameProgress(value: string | null): PetGameProgress {
   const equippedWallpaperId =
     data.equippedWallpaperId === undefined ? null : data.equippedWallpaperId;
   const petColor = data.petColor === undefined ? "peach" : data.petColor;
+  const petCondition =
+    data.petCondition === undefined ? "healthy" : data.petCondition;
+  const lastConditionCheckDate =
+    data.lastConditionCheckDate === undefined
+      ? null
+      : data.lastConditionCheckDate;
+  const legacyFoodInventory = {
+    kibble:
+      typeof data.foodServings === "number" &&
+      Number.isInteger(data.foodServings) &&
+      data.foodServings >= 0
+        ? data.foodServings
+        : 0,
+    fish: 0,
+    "veggie-treat": 0,
+    "berry-bites": 0,
+    "comfort-soup": 0,
+    "sunny-stew": 0,
+  };
+  const storedFoodInventory = data.foodInventory;
   const foodInventory =
-    data.foodInventory === undefined
-      ? {
-          kibble:
-            typeof data.foodServings === "number" &&
-            Number.isInteger(data.foodServings) &&
-            data.foodServings >= 0
-              ? data.foodServings
-              : 0,
-          fish: 0,
-          "veggie-treat": 0,
-          "berry-bites": 0,
-        }
-      : data.foodInventory;
+    storedFoodInventory === undefined
+      ? legacyFoodInventory
+      : typeof storedFoodInventory === "object" &&
+          storedFoodInventory !== null &&
+          !Array.isArray(storedFoodInventory)
+        ? (() => {
+            const inventory = storedFoodInventory as Record<string, unknown>;
+            return {
+              kibble:
+                inventory.kibble === undefined ? 0 : inventory.kibble,
+              fish: inventory.fish === undefined ? 0 : inventory.fish,
+              "veggie-treat":
+                inventory["veggie-treat"] === undefined
+                  ? 0
+                  : inventory["veggie-treat"],
+              "berry-bites":
+                inventory["berry-bites"] === undefined
+                  ? 0
+                  : inventory["berry-bites"],
+              "comfort-soup":
+                inventory["comfort-soup"] === undefined
+                  ? 0
+                  : inventory["comfort-soup"],
+              "sunny-stew":
+                inventory["sunny-stew"] === undefined
+                  ? 0
+                  : inventory["sunny-stew"],
+            };
+          })()
+        : storedFoodInventory;
   const isPetFoodInventory = (
     value: unknown
   ): value is Record<PetFoodId, number> => {
@@ -193,6 +240,10 @@ function parsePetGameProgress(value: string | null): PetGameProgress {
     (equippedAccessoryId !== null && typeof equippedAccessoryId !== "string") ||
     (equippedWallpaperId !== null && typeof equippedWallpaperId !== "string") ||
     !isPetColor(petColor) ||
+    !isPetCondition(petCondition) ||
+    (lastConditionCheckDate !== null &&
+      (typeof lastConditionCheckDate !== "string" ||
+        !/^\d{4}-\d{2}-\d{2}$/.test(lastConditionCheckDate))) ||
     !isPetFoodInventory(foodInventory) ||
     data.foodServings !==
       PET_FOOD_ITEMS.reduce((total, food) => total + foodInventory[food.id], 0)
@@ -205,6 +256,8 @@ function parsePetGameProgress(value: string | null): PetGameProgress {
     adCredits: data.adCredits,
     foodServings: data.foodServings,
     foodInventory,
+    petCondition,
+    lastConditionCheckDate,
     streakDays: data.streakDays,
     lastFedDate: data.lastFedDate,
     happiness: data.happiness,
@@ -230,6 +283,64 @@ function addPetFood(
       ...progress.foodInventory,
       [foodId]: progress.foodInventory[foodId] + servings,
     },
+  };
+}
+
+function seedDemoPetProgress(progress: PetGameProgress): PetGameProgress {
+  const extraFood = Math.max(0, 100 - progress.foodServings);
+  const ownedStoreItemIds = Array.from(
+    new Set([...progress.ownedStoreItemIds, ...DEMO_PET_STORE_ITEM_IDS])
+  );
+
+  return {
+    ...progress,
+    recyclingPoints: Math.max(100, progress.recyclingPoints),
+    adCredits: Math.max(100, progress.adCredits),
+    foodServings: progress.foodServings + extraFood,
+    foodInventory: {
+      ...progress.foodInventory,
+      kibble: progress.foodInventory.kibble + extraFood,
+    },
+    ownedStoreItemIds,
+    equippedFurnitureId: progress.equippedFurnitureId ?? "cozy-chair",
+    equippedToyId: progress.equippedToyId ?? "bottle-ball",
+    equippedAccessoryId: progress.equippedAccessoryId ?? "star-cap",
+    equippedWallpaperId:
+      progress.equippedWallpaperId ?? "meadow-wallpaper",
+  };
+}
+
+function applyReturnCondition(
+  progress: PetGameProgress,
+  today: string
+): PetGameProgress {
+  if (
+    progress.petCondition !== "healthy" ||
+    !progress.lastFedDate ||
+    progress.lastConditionCheckDate === today ||
+    daysBetweenDateKeys(progress.lastFedDate, today) <
+      PET_ILLNESS_INACTIVITY_DAYS
+  ) {
+    return progress;
+  }
+
+  const condition =
+    Math.random() < PET_ILLNESS_CHANCE
+      ? Math.random() < 0.5
+        ? "sick"
+        : "starving"
+      : "healthy";
+
+  return {
+    ...progress,
+    petCondition: condition,
+    lastConditionCheckDate: today,
+    happiness:
+      condition === "starving"
+        ? Math.min(progress.happiness, 20)
+        : condition === "sick"
+          ? Math.min(progress.happiness, 35)
+          : progress.happiness,
   };
 }
 
@@ -340,6 +451,24 @@ export function PetCycleProvider({ children }: { children: React.ReactNode }) {
         `${PET_GAME_STORAGE_KEY}_${petGameUserId}`
       );
       progress = parsePetGameProgress(saved);
+      const shouldSeedDemo =
+        petGameUserId === DEMO_USERS.user.id &&
+        localStorage.getItem(DEMO_PET_SEED_KEY) !== "true";
+      if (shouldSeedDemo) {
+        progress = seedDemoPetProgress(progress);
+      }
+
+      const beforeConditionCheck = progress;
+      progress = applyReturnCondition(progress, getLocalDateKey());
+      if (shouldSeedDemo || progress !== beforeConditionCheck) {
+        localStorage.setItem(
+          `${PET_GAME_STORAGE_KEY}_${petGameUserId}`,
+          JSON.stringify(progress)
+        );
+      }
+      if (shouldSeedDemo) {
+        localStorage.setItem(DEMO_PET_SEED_KEY, "true");
+      }
     } catch (error) {
       console.error("Could not load pet game progress:", error);
       loadError = "Pet progress could not be loaded from this device.";
@@ -391,13 +520,19 @@ export function PetCycleProvider({ children }: { children: React.ReactNode }) {
     if (!currentUser || petGameLoadedFor !== currentUser.id) return false;
     const today = getLocalDateKey();
     const current = petGamesByUser[currentUser.id] ?? INITIAL_PET_GAME;
-    if (current.foodInventory[foodId] < 1 || current.lastFedDate === today) {
+    const food = PET_FOOD_ITEMS.find((item) => item.id === foodId);
+    if (
+      !food ||
+      current.foodInventory[foodId] < 1 ||
+      current.lastFedDate === today
+    ) {
       return false;
     }
 
     const daysSinceLastFeed = current.lastFedDate
       ? daysBetweenDateKeys(current.lastFedDate, today)
       : Number.POSITIVE_INFINITY;
+    const isRecoveryFood = food.effect === "recovery";
     return updatePetGame((progress) => ({
       ...progress,
       foodServings: progress.foodServings - 1,
@@ -407,7 +542,11 @@ export function PetCycleProvider({ children }: { children: React.ReactNode }) {
       },
       streakDays: daysSinceLastFeed === 1 ? progress.streakDays + 1 : 1,
       lastFedDate: today,
-      happiness: Math.min(100, progress.happiness + 20),
+      petCondition: isRecoveryFood ? "healthy" : progress.petCondition,
+      happiness: isRecoveryFood
+        ? 100
+        : Math.min(100, progress.happiness + 20),
+      lastConditionCheckDate: today,
     }));
   };
 
@@ -417,46 +556,6 @@ export function PetCycleProvider({ children }: { children: React.ReactNode }) {
       happiness: Math.min(100, progress.happiness + 15),
       playCount: progress.playCount + 1,
     }));
-
-  const exchangeRecyclingPoints = (): boolean => {
-    if (
-      !currentUser ||
-      petGameLoadedFor !== currentUser.id ||
-      petGame.recyclingPoints < PET_FOOD_POINT_COST
-    ) {
-      return false;
-    }
-    return updatePetGame((progress) => ({
-      ...progress,
-      recyclingPoints: progress.recyclingPoints - PET_FOOD_POINT_COST,
-      foodServings: progress.foodServings + 1,
-      foodInventory: {
-        ...progress.foodInventory,
-        kibble: progress.foodInventory.kibble + 1,
-      },
-    }));
-  };
-
-  const exchangeAdFoodBundle = (bundleId: PetAdFoodBundleId): boolean => {
-    const bundle = PET_AD_FOOD_BUNDLES.find((item) => item.id === bundleId);
-    if (
-      !bundle ||
-      !currentUser ||
-      petGameLoadedFor !== currentUser.id ||
-      petGame.adCredits < bundle.adCredits
-    ) {
-      return false;
-    }
-    return updatePetGame((progress) => ({
-      ...progress,
-      adCredits: progress.adCredits - bundle.adCredits,
-      foodServings: progress.foodServings + bundle.foodServings,
-      foodInventory: {
-        ...progress.foodInventory,
-        kibble: progress.foodInventory.kibble + bundle.foodServings,
-      },
-    }));
-  };
 
   const earnPetAdCredit = (): boolean =>
     updatePetGame((progress) => ({
@@ -782,8 +881,6 @@ export function PetCycleProvider({ children }: { children: React.ReactNode }) {
         depositItem,
         feedPet,
         playWithPet,
-        exchangeRecyclingPoints,
-        exchangeAdFoodBundle,
         earnPetAdCredit,
         purchasePetFood,
         purchasePetFoodPack,
