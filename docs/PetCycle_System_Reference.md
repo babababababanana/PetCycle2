@@ -233,9 +233,9 @@ At the bottom of the sidebar.
 
 ## 8. User (Mobile App)
 
-**Purpose:** Help community members find machines, see where their donations go, and feel part of the effort. The app focuses on items, food donated, and shelters, never on points.
+**Purpose:** Help community members find machines, see where their donations go, and feel part of the effort. Recycling points are shown only in the Pet tab for its food exchange, not as a general profile or leaderboard metric.
 
-### Bottom tab bar (5 tabs)
+### Bottom tab bar (6 tabs)
 
 #### 1. Home (house icon)
 - Greeting and a short impact summary, for example the total food the shelter received this month
@@ -248,17 +248,25 @@ At the bottom of the sidebar.
 - Map with pins colored by status (online, bin full, out of service), with a toggle to switch to a list view
 - Tapping a pin opens a card with the machine name, location, status, accepted items, whether cat and dog food are available, and a Get directions button
 
-#### 3. Leaderboard (trophy icon)
+#### 3. Pet (paw icon)
+- The signed-in community user can feed and play with a simple placeholder pet.
+- Feeding consumes one food serving and can be done once per local calendar day. Consecutive daily feeds build a streak; missing a day resets it on the next feed.
+- One accepted bottle deposit earns one pet-food point. Five points exchange for one food serving.
+- A rewarded-ad preview earns one ad credit. Exchange 3 credits for 1 food serving, 5 for 2 servings, or 10 for 5 servings. The preview is simulated until an ad provider is integrated.
+- The Pet Store sells furniture, toys, accessories, and wallpapers. Most items require bottle points; only a small selection accepts ad credits. Owned room items can be equipped, wallpapers change the room color, and the equipped chair is occasionally used by the pet.
+- Prototype pet progress and purchases are stored in browser local storage, scoped by account ID. They are not authoritative or synced across devices; production balances, inventory, and streaks require server-side storage and validation.
+
+#### 4. Leaderboard (trophy icon)
 - Filters for This month, This week, and All time
 - Ranked contributors by shelter donation, with display name, total items, and food donated
 - The user's own rank pinned at the bottom
 - Optional filter by shelter
 
-#### 4. Shelters (paw icon)
+#### 5. Shelters (paw icon)
 - List of partner shelters with photos and animal counts
 - Shelter detail page with an About section, current needs (cat food, dog food), how much has been donated through PetCycle, and the machines placed there
 
-#### 5. Profile (user icon)
+#### 6. Profile (user icon)
 - Account info and a nickname for the leaderboard
 - Personal contribution history (date, item, machine)
 - Notification settings
@@ -273,7 +281,7 @@ At the bottom of the sidebar.
 
 Confirm these with your consultants before finalizing screens.
 
-1. **Who can see points?** The consultants said not to show earned points. The assumption here is that this applies to users. If admins should not see points either, remove the **Points earned** column from the shelter Transactions page and the points summary card from Reports.
+1. **Who can see points?** Pet-food points are exposed to signed-in users only in the Pet tab for the exchange flow. Keep them out of general profile, leaderboard, and shelter transaction views unless the product rules are revised.
 2. **Leaderboard scope.** This document ranks individuals by shelter donation. Confirm whether it should rank individuals or locations (village, school, barangay).
 3. **Anonymous versus account-based users.** The deck's flow shows "anonymous" depositors. If users can deposit without an account, the leaderboard and "Your contribution" only work for logged-in users.
 4. **Account management.** The superadmin is read-only. Decide who creates shelter admin accounts. If it is the superadmin, add a single Accounts page.

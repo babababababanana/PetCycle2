@@ -5,9 +5,11 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { usePetCycleStore } from "@/lib/store";
 import PetCycleLogo from "@/components/PetCycleLogo";
+import PetCompanion from "@/components/PetCompanion";
 import {
   Home,
   MapPin,
+  PawPrint,
   Trophy,
   HeartHandshake,
   User,
@@ -28,7 +30,7 @@ import {
   Recycle,
 } from "lucide-react";
 
-type MobileTab = "home" | "machines" | "leaderboard" | "shelters" | "profile";
+type MobileTab = "home" | "machines" | "pet" | "leaderboard" | "shelters" | "profile";
 
 function getInitials(name?: string): string {
   if (!name) return "PC";
@@ -53,6 +55,16 @@ export default function CommunityUserMobileApp() {
     transactions,
     alerts,
     depositItem,
+    petGame,
+    petGameReady,
+    petGameError,
+    feedPet,
+    playWithPet,
+    exchangeRecyclingPoints,
+    exchangeAdFoodBundle,
+    earnPetAdCredit,
+    purchasePetStoreItem,
+    equipPetStoreItem,
     logout,
   } = usePetCycleStore();
 
@@ -92,8 +104,10 @@ export default function CommunityUserMobileApp() {
     e.preventDefault();
     depositItem(nearestMachine.id, depositItemType, depositFoodChoice);
     const grams = depositItemType === "bottle" ? 20 : 30;
+    const earnedPetPoint =
+      currentUser?.role === "user" && depositItemType === "bottle";
     setDepositSuccessMsg(
-      `Deposited 1 ${depositItemType === "bottle" ? "Plastic Bottle" : "Aluminum Can"}! Dispensed ${grams}g to ${depositFoodChoice} food bowl!`
+      `Deposited 1 ${depositItemType === "bottle" ? "Plastic Bottle" : "Aluminum Can"}! Dispensed ${grams}g to ${depositFoodChoice} food bowl.${earnedPetPoint ? " Earned 1 bottle point for pet food!" : ""}`
     );
     setTimeout(() => {
       setDepositSuccessMsg("");
@@ -380,7 +394,27 @@ export default function CommunityUserMobileApp() {
             )}
 
             {/* =============================================================== */}
-            {/* TAB 3: LEADERBOARD                                              */}
+            {/* TAB 3: PET                                                     */}
+            {/* =============================================================== */}
+            {activeTab === "pet" && (
+              <PetCompanion
+                name="Mochi"
+                isLoggedIn={currentUser?.role === "user"}
+                isLoading={!petGameReady}
+                progress={petGame}
+                saveError={petGameError}
+                onFeed={feedPet}
+                onPlay={playWithPet}
+                onExchangePoints={exchangeRecyclingPoints}
+                onExchangeAdFoodBundle={exchangeAdFoodBundle}
+                onEarnAdCredit={earnPetAdCredit}
+                onPurchaseStoreItem={purchasePetStoreItem}
+                onEquipStoreItem={equipPetStoreItem}
+              />
+            )}
+
+            {/* =============================================================== */}
+            {/* TAB 4: LEADERBOARD                                              */}
             {/* =============================================================== */}
             {activeTab === "leaderboard" && (
               <div className="space-y-3 animate-fadeIn">
@@ -488,7 +522,7 @@ export default function CommunityUserMobileApp() {
             )}
 
             {/* =============================================================== */}
-            {/* TAB 4: SHELTERS                                                 */}
+            {/* TAB 5: SHELTERS                                                 */}
             {/* =============================================================== */}
             {activeTab === "shelters" && (
               <div className="space-y-3 animate-fadeIn">
@@ -535,7 +569,7 @@ export default function CommunityUserMobileApp() {
             )}
 
             {/* =============================================================== */}
-            {/* TAB 5: PROFILE                                                  */}
+            {/* TAB 6: PROFILE                                                  */}
             {/* =============================================================== */}
             {activeTab === "profile" && (
               <div className="space-y-4 animate-fadeIn">
@@ -639,6 +673,16 @@ export default function CommunityUserMobileApp() {
             >
               <MapPin className="w-5 h-5" />
               <span className="text-[10px]">Machines</span>
+            </button>
+
+            <button
+              onClick={() => setActiveTab("pet")}
+              className={`flex flex-col items-center gap-0.5 py-1 px-2 rounded-xl transition-all cursor-pointer ${
+                activeTab === "pet" ? "text-[#00B46B] font-bold" : "text-slate-400 hover:text-slate-600"
+              }`}
+            >
+              <PawPrint className="w-5 h-5" />
+              <span className="text-[10px]">Pet</span>
             </button>
 
             <button

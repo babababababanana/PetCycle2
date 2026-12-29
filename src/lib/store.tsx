@@ -8,6 +8,8 @@ import {
   SystemAlert,
   TransactionItem,
   LeaderboardEntry,
+  PetGameProgress,
+  PetAdFoodBundleId,
 } from "./types";
 import {
   DEMO_USERS,
@@ -17,6 +19,7 @@ import {
   INITIAL_TRANSACTIONS,
   INITIAL_LEADERBOARD,
 } from "./mock-data";
+import { PET_AD_FOOD_BUNDLES, PET_STORE_ITEMS } from "./pet-game";
 import { createClient } from "./supabase/client";
 import type { AuthChangeEvent, Session, User } from "@supabase/supabase-js";
 
@@ -32,6 +35,9 @@ interface PetCycleStoreContextType {
   alerts: SystemAlert[];
   transactions: TransactionItem[];
   leaderboard: LeaderboardEntry[];
+  petGame: PetGameProgress;
+  petGameReady: boolean;
+  petGameError: string | null;
   // Actions
   refillFood: (
     machineId: string,
@@ -46,6 +52,13 @@ interface PetCycleStoreContextType {
     itemType: "bottle" | "can",
     foodType: "cat" | "dog"
   ) => void;
+  feedPet: () => boolean;
+  playWithPet: () => boolean;
+  exchangeRecyclingPoints: () => boolean;
+  exchangeAdFoodBundle: (bundleId: PetAdFoodBundleId) => boolean;
+  earnPetAdCredit: () => boolean;
+  purchasePetStoreItem: (itemId: string) => boolean;
+  equipPetStoreItem: (itemId: string) => boolean;
 }
 
 const PetCycleStoreContext = createContext<PetCycleStoreContextType | undefined>(
@@ -53,6 +66,97 @@ const PetCycleStoreContext = createContext<PetCycleStoreContextType | undefined>
 );
 
 const STORAGE_KEY_AUTH = "petcycle_auth_user_v1";
+const PET_GAME_STORAGE_KEY = "petcycle_pet_game_v1";
+const PET_FOOD_POINT_COST = 5;
+const INITIAL_PET_GAME: PetGameProgress = {
+  recyclingPoints: 0,
+  adCredits: 0,
+  foodServings: 0,
+  streakDays: 0,
+  lastFedDate: null,
+  happiness: 70,
+  playCount: 0,
+  ownedStoreItemIds: [],
+  equippedFurnitureId: null,
+  equippedToyId: null,
+  equippedAccessoryId: null,
+  equippedWallpaperId: null,
+};
+
+function getLocalDateKey(date = new Date()): string {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+}
+
+function daysBetweenDateKeys(earlier: string, later: string): number {
+  const toUtcDay = (key: string) => {
+    const [year, month, day] = key.split("-").map(Number);
+    return Date.UTC(year, month - 1, day);
+  };
+  return (toUtcDay(later) - toUtcDay(earlier)) / 86_400_000;
+}
+
+function parsePetGameProgress(value: string | null): PetGameProgress {
+  if (!value) return INITIAL_PET_GAME;
+
+  const parsed: unknown = JSON.parse(value);
+  if (typeof parsed !== "object" || parsed === null) {
+    throw new Error("Saved pet progress is not an object.");
+  }
+  const data = parsed as Record<string, unknown>;
+  const isNonNegativeInteger = (item: unknown): item is number =>
+    typeof item === "number" && Number.isInteger(item) && item >= 0;
+  const ownedStoreItemIds =
+    data.ownedStoreItemIds === undefined ? [] : data.ownedStoreItemIds;
+  const equippedFurnitureId =
+    data.equippedFurnitureId === undefined ? null : data.equippedFurnitureId;
+  const equippedToyId =
+    data.equippedToyId === undefined ? null : data.equippedToyId;
+  const equippedAccessoryId =
+    data.equippedAccessoryId === undefined ? null : data.equippedAccessoryId;
+  const equippedWallpaperId =
+    data.equippedWallpaperId === undefined ? null : data.equippedWallpaperId;
+
+  if (
+    !isNonNegativeInteger(data.recyclingPoints) ||
+    !isNonNegativeInteger(data.adCredits) ||
+    !isNonNegativeInteger(data.foodServings) ||
+    !isNonNegativeInteger(data.streakDays) ||
+    !isNonNegativeInteger(data.playCount) ||
+    typeof data.happiness !== "number" ||
+    !Number.isInteger(data.happiness) ||
+    data.happiness < 0 ||
+    data.happiness > 100 ||
+    (data.lastFedDate !== null &&
+      (typeof data.lastFedDate !== "string" ||
+        !/^\d{4}-\d{2}-\d{2}$/.test(data.lastFedDate))) ||
+    !Array.isArray(ownedStoreItemIds) ||
+    !ownedStoreItemIds.every((item) => typeof item === "string") ||
+    (equippedFurnitureId !== null && typeof equippedFurnitureId !== "string") ||
+    (equippedToyId !== null && typeof equippedToyId !== "string") ||
+    (equippedAccessoryId !== null && typeof equippedAccessoryId !== "string") ||
+    (equippedWallpaperId !== null && typeof equippedWallpaperId !== "string")
+  ) {
+    throw new Error("Saved pet progress has an invalid shape.");
+  }
+
+  return {
+    recyclingPoints: data.recyclingPoints,
+    adCredits: data.adCredits,
+    foodServings: data.foodServings,
+    streakDays: data.streakDays,
+    lastFedDate: data.lastFedDate,
+    happiness: data.happiness,
+    playCount: data.playCount,
+    ownedStoreItemIds,
+    equippedFurnitureId,
+    equippedToyId,
+    equippedAccessoryId,
+    equippedWallpaperId,
+  };
+}
 
 export function PetCycleProvider({ children }: { children: React.ReactNode }) {
   const [currentUser, setCurrentUser] = useState<AuthUser | null>(null);
@@ -65,6 +169,11 @@ export function PetCycleProvider({ children }: { children: React.ReactNode }) {
   const [leaderboard, setLeaderboard] = useState<LeaderboardEntry[]>(
     INITIAL_LEADERBOARD
   );
+  const [petGamesByUser, setPetGamesByUser] = useState<
+    Record<string, PetGameProgress>
+  >({});
+  const [petGameLoadedFor, setPetGameLoadedFor] = useState<string | null>(null);
+  const [petGameError, setPetGameError] = useState<string | null>(null);
 
   // Restore stored session on mount & sync Supabase Google Auth
   useEffect(() => {
@@ -142,6 +251,185 @@ export function PetCycleProvider({ children }: { children: React.ReactNode }) {
       }
     }
   }, []);
+
+  const petGameUserId = currentUser?.id;
+
+  useEffect(() => {
+    if (!petGameUserId) return;
+
+    let active = true;
+    let progress = INITIAL_PET_GAME;
+    let loadError: string | null = null;
+    try {
+      const saved = localStorage.getItem(
+        `${PET_GAME_STORAGE_KEY}_${petGameUserId}`
+      );
+      progress = parsePetGameProgress(saved);
+    } catch (error) {
+      console.error("Could not load pet game progress:", error);
+      loadError = "Pet progress could not be loaded from this device.";
+    }
+
+    queueMicrotask(() => {
+      if (!active) return;
+      setPetGamesByUser((previous) => ({
+        ...previous,
+        [petGameUserId]: progress,
+      }));
+      setPetGameError(loadError);
+      setPetGameLoadedFor(petGameUserId);
+    });
+
+    return () => {
+      active = false;
+    };
+  }, [petGameUserId]);
+
+  const petGame =
+    currentUser ? petGamesByUser[currentUser.id] ?? INITIAL_PET_GAME : INITIAL_PET_GAME;
+  const petGameReady = !currentUser || petGameLoadedFor === currentUser.id;
+
+  const updatePetGame = (
+    update: (progress: PetGameProgress) => PetGameProgress
+  ): boolean => {
+    if (!currentUser || petGameLoadedFor !== currentUser.id) return false;
+
+    const userId = currentUser.id;
+    const next = update(petGamesByUser[userId] ?? INITIAL_PET_GAME);
+    try {
+      localStorage.setItem(
+        `${PET_GAME_STORAGE_KEY}_${userId}`,
+        JSON.stringify(next)
+      );
+    } catch (error) {
+      console.error("Could not save pet game progress:", error);
+      setPetGameError("Pet progress could not be saved. Check this device's storage.");
+      return false;
+    }
+
+    setPetGamesByUser((previous) => ({ ...previous, [userId]: next }));
+    setPetGameError(null);
+    return true;
+  };
+
+  const feedPet = (): boolean => {
+    if (!currentUser || petGameLoadedFor !== currentUser.id) return false;
+    const today = getLocalDateKey();
+    const current = petGamesByUser[currentUser.id] ?? INITIAL_PET_GAME;
+    if (current.foodServings < 1 || current.lastFedDate === today) return false;
+
+    const daysSinceLastFeed = current.lastFedDate
+      ? daysBetweenDateKeys(current.lastFedDate, today)
+      : Number.POSITIVE_INFINITY;
+    return updatePetGame((progress) => ({
+      ...progress,
+      foodServings: progress.foodServings - 1,
+      streakDays: daysSinceLastFeed === 1 ? progress.streakDays + 1 : 1,
+      lastFedDate: today,
+      happiness: Math.min(100, progress.happiness + 20),
+    }));
+  };
+
+  const playWithPet = (): boolean =>
+    updatePetGame((progress) => ({
+      ...progress,
+      happiness: Math.min(100, progress.happiness + 15),
+      playCount: progress.playCount + 1,
+    }));
+
+  const exchangeRecyclingPoints = (): boolean => {
+    if (
+      !currentUser ||
+      petGameLoadedFor !== currentUser.id ||
+      petGame.recyclingPoints < PET_FOOD_POINT_COST
+    ) {
+      return false;
+    }
+    return updatePetGame((progress) => ({
+      ...progress,
+      recyclingPoints: progress.recyclingPoints - PET_FOOD_POINT_COST,
+      foodServings: progress.foodServings + 1,
+    }));
+  };
+
+  const exchangeAdFoodBundle = (bundleId: PetAdFoodBundleId): boolean => {
+    const bundle = PET_AD_FOOD_BUNDLES.find((item) => item.id === bundleId);
+    if (
+      !bundle ||
+      !currentUser ||
+      petGameLoadedFor !== currentUser.id ||
+      petGame.adCredits < bundle.adCredits
+    ) {
+      return false;
+    }
+    return updatePetGame((progress) => ({
+      ...progress,
+      adCredits: progress.adCredits - bundle.adCredits,
+      foodServings: progress.foodServings + bundle.foodServings,
+    }));
+  };
+
+  const earnPetAdCredit = (): boolean =>
+    updatePetGame((progress) => ({
+      ...progress,
+      adCredits: progress.adCredits + 1,
+    }));
+
+  const purchasePetStoreItem = (itemId: string): boolean => {
+    const item = PET_STORE_ITEMS.find((storeItem) => storeItem.id === itemId);
+    if (
+      !item ||
+      !currentUser ||
+      petGameLoadedFor !== currentUser.id ||
+      petGame.ownedStoreItemIds.includes(item.id) ||
+      petGame[item.currency] < item.cost
+    ) {
+      return false;
+    }
+
+    return updatePetGame((progress) => ({
+      ...progress,
+      ...(item.currency === "recyclingPoints"
+        ? { recyclingPoints: progress.recyclingPoints - item.cost }
+        : { adCredits: progress.adCredits - item.cost }),
+      ownedStoreItemIds: [...progress.ownedStoreItemIds, item.id],
+    }));
+  };
+
+  const equipPetStoreItem = (itemId: string): boolean => {
+    const item = PET_STORE_ITEMS.find((storeItem) => storeItem.id === itemId);
+    if (
+      !item ||
+      !currentUser ||
+      petGameLoadedFor !== currentUser.id ||
+      !petGame.ownedStoreItemIds.includes(item.id)
+    ) {
+      return false;
+    }
+
+    switch (item.category) {
+      case "furniture":
+        return updatePetGame((progress) => ({
+          ...progress,
+          equippedFurnitureId: item.id,
+        }));
+      case "toy":
+        return updatePetGame((progress) => ({
+          ...progress,
+          equippedToyId: item.id,
+        }));
+      case "accessory":
+        return updatePetGame((progress) => ({
+          ...progress,
+          equippedAccessoryId: item.id,
+        }));
+      case "wallpaper":
+        return updatePetGame((progress) => ({
+          ...progress,
+          equippedWallpaperId: item.id,
+        }));
+    }
+  };
 
   const loginAs = (role: UserRole) => {
     const user = DEMO_USERS[role];
@@ -284,6 +572,13 @@ export function PetCycleProvider({ children }: { children: React.ReactNode }) {
   ) => {
     const dispensedGrams = itemType === "bottle" ? 20 : 30;
 
+    if (currentUser?.role === "user" && itemType === "bottle") {
+      updatePetGame((progress) => ({
+        ...progress,
+        recyclingPoints: progress.recyclingPoints + 1,
+      }));
+    }
+
     // 1. Update Machine state
     setMachines((prev) =>
       prev.map((m) => {
@@ -356,10 +651,20 @@ export function PetCycleProvider({ children }: { children: React.ReactNode }) {
         alerts,
         transactions,
         leaderboard,
+        petGame,
+        petGameReady,
+        petGameError,
         refillFood,
         collectBin,
         resolveAlert,
         depositItem,
+        feedPet,
+        playWithPet,
+        exchangeRecyclingPoints,
+        exchangeAdFoodBundle,
+        earnPetAdCredit,
+        purchasePetStoreItem,
+        equipPetStoreItem,
       }}
     >
       {children}

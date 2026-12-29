@@ -94,3 +94,47 @@ export interface LeaderboardEntry {
   shelterSupported: string;
   isCurrentUser?: boolean;
 }
+
+export interface PetGameProgress {
+  recyclingPoints: number;
+  adCredits: number;
+  foodServings: number;
+  streakDays: number;
+  lastFedDate: string | null;
+  happiness: number;
+  playCount: number;
+  ownedStoreItemIds: string[];
+  equippedFurnitureId: string | null;
+  equippedToyId: string | null;
+  equippedAccessoryId: string | null;
+  equippedWallpaperId: string | null;
+}
+
+export type PetStoreCategory =
+  | "furniture"
+  | "toy"
+  | "accessory"
+  | "wallpaper";
+
+export type PetStoreCurrency = "recyclingPoints" | "adCredits";
+
+export interface PetStoreItem {
+  id: string;
+  category: PetStoreCategory;
+  name: string;
+  description: string;
+  icon: string;
+  currency: PetStoreCurrency;
+  cost: number;
+  wallpaperColor?: string;
+  petUse?: "chair";
+}
+
+export type PetAdFoodBundleId = "single" | "double" | "family";
+
+export interface PetAdFoodBundle {
+  id: PetAdFoodBundleId;
+  adCredits: number;
+  foodServings: number;
+  label: string;
+}
