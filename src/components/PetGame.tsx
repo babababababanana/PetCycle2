@@ -267,12 +267,16 @@ export default function PetGame({
   const [currencyInfo, setCurrencyInfo] = useState<PetCurrency | null>(null);
   const [selectedFoodId, setSelectedFoodId] = useState<PetFoodId | null>(null);
   const [dragFoodId, setDragFoodId] = useState<PetFoodId | null>(null);
+  const [dragPosition, setDragPosition] = useState<{ x: number; y: number } | null>(
+    null
+  );
   const [petReaction, setPetReaction] = useState("");
   const [isPetting, setIsPetting] = useState(false);
   const [petIsUsingChair, setPetIsUsingChair] = useState(false);
   const [message, setMessage] = useState("");
   const reactionTimeout = useRef<ReturnType<typeof setTimeout> | null>(null);
   const touchStartX = useRef<number | null>(null);
+  const gameFrameRef = useRef<HTMLDivElement | null>(null);
   const petMouthRef = useRef<HTMLDivElement | null>(null);
   const lastPetPoint = useRef<{ x: number; y: number; time: number } | null>(
     null
@@ -426,13 +430,36 @@ export default function PetGame({
     }
     setSelectedFoodId(foodId);
     setDragFoodId(foodId);
+    updateDragPosition(event);
     event.currentTarget.setPointerCapture(event.pointerId);
+  };
+
+  const updateDragPosition = (event: ReactPointerEvent<HTMLElement>) => {
+    const frame = gameFrameRef.current?.getBoundingClientRect();
+    if (!frame) return;
+    setDragPosition({
+      x: event.clientX - frame.left,
+      y: event.clientY - frame.top,
+    });
+  };
+
+  const handleScenePointerMove = (event: ReactPointerEvent<HTMLElement>) => {
+    if (!dragFoodId) return;
+    updateDragPosition(event);
+  };
+
+  const cancelFoodDrag = () => {
+    setDragFoodId(null);
+    setDragPosition(null);
   };
 
   const handleScenePointerUp = (
     event: ReactPointerEvent<HTMLElement>
   ) => {
-    if (!dragFoodId) return;
+    if (!dragFoodId) {
+      setDragPosition(null);
+      return;
+    }
     const mouth = petMouthRef.current?.getBoundingClientRect();
     const droppedOnMouth =
       mouth &&
@@ -448,6 +475,7 @@ export default function PetGame({
       setMessage(`${name} has had enough for today.`);
     }
     setDragFoodId(null);
+    setDragPosition(null);
   };
 
   const loginPrompt = (
@@ -478,12 +506,16 @@ export default function PetGame({
               type="button"
               disabled={!isLoggedIn || isLoading || fedToday}
               onPointerDown={(event) => handleFoodPointerDown(food.id, event)}
-              onPointerCancel={() => setDragFoodId(null)}
+              onPointerCancel={cancelFoodDrag}
               onClick={() => setSelectedFoodId(food.id)}
               className={`relative flex min-w-14 flex-col items-center gap-0.5 rounded-xl px-2 py-1 text-slate-700 transition ${
                 selectedFoodId === food.id
                   ? "bg-white/55"
                   : "bg-transparent"
+              } ${
+                dragFoodId === food.id
+                  ? "scale-90 cursor-grabbing opacity-25"
+                  : "cursor-grab"
               } disabled:opacity-50`}
               aria-label={`Drag ${food.name} to ${name}; ${progress.foodInventory[food.id]} servings`}
             >
@@ -728,8 +760,9 @@ export default function PetGame({
   const renderRooms = () => (
     <div
       className="relative flex min-h-0 flex-1 flex-col overflow-hidden"
+      onPointerMove={handleScenePointerMove}
       onPointerUp={handleScenePointerUp}
-      onPointerCancel={() => setDragFoodId(null)}
+      onPointerCancel={cancelFoodDrag}
       onTouchStart={handleTouchStart}
       onTouchEnd={handleTouchEnd}
     >
@@ -849,6 +882,7 @@ export default function PetGame({
   return (
     <div className="fixed inset-0 z-[60] flex justify-center overflow-hidden bg-[#101915] text-slate-800">
       <div
+        ref={gameFrameRef}
         className="relative flex h-dvh w-full flex-col overflow-hidden bg-[#f3eadc] shadow-2xl"
         style={{ width: "min(100vw, 430px, calc(100dvh * 0.5625))" }}
       >
@@ -988,6 +1022,15 @@ export default function PetGame({
           <span className="sr-only" aria-live="polite">
             Rub gently and steadily to make {name} happy.
           </span>
+        )}
+        {dragFoodId && dragPosition && (
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute z-[100] flex h-12 w-12 -translate-x-1/2 -translate-y-[115%] items-center justify-center rounded-full bg-white/90 text-3xl shadow-xl ring-1 ring-emerald-900/10"
+            style={{ left: dragPosition.x, top: dragPosition.y }}
+          >
+            {PET_FOOD_ITEMS.find((food) => food.id === dragFoodId)?.icon}
+          </div>
         )}
       </div>
     </div>
