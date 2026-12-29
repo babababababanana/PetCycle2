@@ -23,3 +23,11 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
   `npx supabase gen types typescript --project-id <ref> > src/lib/database.types.ts`
 - Next.js 16: `cookies()`, `headers()` and `params` are async, and `middleware.ts` has been
   renamed `proxy.ts`. Check the local Next.js docs before writing auth/session code.
+
+<!-- BEGIN:nextjs-agent-upgrade -->
+
+## Next.js upgrade reminders
+
+Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
+
+<!-- END:nextjs-agent-upgrade -->
