@@ -45,6 +45,14 @@ type GameScreen = "rooms" | "store" | "decorate";
 type StoreCategoryFilter = PetStoreCategory | "food" | "all";
 type PetCurrency = "recyclingPoints" | "adCredits" | "petFoodCurrency";
 type CurrencyDelta = { key: PetCurrency; label: string; amount: number };
+type ItemDelta = { id: string; label: string; icon: string; amount: number };
+type TransactionToast = {
+  id: number;
+  currencyChanges: CurrencyDelta[];
+  itemChanges: ItemDelta[];
+  isVisible: boolean;
+  isLeaving: boolean;
+};
 
 const PET_CURRENCY_KEYS: PetCurrency[] = [
   "recyclingPoints",
@@ -56,6 +64,8 @@ const PET_CURRENCY_LABELS: Record<PetCurrency, string> = {
   adCredits: "Ad credits",
   petFoodCurrency: "Pet food",
 };
+const MAX_TRANSACTION_TOASTS = 4;
+const TRANSACTION_TOAST_SPACING = 48;
 
 const ROOM_FURNITURE_SPOTS: {
   id: RoomFurnitureSpot;
@@ -248,14 +258,19 @@ export default function PetGame({
   const [petActionMessage, setPetActionMessage] = useState(
     `${name} is exploring the room.`
   );
-  const [currencyFeedback, setCurrencyFeedback] = useState<CurrencyDelta[]>([]);
+  const [transactionToasts, setTransactionToasts] = useState<
+    TransactionToast[]
+  >([]);
   const reactionTimeout = useRef<ReturnType<typeof setTimeout> | null>(null);
   const actionMessageTimeout = useRef<ReturnType<typeof setTimeout> | null>(
     null
   );
-  const currencyFeedbackTimeout = useRef<ReturnType<typeof setTimeout> | null>(
-    null
+  const transactionToastSequence = useRef(0);
+  const transactionToastsRef = useRef<TransactionToast[]>([]);
+  const transactionToastTimers = useRef(
+    new Map<number, ReturnType<typeof setTimeout>>()
   );
+  const transactionToastFrames = useRef(new Map<number, number>());
   const gameFrameRef = useRef<HTMLDivElement | null>(null);
   const roomScrollerRef = useRef<HTMLDivElement | null>(null);
   const petMouthRef = useRef<HTMLDivElement | null>(null);
@@ -270,6 +285,8 @@ export default function PetGame({
     adCredits: progress.adCredits,
     petFoodCurrency: progress.petFoodCurrency,
   });
+  const previousFoodInventory = useRef(progress.foodInventory);
+  const previousOwnedStoreItems = useRef(progress.ownedStoreItemIds);
   const hasReadyCurrencySnapshot = useRef(false);
   const fedToday = progress.lastFedDate === getLocalDateKey();
   const visibleStreak = isStreakActive(progress.lastFedDate)
@@ -331,6 +348,91 @@ export default function PetGame({
     );
   }, []);
 
+  const updateTransactionToasts = useCallback(
+    (update: (toasts: TransactionToast[]) => TransactionToast[]) => {
+      const nextToasts = update(transactionToastsRef.current);
+      transactionToastsRef.current = nextToasts;
+      setTransactionToasts(nextToasts);
+    },
+    []
+  );
+
+  const expireTransactionToast = useCallback(
+    (toastId: number) => {
+      const toast = transactionToastsRef.current.find(
+        (item) => item.id === toastId
+      );
+      if (!toast) return;
+
+      if (!toast.isLeaving) {
+        updateTransactionToasts((toasts) =>
+          toasts.map((item) =>
+            item.id === toastId ? { ...item, isLeaving: true } : item
+          )
+        );
+      }
+
+      const existingTimer = transactionToastTimers.current.get(toastId);
+      if (existingTimer) clearTimeout(existingTimer);
+      transactionToastTimers.current.set(
+        toastId,
+        setTimeout(() => {
+          transactionToastTimers.current.delete(toastId);
+          updateTransactionToasts((toasts) =>
+            toasts.filter((item) => item.id !== toastId)
+          );
+        }, 350)
+      );
+    },
+    [updateTransactionToasts]
+  );
+
+  const addTransactionToast = useCallback(
+    (currencyChanges: CurrencyDelta[], itemChanges: ItemDelta[]) => {
+      const toastId = transactionToastSequence.current + 1;
+      transactionToastSequence.current = toastId;
+      const toast: TransactionToast = {
+        id: toastId,
+        currencyChanges,
+        itemChanges,
+        isVisible: false,
+        isLeaving: false,
+      };
+      const alreadyLeaving = transactionToastsRef.current.filter(
+        (item) => item.isLeaving
+      );
+      const activeToasts = transactionToastsRef.current.filter(
+        (item) => !item.isLeaving
+      );
+      const stackedToasts = [toast, ...activeToasts];
+      const overflowingToasts = stackedToasts.slice(MAX_TRANSACTION_TOASTS);
+      const nextToasts = [
+        ...stackedToasts.slice(0, MAX_TRANSACTION_TOASTS),
+        ...overflowingToasts.map((item) => ({ ...item, isLeaving: true })),
+        ...alreadyLeaving,
+      ];
+      updateTransactionToasts(() => nextToasts);
+      overflowingToasts.forEach((item) => expireTransactionToast(item.id));
+
+      const frame = requestAnimationFrame(() => {
+        transactionToastFrames.current.delete(toastId);
+        updateTransactionToasts((toasts) =>
+          toasts.map((item) =>
+            item.id === toastId && !item.isLeaving
+              ? { ...item, isVisible: true }
+              : item
+          )
+        );
+      });
+      transactionToastFrames.current.set(toastId, frame);
+      transactionToastTimers.current.set(
+        toastId,
+        setTimeout(() => expireTransactionToast(toastId), 2400)
+      );
+    },
+    [expireTransactionToast, updateTransactionToasts]
+  );
+
   useEffect(() => {
     const currentBalances: Record<PetCurrency, number> = {
       recyclingPoints: progress.recyclingPoints,
@@ -340,12 +442,16 @@ export default function PetGame({
 
     if (isLoading) {
       previousCurrencyBalances.current = currentBalances;
+      previousFoodInventory.current = progress.foodInventory;
+      previousOwnedStoreItems.current = progress.ownedStoreItemIds;
       hasReadyCurrencySnapshot.current = false;
       return;
     }
 
     if (!hasReadyCurrencySnapshot.current) {
       previousCurrencyBalances.current = currentBalances;
+      previousFoodInventory.current = progress.foodInventory;
+      previousOwnedStoreItems.current = progress.ownedStoreItemIds;
       hasReadyCurrencySnapshot.current = true;
       return;
     }
@@ -357,21 +463,38 @@ export default function PetGame({
         ? []
         : [{ key, label: PET_CURRENCY_LABELS[key], amount }];
     });
+    const addedFood = PET_FOOD_ITEMS.flatMap((food) => {
+      const amount =
+        progress.foodInventory[food.id] -
+        previousFoodInventory.current[food.id];
+      return amount > 0
+        ? [{ id: food.id, label: food.name, icon: food.icon, amount }]
+        : [];
+    });
+    const addedStoreItems = progress.ownedStoreItemIds.flatMap((itemId) => {
+      if (previousOwnedStoreItems.current.includes(itemId)) return [];
+      const item = PET_STORE_ITEMS.find(
+        (storeItem) => storeItem.id === itemId
+      );
+      return item
+        ? [{ id: item.id, label: item.name, icon: item.icon, amount: 1 }]
+        : [];
+    });
+    const addedItems = [...addedFood, ...addedStoreItems];
+
     previousCurrencyBalances.current = currentBalances;
+    previousFoodInventory.current = progress.foodInventory;
+    previousOwnedStoreItems.current = progress.ownedStoreItemIds;
 
-    if (changes.length === 0) return;
+    if (changes.length === 0 && addedItems.length === 0) return;
 
-    if (currencyFeedbackTimeout.current) {
-      clearTimeout(currencyFeedbackTimeout.current);
-    }
-    setCurrencyFeedback(changes);
-    currencyFeedbackTimeout.current = setTimeout(
-      () => setCurrencyFeedback([]),
-      2400
-    );
+    addTransactionToast(changes, addedItems);
   }, [
     isLoading,
+    addTransactionToast,
     progress.adCredits,
+    progress.foodInventory,
+    progress.ownedStoreItemIds,
     progress.petFoodCurrency,
     progress.recyclingPoints,
   ]);
@@ -382,9 +505,10 @@ export default function PetGame({
       if (actionMessageTimeout.current) {
         clearTimeout(actionMessageTimeout.current);
       }
-      if (currencyFeedbackTimeout.current) {
-        clearTimeout(currencyFeedbackTimeout.current);
-      }
+      transactionToastTimers.current.forEach(clearTimeout);
+      transactionToastFrames.current.forEach(cancelAnimationFrame);
+      transactionToastTimers.current.clear();
+      transactionToastFrames.current.clear();
     },
     []
   );
@@ -1241,37 +1365,87 @@ export default function PetGame({
                 </button>
               </div>
             )}
-            {currencyFeedback.length > 0 && (
-              <div
-                role="status"
-                aria-live="polite"
-                aria-label={`Currency changes: ${currencyFeedback
-                  .map(
+            <div
+              aria-live="polite"
+              aria-label="Recent purchases and currency changes"
+              className="pointer-events-none absolute right-0 top-full z-[70] mt-1 w-max max-w-[calc(100vw-1rem)] overflow-visible transition-[height] duration-300 ease-out motion-reduce:transition-none"
+              style={{
+                height: `${transactionToasts.length * TRANSACTION_TOAST_SPACING}px`,
+              }}
+            >
+              {transactionToasts.map((toast, index) => {
+                const isVisible = toast.isVisible && !toast.isLeaving;
+                const opacity = toast.isLeaving
+                  ? 0
+                  : toast.isVisible
+                    ? Math.max(0.5, 1 - index * 0.15)
+                    : 0;
+                const transform = toast.isLeaving
+                  ? "translateX(16px)"
+                  : toast.isVisible
+                    ? "translateX(0)"
+                    : "translateX(20px)";
+                const message = [
+                  ...toast.currencyChanges.map(
                     ({ label, amount }) =>
                       `${amount > 0 ? "+" : ""}${amount} ${label}`
-                  )
-                  .join(", ")}`}
-                className="pointer-events-none absolute right-0 top-full z-[70] mt-1 flex flex-col items-end gap-1"
-              >
-                {currencyFeedback.map(({ key, label, amount }) => (
-                  <span
-                    key={key}
-                    className={`inline-flex items-center gap-1 rounded-full bg-white/95 px-2.5 py-1 text-[9px] font-extrabold shadow-md ${
-                      amount > 0 ? "text-emerald-800" : "text-rose-700"
-                    }`}
+                  ),
+                  ...toast.itemChanges.map(
+                    ({ label, amount }) => `${label} +${amount}`
+                  ),
+                ].join(", ");
+
+                return (
+                  <div
+                    key={toast.id}
+                    role="status"
+                    aria-label={message}
+                    aria-hidden={!isVisible}
+                    className="pointer-events-none absolute right-0 flex justify-end whitespace-nowrap transition-[bottom,opacity,transform] duration-300 ease-out motion-reduce:transition-none"
+                    style={{
+                      bottom: `${index * TRANSACTION_TOAST_SPACING}px`,
+                      opacity,
+                      transform,
+                    }}
                   >
-                    <span>
-                      {amount > 0 ? "+" : ""}
-                      {amount}
-                    </span>
-                    <span>{label}</span>
-                    <span className="motion-safe:animate-bounce" aria-hidden="true">
-                      {amount > 0 ? "✨" : "↘"}
-                    </span>
-                  </span>
-                ))}
-              </div>
-            )}
+                    <div className="flex min-h-10 max-w-[calc(100vw-1rem)] items-center gap-1.5 rounded-2xl bg-[#fffaf4]/95 px-2.5 py-1 shadow-lg ring-1 ring-[#143b2f]/10">
+                      {toast.currencyChanges.map(({ key, label, amount }) => (
+                        <span
+                          key={key}
+                          className={`inline-flex items-center gap-1 rounded-full bg-white/90 px-2 py-1 text-[9px] font-extrabold ${
+                            amount > 0 ? "text-emerald-800" : "text-rose-700"
+                          }`}
+                        >
+                          <span>
+                            {amount > 0 ? "+" : ""}
+                            {amount}
+                          </span>
+                          <span>{label}</span>
+                          <span aria-hidden="true">
+                            {amount > 0 ? "✨" : "↘"}
+                          </span>
+                        </span>
+                      ))}
+                      {toast.itemChanges.map(({ id, label, icon, amount }) => (
+                        <span
+                          key={id}
+                          title={label}
+                          className="inline-flex min-w-0 items-center gap-1 rounded-full bg-white/90 px-2 py-1 text-[9px] font-extrabold text-[#143b2f]"
+                        >
+                          <span aria-hidden="true" className="text-sm">
+                            {icon}
+                          </span>
+                          <span className="max-w-24 truncate">{label}</span>
+                          <span className="rounded-full bg-emerald-100 px-1.5 py-0.5 text-emerald-800">
+                            +{amount}
+                          </span>
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
           </div>
         </header>
 

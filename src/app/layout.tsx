@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { atma, jakarta } from "@/app/fonts";
 import "./globals.css";
 import { PetCycleProvider } from "@/lib/store";
@@ -17,6 +17,15 @@ export const metadata: Metadata = {
       { url: "/images/petcycle-logo-512.png" },
     ],
   },
+  appleWebApp: {
+    capable: true,
+    title: "PetCycle",
+    statusBarStyle: "default",
+  },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#143b2f",
 };
 
 export default function RootLayout({

@@ -16,6 +16,12 @@ bun dev
 
 Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
 
+## Install PetCycle
+
+The main Next.js app can be installed from a supported browser using the **Install app** button when available. On iPhone or iPad, open PetCycle in your browser, tap **Share**, then choose **Add to Home Screen**. Localhost is suitable for testing; a public deployment must use HTTPS before people can install it.
+
+The installed app opens the website in its own app window but still needs an internet connection. The separate `pwa/` directory contains a TanStack Start PWA prototype; the main PetCycle experience is run from this repository root with `npm run dev`.
+
 You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
 
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.

@@ -2,6 +2,7 @@
 import React, { useState } from "react";
 import PetCycleLogo from "./PetCycleLogo";
 import { Menu, X } from "lucide-react";
+import InstallAppButton from "./InstallAppButton";
 
 interface NavbarProps {
   onOpenLogin: () => void;
@@ -26,48 +27,51 @@ export default function Navbar({ onOpenLogin }: NavbarProps) {
             <PetCycleLogo size="md" />
           </a>
 
-          {/* Right Side: Navigation Links & Log In Button Grouped Together */}
-          <div className="hidden md:flex items-center space-x-8 lg:space-x-10">
-            <nav className="flex items-center space-x-8 lg:space-x-10">
-              {navLinks.map((link) => (
-                <a
-                  key={link.name}
-                  href={link.href}
-                  className="text-sm font-normal text-slate-700 hover:text-[#143b2f] transition-colors"
-                >
-                  {link.name}
-                </a>
-              ))}
-            </nav>
+          <div className="flex items-center gap-3">
+            <InstallAppButton />
+            {/* Right Side: Navigation Links & Log In Button Grouped Together */}
+            <div className="hidden md:flex items-center space-x-8 lg:space-x-10">
+              <nav className="flex items-center space-x-8 lg:space-x-10">
+                {navLinks.map((link) => (
+                  <a
+                    key={link.name}
+                    href={link.href}
+                    className="text-sm font-normal text-slate-700 hover:text-[#143b2f] transition-colors"
+                  >
+                    {link.name}
+                  </a>
+                ))}
+              </nav>
 
-            {/* Log In Button - #A32801 */}
-            <button
-              onClick={onOpenLogin}
-              className="px-6 py-2 rounded-lg bg-[#A32801] hover:bg-[#882100] text-white text-sm font-medium tracking-wide shadow-sm hover:shadow-md transition-all active:scale-95"
-            >
-              Log In
-            </button>
-          </div>
+              {/* Log In Button - #A32801 */}
+              <button
+                onClick={onOpenLogin}
+                className="px-6 py-2 rounded-lg bg-[#A32801] hover:bg-[#882100] text-white text-sm font-medium tracking-wide shadow-sm hover:shadow-md transition-all active:scale-95"
+              >
+                Log In
+              </button>
+            </div>
 
-          {/* Mobile Menu Button */}
-          <div className="flex md:hidden items-center gap-3">
-            <button
-              onClick={onOpenLogin}
-              className="px-4 py-1.5 rounded-lg bg-[#A32801] text-white text-xs font-medium"
-            >
-              Log In
-            </button>
-            <button
-              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="p-2 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100"
-              aria-label="Toggle menu"
-            >
-              {mobileMenuOpen ? (
-                <X className="w-6 h-6" />
-              ) : (
-                <Menu className="w-6 h-6" />
-              )}
-            </button>
+            {/* Mobile Menu Button */}
+            <div className="flex md:hidden items-center gap-3">
+              <button
+                onClick={onOpenLogin}
+                className="px-4 py-1.5 rounded-lg bg-[#A32801] text-white text-xs font-medium"
+              >
+                Log In
+              </button>
+              <button
+                onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+                className="p-2 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100"
+                aria-label="Toggle menu"
+              >
+                {mobileMenuOpen ? (
+                  <X className="w-6 h-6" />
+                ) : (
+                  <Menu className="w-6 h-6" />
+                )}
+              </button>
+            </div>
           </div>
         </div>
 
