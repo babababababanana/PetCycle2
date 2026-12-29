@@ -1,9 +1,88 @@
-import type { PetAdFoodBundle, PetStoreItem } from "./types";
+import type {
+  PetAdFoodBundle,
+  PetColorOption,
+  PetFoodItem,
+  PetFoodPack,
+  PetStoreItem,
+} from "./types";
+
+export const PET_COLORS: PetColorOption[] = [
+  {
+    id: "peach",
+    label: "Peach",
+    gradient: "linear-gradient(135deg, #fef3c7 0%, #ffedd5 55%, #fecdd3 100%)",
+    blush: "#fda4af",
+  },
+  {
+    id: "mint",
+    label: "Mint",
+    gradient: "linear-gradient(135deg, #d1fae5 0%, #a7f3d0 55%, #99f6e4 100%)",
+    blush: "#6ee7b7",
+  },
+  {
+    id: "lilac",
+    label: "Lilac",
+    gradient: "linear-gradient(135deg, #ede9fe 0%, #ddd6fe 55%, #fbcfe8 100%)",
+    blush: "#f0abfc",
+  },
+  {
+    id: "sky",
+    label: "Sky",
+    gradient: "linear-gradient(135deg, #dbeafe 0%, #bfdbfe 55%, #bae6fd 100%)",
+    blush: "#93c5fd",
+  },
+];
 
 export const PET_AD_FOOD_BUNDLES: PetAdFoodBundle[] = [
   { id: "single", adCredits: 3, foodServings: 1, label: "Try it" },
   { id: "double", adCredits: 5, foodServings: 2, label: "Good value" },
   { id: "family", adCredits: 10, foodServings: 5, label: "Best value" },
+];
+
+export const PET_FOOD_ITEMS: PetFoodItem[] = [
+  {
+    id: "kibble",
+    name: "Kibble",
+    description: "A classic crunchy meal.",
+    icon: "🥣",
+    currency: "recyclingPoints",
+    cost: 5,
+    servings: 1,
+  },
+  {
+    id: "fish",
+    name: "Fish bites",
+    description: "Little bites for a happy pet.",
+    icon: "🐟",
+    currency: "recyclingPoints",
+    cost: 8,
+    servings: 1,
+  },
+  {
+    id: "veggie-treat",
+    name: "Veggie crunch",
+    description: "A light and crunchy treat.",
+    icon: "🥕",
+    currency: "adCredits",
+    cost: 3,
+    servings: 1,
+  },
+  {
+    id: "berry-bites",
+    name: "Berry bites",
+    description: "A sweet little snack.",
+    icon: "🫐",
+    currency: "adCredits",
+    cost: 5,
+    servings: 2,
+  },
+];
+
+export const PET_FOOD_PACKS: PetFoodPack[] = [
+  { id: "one", servings: 1, pricePesos: 3 },
+  { id: "two", servings: 2, pricePesos: 5 },
+  { id: "five", servings: 5, pricePesos: 10 },
+  { id: "ten", servings: 10, pricePesos: 15 },
 ];
 
 export const PET_STORE_ITEMS: PetStoreItem[] = [

@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { usePetCycleStore } from "@/lib/store";
 import PetCycleLogo from "@/components/PetCycleLogo";
-import PetCompanion from "@/components/PetCompanion";
+import PetGame from "@/components/PetGame";
 import {
   Home,
   MapPin,
@@ -60,15 +60,18 @@ export default function CommunityUserMobileApp() {
     petGameError,
     feedPet,
     playWithPet,
-    exchangeRecyclingPoints,
     exchangeAdFoodBundle,
     earnPetAdCredit,
+    purchasePetFood,
+    purchasePetFoodPack,
     purchasePetStoreItem,
     equipPetStoreItem,
+    setPetColor,
     logout,
   } = usePetCycleStore();
 
   const [activeTab, setActiveTab] = useState<MobileTab>("home");
+  const [isPetGameOpen, setIsPetGameOpen] = useState(false);
 
   // Ensure community user always lands on the "home" tab upon login
   useEffect(() => {
@@ -123,6 +126,31 @@ export default function CommunityUserMobileApp() {
   const selectedShelter = shelters.find((s) => s.id === selectedShelterId);
   const selectedMachine = machines.find((m) => m.id === selectedMachineId);
   const userInitials = getInitials(currentUser?.name || "Juan Dela Cruz");
+
+  if (isPetGameOpen) {
+    return (
+      <PetGame
+        name="Mochi"
+        isLoggedIn={currentUser?.role === "user"}
+        isLoading={!petGameReady}
+        progress={petGame}
+        saveError={petGameError}
+        onExitGame={() => {
+          setIsPetGameOpen(false);
+          setActiveTab("home");
+        }}
+        onFeed={feedPet}
+        onPlay={playWithPet}
+        onExchangeAdFoodBundle={exchangeAdFoodBundle}
+        onEarnAdCredit={earnPetAdCredit}
+        onPurchasePetFood={purchasePetFood}
+        onPurchasePetFoodPack={purchasePetFoodPack}
+        onPurchaseStoreItem={purchasePetStoreItem}
+        onEquipStoreItem={equipPetStoreItem}
+        onSetPetColor={setPetColor}
+      />
+    );
+  }
 
   return (
     <div className="min-h-screen bg-slate-900 flex flex-col text-slate-800">
@@ -394,26 +422,6 @@ export default function CommunityUserMobileApp() {
             )}
 
             {/* =============================================================== */}
-            {/* TAB 3: PET                                                     */}
-            {/* =============================================================== */}
-            {activeTab === "pet" && (
-              <PetCompanion
-                name="Mochi"
-                isLoggedIn={currentUser?.role === "user"}
-                isLoading={!petGameReady}
-                progress={petGame}
-                saveError={petGameError}
-                onFeed={feedPet}
-                onPlay={playWithPet}
-                onExchangePoints={exchangeRecyclingPoints}
-                onExchangeAdFoodBundle={exchangeAdFoodBundle}
-                onEarnAdCredit={earnPetAdCredit}
-                onPurchaseStoreItem={purchasePetStoreItem}
-                onEquipStoreItem={equipPetStoreItem}
-              />
-            )}
-
-            {/* =============================================================== */}
             {/* TAB 4: LEADERBOARD                                              */}
             {/* =============================================================== */}
             {activeTab === "leaderboard" && (
@@ -676,7 +684,10 @@ export default function CommunityUserMobileApp() {
             </button>
 
             <button
-              onClick={() => setActiveTab("pet")}
+              onClick={() => {
+                setActiveTab("pet");
+                setIsPetGameOpen(true);
+              }}
               className={`flex flex-col items-center gap-0.5 py-1 px-2 rounded-xl transition-all cursor-pointer ${
                 activeTab === "pet" ? "text-[#00B46B] font-bold" : "text-slate-400 hover:text-slate-600"
               }`}

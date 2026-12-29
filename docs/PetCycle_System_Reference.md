@@ -249,11 +249,12 @@ At the bottom of the sidebar.
 - Tapping a pin opens a card with the machine name, location, status, accepted items, whether cat and dog food are available, and a Get directions button
 
 #### 3. Pet (paw icon)
-- The signed-in community user can feed and play with a simple placeholder pet.
-- Feeding consumes one food serving and can be done once per local calendar day. Consecutive daily feeds build a streak; missing a day resets it on the next feed.
-- One accepted bottle deposit earns one pet-food point. Five points exchange for one food serving.
-- A rewarded-ad preview earns one ad credit. Exchange 3 credits for 1 food serving, 5 for 2 servings, or 10 for 5 servings. The preview is simulated until an ad provider is integrated.
-- The Pet Store sells furniture, toys, accessories, and wallpapers. Most items require bottle points; only a small selection accepts ad credits. Owned room items can be equipped, wallpapers change the room color, and the equipped chair is occasionally used by the pet.
+- Opening Pet enters a centered portrait game view without the PetCycle header or bottom navigation. The Home control exits to the app's Home tab. Currency counts sit in the top-right; tapping a count explains how to earn or use it, and the adjacent shop opens the store.
+- Dress Room, Main Room, and Play Room sit on a sliding room track and can be changed by swiping or tapping the subtle room controls. Each room uses a simple wall-and-floor background. The Main Room includes daily care and furniture, Dress Room has color/accessory choices, and Play Room uses equipped toys.
+- In the Main Room, food inventory is shown in a horizontal tray. Drag a food item to the pet's mouth to feed; feeding is once per local calendar day and consecutive feeds build a streak. Food can be purchased with bottle points or ad credits, exchanged from ad credits, or added through peso pack buttons priced at ₱3/1, ₱5/2, ₱10/5, and ₱15/10 servings. The peso pack buttons do not process payments.
+- Rub the pet at a gentle, steady pace with a mouse or touch to show heart reactions and increase happiness. Play Room toy interactions also increase happiness.
+- The store includes food, furniture, toys, accessories, and wallpapers. Its category tabs can be combined with payment filters. A rewarded-ad preview adds one ad credit; ad credits can be traded for food or eligible store items. Owned room items can be equipped, wallpapers change the room color, and the equipped chair is occasionally used by the pet.
+- Prototype pet progress and purchases are stored in browser local storage, scoped by account ID. They are not authoritative or synced across devices; production balances, inventory, streaks, and real-money purchases require server-side storage, validation, and a payment provider.
 - Prototype pet progress and purchases are stored in browser local storage, scoped by account ID. They are not authoritative or synced across devices; production balances, inventory, and streaks require server-side storage and validation.
 
 #### 4. Leaderboard (trophy icon)

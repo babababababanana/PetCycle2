@@ -99,6 +99,7 @@ export interface PetGameProgress {
   recyclingPoints: number;
   adCredits: number;
   foodServings: number;
+  foodInventory: Record<PetFoodId, number>;
   streakDays: number;
   lastFedDate: string | null;
   happiness: number;
@@ -108,6 +109,36 @@ export interface PetGameProgress {
   equippedToyId: string | null;
   equippedAccessoryId: string | null;
   equippedWallpaperId: string | null;
+  petColor: PetColor;
+}
+
+export type PetColor = "peach" | "mint" | "lilac" | "sky";
+
+export type PetFoodId = "kibble" | "fish" | "veggie-treat" | "berry-bites";
+
+export interface PetFoodItem {
+  id: PetFoodId;
+  name: string;
+  description: string;
+  icon: string;
+  currency: "recyclingPoints" | "adCredits";
+  cost: number;
+  servings: number;
+}
+
+export type PetFoodPackId = "one" | "two" | "five" | "ten";
+
+export interface PetFoodPack {
+  id: PetFoodPackId;
+  servings: number;
+  pricePesos: number;
+}
+
+export interface PetColorOption {
+  id: PetColor;
+  label: string;
+  gradient: string;
+  blush: string;
 }
 
 export type PetStoreCategory =
