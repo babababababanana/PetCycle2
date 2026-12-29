@@ -12,6 +12,7 @@ import type {
   PetFoodPackId,
   PetGameProgress,
   PetStoreCategory,
+  PetStoreCurrency,
 } from "@/lib/types";
 
 interface PetStoreProps {
@@ -19,6 +20,7 @@ interface PetStoreProps {
   isLoading: boolean;
   onPurchase: (itemId: string) => boolean;
   onEquip: (itemId: string) => boolean;
+  onConvertToPetFood: (source: PetStoreCurrency, amount: number) => boolean;
   onPurchaseFood: (foodId: PetFoodId) => boolean;
   onPurchaseFoodPack: (packId: PetFoodPackId) => boolean;
   onEarnAdCredit: () => boolean;
@@ -40,7 +42,10 @@ const CATEGORIES: { id: StoreCategoryFilter; label: string; icon: string }[] = [
 function isEquipped(itemId: string, category: PetStoreCategory, progress: PetGameProgress) {
   switch (category) {
     case "furniture":
-      return progress.equippedFurnitureId === itemId;
+      return (
+        progress.furniturePlacements[itemId] !== undefined ||
+        progress.equippedFurnitureId === itemId
+      );
     case "toy":
       return progress.equippedToyId === itemId;
     case "accessory":
@@ -55,6 +60,7 @@ export default function PetStore({
   isLoading,
   onPurchase,
   onEquip,
+  onConvertToPetFood,
   onPurchaseFood,
   onPurchaseFoodPack,
   onEarnAdCredit,
@@ -63,6 +69,8 @@ export default function PetStore({
   const [activeCategory, setActiveCategory] =
     useState<StoreCategoryFilter>(initialCategory);
   const [currencyFilter, setCurrencyFilter] = useState<CurrencyFilter>("all");
+  const [bottlePointAmount, setBottlePointAmount] = useState("1");
+  const [adCreditAmount, setAdCreditAmount] = useState("1");
   const [message, setMessage] = useState("");
   const [isWatchingAd, setIsWatchingAd] = useState(false);
   const adTimeout = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -86,7 +94,7 @@ export default function PetStore({
   );
   const foods =
     activeCategory === "all" || activeCategory === "food"
-      ? PET_FOOD_ITEMS.filter((food) => matchesCurrency(food.currency))
+      ? PET_FOOD_ITEMS
       : [];
   const showMoneyPacks =
     (activeCategory === "all" || activeCategory === "food") &&
@@ -100,12 +108,44 @@ export default function PetStore({
     );
   };
 
+  const canConvert = (source: PetStoreCurrency, rawAmount: string) => {
+    const amount = Number(rawAmount);
+    return (
+      Number.isSafeInteger(amount) &&
+      amount > 0 &&
+      amount <= progress[source]
+    );
+  };
+
+  const handleConvert = (source: PetStoreCurrency, rawAmount: string) => {
+    const amount = Number(rawAmount);
+    if (!Number.isSafeInteger(amount) || amount <= 0) {
+      setMessage("Enter a whole number greater than zero.");
+      return;
+    }
+
+    if (amount > progress[source]) {
+      setMessage("You don't have enough of that currency to convert.");
+      return;
+    }
+
+    const sourceLabel =
+      source === "recyclingPoints" ? "bottle point" : "ad credit";
+    setActionMessage(
+      onConvertToPetFood(source, amount),
+      `${amount} ${sourceLabel}${amount === 1 ? "" : "s"} converted to ${amount} pet food currency.`
+    );
+  };
+
   const handleItemAction = (itemId: string, isOwned: boolean) => {
     const succeeded = isOwned ? onEquip(itemId) : onPurchase(itemId);
+    const item = PET_STORE_ITEMS.find((storeItem) => storeItem.id === itemId);
     setActionMessage(
       succeeded,
-      isOwned
-        ? "Item equipped in your pet's room!"
+      isOwned && item?.category === "furniture"
+        ? "Choose an open spot for it in your pet's room."
+        : isOwned
+          ? "Item equipped in your pet's room!"
         : "Added to your collection. Equip it whenever you're ready!"
     );
   };
@@ -129,7 +169,7 @@ export default function PetStore({
         <div>
           <div className="text-sm font-extrabold">Pet store</div>
           <div className="text-[10px] text-slate-500">
-            Exchange points, collect food, and find room items.
+            Convert points or ad credits to pet food currency, then spend it on meals.
           </div>
         </div>
       </div>
@@ -143,6 +183,69 @@ export default function PetStore({
         <Play className="h-3.5 w-3.5 fill-current" />
         {isWatchingAd ? "Playing ad preview…" : "Watch ad · earn 1 credit"}
       </button>
+
+      <section
+        aria-label="Pet food currency converter"
+        className="rounded-2xl bg-orange-50 p-3 text-[#143b2f]"
+      >
+        <h2 className="text-xs font-extrabold">Pet food currency converter</h2>
+        <p className="mt-1 text-[9px] text-slate-600">
+          1 bottle point or 1 ad credit = 1 pet food currency.
+        </p>
+        <div className="mt-3 grid grid-cols-2 gap-2">
+          <div className="space-y-2 rounded-xl bg-white/80 p-2">
+            <label className="block text-[9px] font-bold">
+              Bottle points ({progress.recyclingPoints})
+              <input
+                type="number"
+                min={1}
+                max={progress.recyclingPoints}
+                step={1}
+                value={bottlePointAmount}
+                onChange={(event) => setBottlePointAmount(event.target.value)}
+                aria-label="Bottle points to convert"
+                className="mt-1 min-h-9 w-full rounded-lg border border-slate-200 px-2 text-xs"
+              />
+            </label>
+            <button
+              type="button"
+              disabled={
+                isLoading ||
+                !canConvert("recyclingPoints", bottlePointAmount)
+              }
+              onClick={() =>
+                handleConvert("recyclingPoints", bottlePointAmount)
+              }
+              className="w-full rounded-full bg-emerald-800 px-2 py-2 text-[9px] font-bold text-white disabled:opacity-40"
+            >
+              Convert to food
+            </button>
+          </div>
+          <div className="space-y-2 rounded-xl bg-white/80 p-2">
+            <label className="block text-[9px] font-bold">
+              Ad credits ({progress.adCredits})
+              <input
+                type="number"
+                min={1}
+                max={progress.adCredits}
+                step={1}
+                value={adCreditAmount}
+                onChange={(event) => setAdCreditAmount(event.target.value)}
+                aria-label="Ad credits to convert"
+                className="mt-1 min-h-9 w-full rounded-lg border border-slate-200 px-2 text-xs"
+              />
+            </label>
+            <button
+              type="button"
+              disabled={isLoading || !canConvert("adCredits", adCreditAmount)}
+              onClick={() => handleConvert("adCredits", adCreditAmount)}
+              className="w-full rounded-full bg-violet-700 px-2 py-2 text-[9px] font-bold text-white disabled:opacity-40"
+            >
+              Convert to food
+            </button>
+          </div>
+        </div>
+      </section>
 
       <div
         className="flex gap-1 overflow-x-auto rounded-xl bg-slate-200/70 p-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
@@ -206,14 +309,6 @@ export default function PetStore({
           <div className="grid grid-cols-2 gap-2">
             {foods.map((food) => {
               const balance = progress[food.currency];
-              const currencyLabel =
-                food.currency === "adCredits"
-                  ? food.cost === 1
-                    ? "ad credit"
-                    : "ad credits"
-                  : food.cost === 1
-                    ? "point"
-                    : "points";
               return (
                 <article
                   key={food.id}
@@ -239,13 +334,12 @@ export default function PetStore({
                     onClick={() =>
                       setActionMessage(
                         onPurchaseFood(food.id),
-                        `${food.name} added to your food tray.`
+                        `${food.name} added to your food inventory.`
                       )
                     }
                     className="mt-2 rounded-full bg-emerald-800 px-2 py-2 text-[9px] font-bold text-white disabled:opacity-40"
                   >
-                    {food.cost} {currencyLabel}
-                    {" · "}Get {food.servings}
+                    {food.cost} food currency · Get {food.servings}
                   </button>
                 </article>
               );
@@ -257,7 +351,7 @@ export default function PetStore({
       {showMoneyPacks && (
         <section className="rounded-2xl bg-white/80 p-3">
           <h2 className="text-xs font-extrabold text-[#143b2f]">
-            Pet food packs
+            Pet food currency packs
           </h2>
           <div className="mt-2 grid grid-cols-2 gap-2">
             {PET_FOOD_PACKS.map((pack) => (
@@ -268,12 +362,12 @@ export default function PetStore({
                 onClick={() =>
                   setActionMessage(
                     onPurchaseFoodPack(pack.id),
-                    `Prototype purchase: ${pack.servings} food ${pack.servings === 1 ? "serving" : "servings"} added. No payment was processed.`
+                    `Prototype purchase: ${pack.currencyAmount} pet food currency added. No payment was processed.`
                   )
                 }
                 className="flex min-h-12 items-center justify-between rounded-xl bg-orange-50 px-3 text-left text-xs font-bold text-orange-900 disabled:opacity-50"
               >
-                <span>🥣 {pack.servings} food</span>
+                <span>🥣 {pack.currencyAmount} food currency</span>
                 <span>₱{pack.pricePesos}</span>
               </button>
             ))}
@@ -331,19 +425,23 @@ export default function PetStore({
                     type="button"
                     disabled={
                       isLoading ||
-                      (isOwned && equipped) ||
+                      (isOwned && equipped && item.category !== "furniture") ||
                       (!isOwned && !hasEnoughCurrency)
                     }
                     onClick={() => handleItemAction(item.id, isOwned)}
                     className="w-full rounded-full bg-emerald-800 px-2 py-2 text-[9px] font-extrabold text-white disabled:cursor-not-allowed disabled:opacity-45"
                   >
                     {equipped ? (
-                      <span className="inline-flex items-center gap-1">
-                        <Check className="h-3 w-3" />
-                        Equipped
-                      </span>
+                      item.category === "furniture" ? (
+                        "Move"
+                      ) : (
+                        <span className="inline-flex items-center gap-1">
+                          <Check className="h-3 w-3" />
+                          Equipped
+                        </span>
+                      )
                     ) : isOwned ? (
-                      "Equip"
+                      item.category === "furniture" ? "Place in room" : "Equip"
                     ) : hasEnoughCurrency ? (
                       "Get item"
                     ) : (

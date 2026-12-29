@@ -13,6 +13,8 @@ import {
   PetCondition,
   PetFoodId,
   PetFoodPackId,
+  RoomFurnitureSpot,
+  PetStoreCurrency,
 } from "./types";
 import {
   DEMO_USERS,
@@ -65,10 +67,12 @@ interface PetCycleStoreContextType {
   feedPet: (foodId: PetFoodId) => boolean;
   playWithPet: () => boolean;
   earnPetAdCredit: () => boolean;
+  convertToPetFood: (source: PetStoreCurrency, amount: number) => boolean;
   purchasePetFood: (foodId: PetFoodId) => boolean;
   purchasePetFoodPack: (packId: PetFoodPackId) => boolean;
   purchasePetStoreItem: (itemId: string) => boolean;
   equipPetStoreItem: (itemId: string) => boolean;
+  placePetFurniture: (itemId: string, spot: RoomFurnitureSpot) => boolean;
   setPetColor: (color: PetColor) => boolean;
 }
 
@@ -92,6 +96,7 @@ const PET_ILLNESS_CHANCE = 0.75;
 const INITIAL_PET_GAME: PetGameProgress = {
   recyclingPoints: 0,
   adCredits: 0,
+  petFoodCurrency: 0,
   foodServings: 0,
   foodInventory: {
     kibble: 0,
@@ -111,6 +116,7 @@ const INITIAL_PET_GAME: PetGameProgress = {
   playCount: 0,
   ownedStoreItemIds: [],
   equippedFurnitureId: null,
+  furniturePlacements: {},
   equippedToyId: null,
   equippedAccessoryId: null,
   equippedWallpaperId: null,
@@ -169,6 +175,29 @@ function isPetCondition(value: unknown): value is PetCondition {
   return value === "healthy" || value === "sick" || value === "starving";
 }
 
+function isRoomFurnitureSpot(value: unknown): value is RoomFurnitureSpot {
+  return value === "left" || value === "center" || value === "right";
+}
+
+function isFurniturePlacementMap(
+  value: unknown
+): value is Record<string, RoomFurnitureSpot> {
+  if (typeof value !== "object" || value === null || Array.isArray(value)) {
+    return false;
+  }
+
+  const placements = Object.entries(value);
+  return (
+    placements.every(
+      ([itemId, spot]) =>
+        PET_STORE_ITEMS.some(
+          (item) => item.id === itemId && item.category === "furniture"
+        ) && isRoomFurnitureSpot(spot)
+    ) &&
+    new Set(placements.map(([, spot]) => spot)).size === placements.length
+  );
+}
+
 function parsePetGameProgress(value: string | null): PetGameProgress {
   if (!value) return INITIAL_PET_GAME;
 
@@ -179,10 +208,18 @@ function parsePetGameProgress(value: string | null): PetGameProgress {
   const data = parsed as Record<string, unknown>;
   const isNonNegativeInteger = (item: unknown): item is number =>
     typeof item === "number" && Number.isInteger(item) && item >= 0;
+  const petFoodCurrency =
+    data.petFoodCurrency === undefined ? 0 : data.petFoodCurrency;
   const ownedStoreItemIds =
     data.ownedStoreItemIds === undefined ? [] : data.ownedStoreItemIds;
   const equippedFurnitureId =
     data.equippedFurnitureId === undefined ? null : data.equippedFurnitureId;
+  const furniturePlacements =
+    data.furniturePlacements === undefined
+      ? typeof equippedFurnitureId === "string"
+        ? { [equippedFurnitureId]: "center" }
+        : {}
+      : data.furniturePlacements;
   const equippedToyId =
     data.equippedToyId === undefined ? null : data.equippedToyId;
   const equippedAccessoryId =
@@ -267,6 +304,7 @@ function parsePetGameProgress(value: string | null): PetGameProgress {
   if (
     !isNonNegativeInteger(data.recyclingPoints) ||
     !isNonNegativeInteger(data.adCredits) ||
+    !isNonNegativeInteger(petFoodCurrency) ||
     !isNonNegativeInteger(data.foodServings) ||
     !isNonNegativeInteger(data.streakDays) ||
     !isNonNegativeInteger(data.playCount) ||
@@ -280,6 +318,7 @@ function parsePetGameProgress(value: string | null): PetGameProgress {
     !Array.isArray(ownedStoreItemIds) ||
     !ownedStoreItemIds.every((item) => typeof item === "string") ||
     (equippedFurnitureId !== null && typeof equippedFurnitureId !== "string") ||
+    !isFurniturePlacementMap(furniturePlacements) ||
     (equippedToyId !== null && typeof equippedToyId !== "string") ||
     (equippedAccessoryId !== null && typeof equippedAccessoryId !== "string") ||
     (equippedWallpaperId !== null && typeof equippedWallpaperId !== "string") ||
@@ -304,6 +343,7 @@ function parsePetGameProgress(value: string | null): PetGameProgress {
   return {
     recyclingPoints: data.recyclingPoints,
     adCredits: data.adCredits,
+    petFoodCurrency,
     foodServings: data.foodServings,
     foodInventory,
     petCondition,
@@ -316,6 +356,7 @@ function parsePetGameProgress(value: string | null): PetGameProgress {
     playCount: data.playCount,
     ownedStoreItemIds,
     equippedFurnitureId,
+    furniturePlacements,
     equippedToyId,
     equippedAccessoryId,
     equippedWallpaperId,
@@ -343,6 +384,11 @@ function seedDemoPetProgress(progress: PetGameProgress): PetGameProgress {
   const ownedStoreItemIds = Array.from(
     new Set([...progress.ownedStoreItemIds, ...DEMO_PET_STORE_ITEM_IDS])
   );
+  const equippedFurnitureId = progress.equippedFurnitureId ?? "cozy-chair";
+  const furniturePlacements: PetGameProgress["furniturePlacements"] =
+    Object.keys(progress.furniturePlacements).length > 0
+      ? progress.furniturePlacements
+      : { [equippedFurnitureId]: "center" };
 
   return {
     ...progress,
@@ -354,7 +400,8 @@ function seedDemoPetProgress(progress: PetGameProgress): PetGameProgress {
       kibble: progress.foodInventory.kibble + extraFood,
     },
     ownedStoreItemIds,
-    equippedFurnitureId: progress.equippedFurnitureId ?? "cozy-chair",
+    equippedFurnitureId,
+    furniturePlacements,
     equippedToyId: progress.equippedToyId ?? "bottle-ball",
     equippedAccessoryId: progress.equippedAccessoryId ?? "star-cap",
     equippedWallpaperId:
@@ -646,22 +693,41 @@ export function PetCycleProvider({ children }: { children: React.ReactNode }) {
       adCredits: progress.adCredits + 1,
     }));
 
+  const convertToPetFood = (
+    source: PetStoreCurrency,
+    amount: number
+  ): boolean => {
+    if (
+      !Number.isSafeInteger(amount) ||
+      amount <= 0 ||
+      !currentUser ||
+      petGameLoadedFor !== currentUser.id ||
+      petGame[source] < amount
+    ) {
+      return false;
+    }
+
+    return updatePetGame((progress) => ({
+      ...progress,
+      [source]: progress[source] - amount,
+      petFoodCurrency: progress.petFoodCurrency + amount,
+    }));
+  };
+
   const purchasePetFood = (foodId: PetFoodId): boolean => {
     const food = PET_FOOD_ITEMS.find((item) => item.id === foodId);
     if (
       !food ||
       !currentUser ||
       petGameLoadedFor !== currentUser.id ||
-      petGame[food.currency] < food.cost
+      petGame.petFoodCurrency < food.cost
     ) {
       return false;
     }
 
     return updatePetGame((progress) => ({
       ...addPetFood(progress, food.id, food.servings),
-      ...(food.currency === "recyclingPoints"
-        ? { recyclingPoints: progress.recyclingPoints - food.cost }
-        : { adCredits: progress.adCredits - food.cost }),
+      petFoodCurrency: progress.petFoodCurrency - food.cost,
     }));
   };
 
@@ -671,9 +737,10 @@ export function PetCycleProvider({ children }: { children: React.ReactNode }) {
       return false;
     }
 
-    return updatePetGame((progress) =>
-      addPetFood(progress, "kibble", pack.servings)
-    );
+    return updatePetGame((progress) => ({
+      ...progress,
+      petFoodCurrency: progress.petFoodCurrency + pack.currencyAmount,
+    }));
   };
 
   const purchasePetStoreItem = (itemId: string): boolean => {
@@ -730,6 +797,37 @@ export function PetCycleProvider({ children }: { children: React.ReactNode }) {
           equippedWallpaperId: item.id,
         }));
     }
+  };
+
+  const placePetFurniture = (
+    itemId: string,
+    spot: RoomFurnitureSpot
+  ): boolean => {
+    const item = PET_STORE_ITEMS.find(
+      (storeItem) => storeItem.id === itemId
+    );
+    if (
+      !item ||
+      item.category !== "furniture" ||
+      !currentUser ||
+      petGameLoadedFor !== currentUser.id ||
+      !petGame.ownedStoreItemIds.includes(item.id) ||
+      Object.entries(petGame.furniturePlacements).some(
+        ([placedItemId, placedSpot]) =>
+          placedSpot === spot && placedItemId !== item.id
+      )
+    ) {
+      return false;
+    }
+
+    return updatePetGame((progress) => ({
+      ...progress,
+      equippedFurnitureId: item.id,
+      furniturePlacements: {
+        ...progress.furniturePlacements,
+        [item.id]: spot,
+      },
+    }));
   };
 
   const setPetColor = (color: PetColor): boolean =>
@@ -965,10 +1063,12 @@ export function PetCycleProvider({ children }: { children: React.ReactNode }) {
         feedPet,
         playWithPet,
         earnPetAdCredit,
+        convertToPetFood,
         purchasePetFood,
         purchasePetFoodPack,
         purchasePetStoreItem,
         equipPetStoreItem,
+        placePetFurniture,
         setPetColor,
       }}
     >

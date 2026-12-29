@@ -61,10 +61,12 @@ export default function CommunityUserMobileApp() {
     feedPet,
     playWithPet,
     earnPetAdCredit,
+    convertToPetFood,
     purchasePetFood,
     purchasePetFoodPack,
     purchasePetStoreItem,
     equipPetStoreItem,
+    placePetFurniture,
     setPetColor,
     logout,
   } = usePetCycleStore();
@@ -142,10 +144,12 @@ export default function CommunityUserMobileApp() {
         onFeed={feedPet}
         onPlay={playWithPet}
         onEarnAdCredit={earnPetAdCredit}
+        onConvertToPetFood={convertToPetFood}
         onPurchasePetFood={purchasePetFood}
         onPurchasePetFoodPack={purchasePetFoodPack}
         onPurchaseStoreItem={purchasePetStoreItem}
         onEquipStoreItem={equipPetStoreItem}
+        onPlaceFurniture={placePetFurniture}
         onSetPetColor={setPetColor}
       />
     );

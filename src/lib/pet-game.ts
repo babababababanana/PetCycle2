@@ -41,7 +41,7 @@ export const PET_FOOD_ITEMS: PetFoodItem[] = [
     name: "Kibble",
     description: "A classic crunchy meal.",
     icon: "🥣",
-    currency: "recyclingPoints",
+    currency: "petFoodCurrency",
     cost: 1,
     servings: 1,
   },
@@ -50,7 +50,7 @@ export const PET_FOOD_ITEMS: PetFoodItem[] = [
     name: "Fish bites",
     description: "Little bites for a happy pet.",
     icon: "🐟",
-    currency: "recyclingPoints",
+    currency: "petFoodCurrency",
     cost: 1,
     servings: 1,
   },
@@ -59,7 +59,7 @@ export const PET_FOOD_ITEMS: PetFoodItem[] = [
     name: "Veggie crunch",
     description: "A light and crunchy treat.",
     icon: "🥕",
-    currency: "adCredits",
+    currency: "petFoodCurrency",
     cost: 1,
     servings: 1,
   },
@@ -68,7 +68,7 @@ export const PET_FOOD_ITEMS: PetFoodItem[] = [
     name: "Berry bites",
     description: "A sweet little snack.",
     icon: "🫐",
-    currency: "adCredits",
+    currency: "petFoodCurrency",
     cost: 1,
     servings: 2,
   },
@@ -77,7 +77,7 @@ export const PET_FOOD_ITEMS: PetFoodItem[] = [
     name: "Comfort soup",
     description: "Cures sickness or starvation and restores happiness.",
     icon: "🍲",
-    currency: "adCredits",
+    currency: "petFoodCurrency",
     cost: 2,
     servings: 1,
     effect: "recovery",
@@ -87,7 +87,7 @@ export const PET_FOOD_ITEMS: PetFoodItem[] = [
     name: "Sunny stew",
     description: "A special meal that cures sickness and fills happiness.",
     icon: "🍛",
-    currency: "adCredits",
+    currency: "petFoodCurrency",
     cost: 3,
     servings: 1,
     effect: "recovery",
@@ -95,10 +95,10 @@ export const PET_FOOD_ITEMS: PetFoodItem[] = [
 ];
 
 export const PET_FOOD_PACKS: PetFoodPack[] = [
-  { id: "one", servings: 1, pricePesos: 3 },
-  { id: "two", servings: 2, pricePesos: 5 },
-  { id: "five", servings: 5, pricePesos: 10 },
-  { id: "ten", servings: 10, pricePesos: 15 },
+  { id: "one", currencyAmount: 1, pricePesos: 3 },
+  { id: "two", currencyAmount: 2, pricePesos: 5 },
+  { id: "five", currencyAmount: 5, pricePesos: 10 },
+  { id: "ten", currencyAmount: 10, pricePesos: 15 },
 ];
 
 export const PET_STORE_ITEMS: PetStoreItem[] = [

@@ -98,6 +98,7 @@ export interface LeaderboardEntry {
 export interface PetGameProgress {
   recyclingPoints: number;
   adCredits: number;
+  petFoodCurrency: number;
   foodServings: number;
   foodInventory: Record<PetFoodId, number>;
   petCondition: PetCondition;
@@ -110,11 +111,14 @@ export interface PetGameProgress {
   playCount: number;
   ownedStoreItemIds: string[];
   equippedFurnitureId: string | null;
+  furniturePlacements: Record<string, RoomFurnitureSpot>;
   equippedToyId: string | null;
   equippedAccessoryId: string | null;
   equippedWallpaperId: string | null;
   petColor: PetColor;
 }
+
+export type RoomFurnitureSpot = "left" | "center" | "right";
 
 export type PetSpecies = "cat" | "dog";
 
@@ -135,7 +139,7 @@ export interface PetFoodItem {
   name: string;
   description: string;
   icon: string;
-  currency: "recyclingPoints" | "adCredits";
+  currency: "petFoodCurrency";
   cost: number;
   servings: number;
   effect?: "recovery";
@@ -145,7 +149,7 @@ export type PetFoodPackId = "one" | "two" | "five" | "ten";
 
 export interface PetFoodPack {
   id: PetFoodPackId;
-  servings: number;
+  currencyAmount: number;
   pricePesos: number;
 }
 

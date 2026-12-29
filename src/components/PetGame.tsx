@@ -10,7 +10,6 @@ import Link from "next/link";
 import {
   ArrowLeft,
   Bone,
-  Check,
   Flame,
   Gamepad2,
   Paintbrush,
@@ -37,12 +36,36 @@ import type {
   PetFoodPackId,
   PetGameProgress,
   PetStoreCategory,
+  PetStoreItem,
   PetSpecies,
+  RoomFurnitureSpot,
 } from "@/lib/types";
 
 type GameScreen = "rooms" | "store" | "decorate";
 type StoreCategoryFilter = PetStoreCategory | "food" | "all";
-type PetCurrency = "recyclingPoints" | "adCredits" | "food";
+type PetCurrency = "recyclingPoints" | "adCredits" | "petFoodCurrency";
+type CurrencyDelta = { key: PetCurrency; label: string; amount: number };
+
+const PET_CURRENCY_KEYS: PetCurrency[] = [
+  "recyclingPoints",
+  "adCredits",
+  "petFoodCurrency",
+];
+const PET_CURRENCY_LABELS: Record<PetCurrency, string> = {
+  recyclingPoints: "Bottle points",
+  adCredits: "Ad credits",
+  petFoodCurrency: "Pet food",
+};
+
+const ROOM_FURNITURE_SPOTS: {
+  id: RoomFurnitureSpot;
+  label: string;
+  left: string;
+}[] = [
+  { id: "left", label: "Left side", left: "15%" },
+  { id: "center", label: "Center", left: "50%" },
+  { id: "right", label: "Right side", left: "85%" },
+];
 
 const LEVEL_MILESTONES = [10, 30, 50, 100] as const;
 
@@ -57,10 +80,12 @@ interface PetGameProps {
   onFeed: (foodId: PetFoodId) => boolean;
   onPlay: () => boolean;
   onEarnAdCredit: () => boolean;
+  onConvertToPetFood: (source: "recyclingPoints" | "adCredits", amount: number) => boolean;
   onPurchasePetFood: (foodId: PetFoodId) => boolean;
   onPurchasePetFoodPack: (packId: PetFoodPackId) => boolean;
   onPurchaseStoreItem: (itemId: string) => boolean;
   onEquipStoreItem: (itemId: string) => boolean;
+  onPlaceFurniture: (itemId: string, spot: RoomFurnitureSpot) => boolean;
   onSetPetColor: (color: PetColor) => boolean;
 }
 
@@ -68,6 +93,10 @@ interface PetRoomSceneProps {
   name: string;
   species: PetSpecies;
   progress: PetGameProgress;
+  furniturePlacements: {
+    item: PetStoreItem;
+    spot: RoomFurnitureSpot;
+  }[];
   petCondition: PetCondition;
   petIsUsingChair: boolean;
   isPetting: boolean;
@@ -98,6 +127,7 @@ function PetRoomScene({
   name,
   species,
   progress,
+  furniturePlacements,
   petCondition,
   petIsUsingChair,
   isPetting,
@@ -112,9 +142,6 @@ function PetRoomScene({
     PET_COLORS.find((option) => option.id === progress.petColor) ?? PET_COLORS[0];
   const wallpaper = PET_STORE_ITEMS.find(
     (item) => item.id === progress.equippedWallpaperId
-  );
-  const furniture = PET_STORE_ITEMS.find(
-    (item) => item.id === progress.equippedFurnitureId
   );
   const accessory = PET_STORE_ITEMS.find(
     (item) => item.id === progress.equippedAccessoryId
@@ -132,25 +159,30 @@ function PetRoomScene({
       aria-label={`${name}'s room`}
     >
       <div className="absolute inset-x-0 top-[65%] z-[1] h-1 bg-[#9a6b45]/30" />
-      <div className="absolute left-1/2 top-14 h-24 w-20 -translate-x-1/2 overflow-hidden rounded-t-full border-[5px] border-white/75 bg-sky-200/70 shadow-sm sm:top-16 sm:h-28 sm:w-24">
+      <div className="absolute left-1/2 top-20 h-28 w-24 -translate-x-1/2 overflow-hidden rounded-t-full border-[5px] border-white/75 bg-sky-200/70 shadow-sm sm:top-24 sm:h-32 sm:w-28">
         <div className="absolute inset-y-0 left-1/2 w-1 bg-white/80" />
         <div className="absolute inset-x-0 top-1/2 h-1 bg-white/80" />
       </div>
       <div className="absolute bottom-0 left-0 right-0 h-[35%] opacity-30 [background-image:repeating-linear-gradient(0deg,transparent_0_26px,rgba(74,45,24,0.28)_27px_29px)]" />
-      {furniture && (
+      {furniturePlacements.map(({ item, spot }) => (
         <span
-          className="absolute bottom-[8%] left-1/2 z-[2] -translate-x-1/2 text-5xl opacity-75 drop-shadow-sm sm:text-6xl"
-          title={furniture.name}
-          aria-label={furniture.name}
+          key={item.id}
+          className="absolute bottom-[8%] z-[2] -translate-x-1/2 text-5xl opacity-75 drop-shadow-sm sm:text-6xl"
+          style={{
+            left: ROOM_FURNITURE_SPOTS.find((option) => option.id === spot)?.left,
+          }}
+          title={item.name}
+          aria-label={item.name}
         >
-          {furniture.icon}
+          {item.icon}
         </span>
-      )}
-      {petIsUsingChair && furniture?.petUse === "chair" && (
-        <span className="absolute right-5 top-6 z-20 text-xs text-[#143b2f]/70">
-          {name} is resting
-        </span>
-      )}
+      ))}
+      {petIsUsingChair &&
+        furniturePlacements.some(({ item }) => item.petUse === "chair") && (
+          <span className="absolute right-5 top-6 z-20 text-xs text-[#143b2f]/70">
+            {name} is resting
+          </span>
+        )}
       <PetCharacter
         name={name}
         species={species}
@@ -158,7 +190,10 @@ function PetRoomScene({
         mood={progress.happiness}
         condition={petCondition}
         reaction={petReaction}
-        isResting={petIsUsingChair && furniture?.petUse === "chair"}
+        isResting={
+          petIsUsingChair &&
+          furniturePlacements.some(({ item }) => item.petUse === "chair")
+        }
         isBeingPetted={isPetting}
         accessoryIcon={accessory?.icon ?? null}
         mouthRef={petMouthRef}
@@ -182,10 +217,12 @@ export default function PetGame({
   onFeed,
   onPlay,
   onEarnAdCredit,
+  onConvertToPetFood,
   onPurchasePetFood,
   onPurchasePetFoodPack,
   onPurchaseStoreItem,
   onEquipStoreItem,
+  onPlaceFurniture,
   onSetPetColor,
 }: PetGameProps) {
   const [screen, setScreen] = useState<GameScreen>("rooms");
@@ -194,6 +231,9 @@ export default function PetGame({
   >(null);
   const [isPlayPanelOpen, setIsPlayPanelOpen] = useState(false);
   const [isAchievementsOpen, setIsAchievementsOpen] = useState(false);
+  const [placementItemId, setPlacementItemId] = useState<string | null>(null);
+  const [placementReturnScreen, setPlacementReturnScreen] =
+    useState<GameScreen>("decorate");
   const [storeCategory, setStoreCategory] =
     useState<StoreCategoryFilter>("all");
   const [currencyInfo, setCurrencyInfo] = useState<PetCurrency | null>(null);
@@ -208,8 +248,12 @@ export default function PetGame({
   const [petActionMessage, setPetActionMessage] = useState(
     `${name} is exploring the room.`
   );
+  const [currencyFeedback, setCurrencyFeedback] = useState<CurrencyDelta[]>([]);
   const reactionTimeout = useRef<ReturnType<typeof setTimeout> | null>(null);
   const actionMessageTimeout = useRef<ReturnType<typeof setTimeout> | null>(
+    null
+  );
+  const currencyFeedbackTimeout = useRef<ReturnType<typeof setTimeout> | null>(
     null
   );
   const gameFrameRef = useRef<HTMLDivElement | null>(null);
@@ -221,12 +265,37 @@ export default function PetGame({
   const lastPetRewardAt = useRef(0);
   const lastHeartAt = useRef(0);
   const previousMood = useRef(progress.happiness);
+  const previousCurrencyBalances = useRef<Record<PetCurrency, number>>({
+    recyclingPoints: progress.recyclingPoints,
+    adCredits: progress.adCredits,
+    petFoodCurrency: progress.petFoodCurrency,
+  });
+  const hasReadyCurrencySnapshot = useRef(false);
   const fedToday = progress.lastFedDate === getLocalDateKey();
   const visibleStreak = isStreakActive(progress.lastFedDate)
     ? progress.streakDays
     : 0;
-  const equippedFurniture = PET_STORE_ITEMS.find(
-    (item) => item.id === progress.equippedFurnitureId
+  const furniturePlacements = Object.entries(progress.furniturePlacements)
+    .map(([itemId, spot]) => ({
+      item: PET_STORE_ITEMS.find(
+        (storeItem) =>
+          storeItem.id === itemId && storeItem.category === "furniture"
+      ),
+      spot,
+    }))
+    .filter(
+      (
+        placement
+      ): placement is {
+        item: PetStoreItem;
+        spot: RoomFurnitureSpot;
+      } => placement.item !== undefined
+    );
+  const hasPlacedChair = furniturePlacements.some(
+    ({ item }) => item.petUse === "chair"
+  );
+  const placementItem = PET_STORE_ITEMS.find(
+    (item) => item.id === placementItemId && item.category === "furniture"
   );
   const equippedToy = PET_STORE_ITEMS.find(
     (item) => item.id === progress.equippedToyId
@@ -262,11 +331,59 @@ export default function PetGame({
     );
   }, []);
 
+  useEffect(() => {
+    const currentBalances: Record<PetCurrency, number> = {
+      recyclingPoints: progress.recyclingPoints,
+      adCredits: progress.adCredits,
+      petFoodCurrency: progress.petFoodCurrency,
+    };
+
+    if (isLoading) {
+      previousCurrencyBalances.current = currentBalances;
+      hasReadyCurrencySnapshot.current = false;
+      return;
+    }
+
+    if (!hasReadyCurrencySnapshot.current) {
+      previousCurrencyBalances.current = currentBalances;
+      hasReadyCurrencySnapshot.current = true;
+      return;
+    }
+
+    const changes = PET_CURRENCY_KEYS.flatMap((key) => {
+      const amount =
+        currentBalances[key] - previousCurrencyBalances.current[key];
+      return amount === 0
+        ? []
+        : [{ key, label: PET_CURRENCY_LABELS[key], amount }];
+    });
+    previousCurrencyBalances.current = currentBalances;
+
+    if (changes.length === 0) return;
+
+    if (currencyFeedbackTimeout.current) {
+      clearTimeout(currencyFeedbackTimeout.current);
+    }
+    setCurrencyFeedback(changes);
+    currencyFeedbackTimeout.current = setTimeout(
+      () => setCurrencyFeedback([]),
+      2400
+    );
+  }, [
+    isLoading,
+    progress.adCredits,
+    progress.petFoodCurrency,
+    progress.recyclingPoints,
+  ]);
+
   useEffect(
     () => () => {
       if (reactionTimeout.current) clearTimeout(reactionTimeout.current);
       if (actionMessageTimeout.current) {
         clearTimeout(actionMessageTimeout.current);
+      }
+      if (currencyFeedbackTimeout.current) {
+        clearTimeout(currencyFeedbackTimeout.current);
       }
     },
     []
@@ -285,7 +402,7 @@ export default function PetGame({
   }, [announcePetAction, name, progress.happiness]);
 
   useEffect(() => {
-    if (screen !== "rooms" || equippedFurniture?.petUse !== "chair") return;
+    if (screen !== "rooms" || !hasPlacedChair) return;
 
     let sittingTimeout: ReturnType<typeof setTimeout> | null = null;
     const chairInterval = setInterval(() => {
@@ -302,8 +419,7 @@ export default function PetGame({
     screen,
     name,
     announcePetAction,
-    equippedFurniture?.id,
-    equippedFurniture?.petUse,
+    hasPlacedChair,
   ]);
 
   useEffect(() => {
@@ -320,6 +436,46 @@ export default function PetGame({
     setCustomizeMode(null);
     setIsPlayPanelOpen(false);
     setIsAchievementsOpen(false);
+    setPlacementItemId(null);
+  };
+
+  const beginFurniturePlacement = (itemId: string) => {
+    setPlacementReturnScreen(screen);
+    setPlacementItemId(itemId);
+    setScreen("rooms");
+    setCustomizeMode(null);
+    setIsPlayPanelOpen(false);
+    setIsAchievementsOpen(false);
+  };
+
+  const cancelFurniturePlacement = () => {
+    setPlacementItemId(null);
+    setScreen(placementReturnScreen);
+  };
+
+  const chooseFurnitureSpot = useCallback(
+    (spot: RoomFurnitureSpot) => {
+      if (!placementItem) return;
+
+      if (onPlaceFurniture(placementItem.id, spot)) {
+        announcePetAction(`${placementItem.name} placed in the room.`);
+        setPlacementItemId(null);
+        return;
+      }
+
+      announcePetAction("That spot is unavailable. Choose another place.");
+    },
+    [placementItem, onPlaceFurniture, announcePetAction]
+  );
+
+  const handleEquipStoreItem = (itemId: string) => {
+    const item = PET_STORE_ITEMS.find((storeItem) => storeItem.id === itemId);
+    if (item?.category === "furniture") {
+      beginFurniturePlacement(itemId);
+      return true;
+    }
+
+    return onEquipStoreItem(itemId);
   };
 
   const showReaction = (reaction: string) => {
@@ -778,6 +934,7 @@ export default function PetGame({
               name={name}
               species={species}
               progress={progress}
+              furniturePlacements={furniturePlacements}
               petCondition={progress.petCondition}
               petIsUsingChair={petIsUsingChair}
               isPetting={isPetting}
@@ -788,48 +945,99 @@ export default function PetGame({
               onPetPointerMove={handlePetPointerMove}
               onPetPointerUp={handlePetPointerUp}
             />
-            <button
-              type="button"
-              onClick={() => {
-                setIsPlayPanelOpen(false);
-                setIsAchievementsOpen(false);
-                setCustomizeMode("pet");
-              }}
-              className="absolute bottom-[8%] left-3 z-20 flex flex-col items-center rounded-2xl bg-white/75 px-3 py-2 text-[#143b2f] shadow-md transition-transform hover:scale-105 sm:left-6 sm:px-5 sm:py-3"
-              aria-label={`Open wardrobe to customize ${name}`}
-            >
-              <span className="text-3xl sm:text-5xl" aria-hidden="true">👗</span>
-              <span className="mt-1 text-[9px] font-extrabold sm:text-xs">
-                Wardrobe
-              </span>
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setCustomizeMode(null);
-                setIsAchievementsOpen(false);
-                setIsPlayPanelOpen(true);
-              }}
-              className="absolute bottom-[8%] right-3 z-20 flex flex-col items-center rounded-2xl bg-white/75 px-3 py-2 text-[#143b2f] shadow-md transition-transform hover:scale-105 sm:right-6 sm:px-5 sm:py-3"
-              aria-label="Open toy cabinet to play with your pet"
-            >
-              <span className="text-3xl sm:text-5xl" aria-hidden="true">🧸</span>
-              <span className="mt-1 text-[9px] font-extrabold sm:text-xs">
-                Toy cabinet
-              </span>
-            </button>
-            <button
-              type="button"
-              onClick={() => setScreen("decorate")}
-              className="absolute left-1/2 top-20 z-20 inline-flex -translate-x-1/2 items-center gap-1 rounded-full bg-white/60 px-3 py-1.5 text-[9px] font-bold text-[#143b2f]/75"
-              aria-label="Decorate room"
-            >
-              <Paintbrush className="h-3 w-3" />
-              Decorate
-            </button>
+            {!placementItem && (
+              <>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setIsPlayPanelOpen(false);
+                    setIsAchievementsOpen(false);
+                    setCustomizeMode("pet");
+                  }}
+                  className="absolute bottom-[8%] left-3 z-20 flex flex-col items-center rounded-2xl bg-white/75 px-3 py-2 text-[#143b2f] shadow-md transition-transform hover:scale-105 sm:left-6 sm:px-5 sm:py-3"
+                  aria-label={`Open wardrobe to customize ${name}`}
+                >
+                  <span className="text-3xl sm:text-5xl" aria-hidden="true">👗</span>
+                  <span className="mt-1 text-[9px] font-extrabold sm:text-xs">
+                    Wardrobe
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setCustomizeMode(null);
+                    setIsAchievementsOpen(false);
+                    setIsPlayPanelOpen(true);
+                  }}
+                  className="absolute bottom-[8%] right-3 z-20 flex flex-col items-center rounded-2xl bg-white/75 px-3 py-2 text-[#143b2f] shadow-md transition-transform hover:scale-105 sm:right-6 sm:px-5 sm:py-3"
+                  aria-label="Open toy cabinet to play with your pet"
+                >
+                  <span className="text-3xl sm:text-5xl" aria-hidden="true">🧸</span>
+                  <span className="mt-1 text-[9px] font-extrabold sm:text-xs">
+                    Toy cabinet
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setScreen("decorate")}
+                  className="absolute left-1/2 top-20 z-20 inline-flex -translate-x-1/2 items-center gap-1 rounded-full bg-white/60 px-3 py-1.5 text-[9px] font-bold text-[#143b2f]/75"
+                  aria-label="Decorate room"
+                >
+                  <Paintbrush className="h-3 w-3" />
+                  Decorate
+                </button>
+              </>
+            )}
           </div>
         </div>
-        {petActionMessage && (
+        {placementItem && (
+          <div
+            role="group"
+            aria-label={`Choose a place for ${placementItem.name}`}
+            className="pointer-events-none absolute inset-0 z-30"
+          >
+            <div className="pointer-events-auto absolute left-1/2 top-[24%] flex -translate-x-1/2 items-center gap-3 rounded-full bg-[#fffaf4]/95 px-4 py-2 text-center text-[10px] font-bold text-[#143b2f] shadow-lg">
+              <span>Choose an open spot for {placementItem.name}</span>
+              <button
+                type="button"
+                onClick={cancelFurniturePlacement}
+                className="rounded-full bg-[#143b2f]/10 px-2 py-1"
+              >
+                Cancel
+              </button>
+            </div>
+            {ROOM_FURNITURE_SPOTS.map((spot) => {
+              const occupant = furniturePlacements.find(
+                (placed) =>
+                  placed.spot === spot.id && placed.item.id !== placementItem.id
+              );
+              return (
+                <button
+                  key={spot.id}
+                  type="button"
+                  disabled={!isLoggedIn || isLoading || Boolean(occupant)}
+                  onClick={() => chooseFurnitureSpot(spot.id)}
+                  style={{ left: spot.left }}
+                  aria-label={
+                    occupant
+                      ? `${spot.label} occupied by ${occupant.item.name}`
+                      : `Place ${placementItem.name} at ${spot.label}`
+                  }
+                  className="pointer-events-auto absolute bottom-[8%] z-30 flex min-w-24 -translate-x-1/2 flex-col items-center rounded-2xl border-2 border-dashed border-emerald-800/60 bg-white/80 px-3 py-2 text-[9px] font-extrabold text-[#143b2f] shadow-lg disabled:border-slate-400/50 disabled:bg-slate-100/80 disabled:text-slate-500"
+                >
+                  <span className="text-3xl" aria-hidden="true">
+                    {occupant ? occupant.item.icon : placementItem.icon}
+                  </span>
+                  <span>{spot.label}</span>
+                  <span className="text-[8px] font-medium">
+                    {occupant ? "Occupied" : "Place here"}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        )}
+        {petActionMessage && !placementItem && (
           <div
             role="status"
             aria-live="polite"
@@ -874,20 +1082,44 @@ export default function PetGame({
             </div>
             <div className="flex gap-3 overflow-x-auto">
               {section.items.map((item) => {
-                const equipped =
-                  section.category === "furniture"
-                    ? progress.equippedFurnitureId === item.id
-                    : progress.equippedWallpaperId === item.id;
+                const isFurniture = section.category === "furniture";
+                const isPlaced = Boolean(progress.furniturePlacements[item.id]);
+                const isEquippedWallpaper =
+                  progress.equippedWallpaperId === item.id;
                 return (
                   <button
                     key={item.id}
                     type="button"
-                    disabled={!isLoggedIn || isLoading || equipped}
-                    onClick={() => onEquipStoreItem(item.id)}
-                    className="flex min-w-16 flex-col items-center gap-1 text-[9px] text-[#143b2f] disabled:opacity-50"
+                    disabled={
+                      !isLoggedIn ||
+                      isLoading ||
+                      (!isFurniture && isEquippedWallpaper)
+                    }
+                    onClick={() => {
+                      if (isFurniture) {
+                        beginFurniturePlacement(item.id);
+                      } else {
+                        onEquipStoreItem(item.id);
+                      }
+                    }}
+                    aria-label={
+                      isFurniture
+                        ? `${isPlaced ? "Move" : "Add"} ${item.name} in the room`
+                        : `${isEquippedWallpaper ? "Applied" : "Apply"} ${item.name}`
+                    }
+                    className="flex min-w-20 flex-col items-center gap-1 rounded-xl bg-white/70 px-2 py-2 text-[9px] text-[#143b2f] disabled:opacity-50"
                   >
                     <span className="text-2xl">{item.icon}</span>
-                    <span>{equipped ? <Check className="h-3 w-3" /> : item.name}</span>
+                    <span className="font-bold">{item.name}</span>
+                    <span className="text-[8px]">
+                      {isFurniture
+                        ? isPlaced
+                          ? "Move"
+                          : "Add to room"
+                        : isEquippedWallpaper
+                          ? "Applied"
+                          : "Apply"}
+                    </span>
                   </button>
                 );
               })}
@@ -903,11 +1135,11 @@ export default function PetGame({
 
   const currencyDescription =
     currencyInfo === "recyclingPoints"
-      ? "Bottle points · Earn from accepted bottle deposits. Trade them for food and room items."
+      ? "Bottle points · Earn from accepted bottle deposits. Trade them for pet food currency or room items."
       : currencyInfo === "adCredits"
-        ? "Ad credits · Watch an ad preview to earn credits, then trade them for food or eligible items."
-        : currencyInfo === "food"
-          ? "Pet food · Earn by exchanging points or ad credits, or use a prototype peso pack."
+        ? "Ad credits · Watch an ad preview to earn credits, then trade them for pet food currency or eligible items."
+        : currencyInfo === "petFoodCurrency"
+          ? "Pet food currency · Convert bottle points or ad credits at a 1:1 rate, then spend it on food."
           : "";
 
   return (
@@ -962,12 +1194,16 @@ export default function PetGame({
             </button>
             <button
               type="button"
-              onClick={() => setCurrencyInfo(currencyInfo === "food" ? null : "food")}
-              aria-label={`Pet food: ${progress.foodServings}`}
+              onClick={() =>
+                setCurrencyInfo(
+                  currencyInfo === "petFoodCurrency" ? null : "petFoodCurrency"
+                )
+              }
+              aria-label={`Pet food currency: ${progress.petFoodCurrency}`}
               className="inline-flex items-center gap-1 text-xs font-bold"
             >
               <Bone className="h-4 w-4 text-orange-700" />
-              {progress.foodServings}
+              {progress.petFoodCurrency}
             </button>
             <button
               type="button"
@@ -994,11 +1230,46 @@ export default function PetGame({
                 {currencyDescription}
                 <button
                   type="button"
-                  onClick={() => openStore(currencyInfo === "food" ? "food" : "all")}
+                  onClick={() =>
+                    openStore(
+                      currencyInfo === "petFoodCurrency" ? "food" : "all"
+                    )
+                  }
                   className="ml-1 font-bold underline"
                 >
                   Open shop
                 </button>
+              </div>
+            )}
+            {currencyFeedback.length > 0 && (
+              <div
+                role="status"
+                aria-live="polite"
+                aria-label={`Currency changes: ${currencyFeedback
+                  .map(
+                    ({ label, amount }) =>
+                      `${amount > 0 ? "+" : ""}${amount} ${label}`
+                  )
+                  .join(", ")}`}
+                className="pointer-events-none absolute right-0 top-full z-[70] mt-1 flex flex-col items-end gap-1"
+              >
+                {currencyFeedback.map(({ key, label, amount }) => (
+                  <span
+                    key={key}
+                    className={`inline-flex items-center gap-1 rounded-full bg-white/95 px-2.5 py-1 text-[9px] font-extrabold shadow-md ${
+                      amount > 0 ? "text-emerald-800" : "text-rose-700"
+                    }`}
+                  >
+                    <span>
+                      {amount > 0 ? "+" : ""}
+                      {amount}
+                    </span>
+                    <span>{label}</span>
+                    <span className="motion-safe:animate-bounce" aria-hidden="true">
+                      {amount > 0 ? "✨" : "↘"}
+                    </span>
+                  </span>
+                ))}
               </div>
             )}
           </div>
@@ -1018,7 +1289,8 @@ export default function PetGame({
                   isLoading={isLoading || !isLoggedIn}
                   initialCategory={storeCategory}
                   onPurchase={onPurchaseStoreItem}
-                  onEquip={onEquipStoreItem}
+                  onEquip={handleEquipStoreItem}
+                  onConvertToPetFood={onConvertToPetFood}
                   onPurchaseFood={onPurchasePetFood}
                   onPurchaseFoodPack={onPurchasePetFoodPack}
                   onEarnAdCredit={onEarnAdCredit}
