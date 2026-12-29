@@ -5,6 +5,9 @@ import type {
   PetStoreItem,
 } from "./types";
 
+export const PET_DAILY_MOOD_DECAY = 20;
+export const PET_LOW_MOOD_THRESHOLD = 30;
+
 export const PET_COLORS: PetColorOption[] = [
   {
     id: "peach",

@@ -22,7 +22,14 @@ import {
   INITIAL_TRANSACTIONS,
   INITIAL_LEADERBOARD,
 } from "./mock-data";
-import { PET_COLORS, PET_FOOD_ITEMS, PET_FOOD_PACKS, PET_STORE_ITEMS } from "./pet-game";
+import {
+  PET_COLORS,
+  PET_DAILY_MOOD_DECAY,
+  PET_FOOD_ITEMS,
+  PET_FOOD_PACKS,
+  PET_LOW_MOOD_THRESHOLD,
+  PET_STORE_ITEMS,
+} from "./pet-game";
 import { createClient } from "./supabase/client";
 import type { AuthChangeEvent, Session, User } from "@supabase/supabase-js";
 
@@ -96,6 +103,8 @@ const INITIAL_PET_GAME: PetGameProgress = {
   },
   petCondition: "healthy",
   lastConditionCheckDate: null,
+  lastMoodDecayDate: null,
+  lastMoodInteractionDate: null,
   streakDays: 0,
   lastFedDate: null,
   happiness: 70,
@@ -121,6 +130,35 @@ function daysBetweenDateKeys(earlier: string, later: string): number {
     return Date.UTC(year, month - 1, day);
   };
   return (toUtcDay(later) - toUtcDay(earlier)) / 86_400_000;
+}
+
+function addDaysToDateKey(dateKey: string, days: number): string {
+  const [year, month, day] = dateKey.split("-").map(Number);
+  const date = new Date(Date.UTC(year, month - 1, day + days));
+  return `${date.getUTCFullYear()}-${String(date.getUTCMonth() + 1).padStart(2, "0")}-${String(date.getUTCDate()).padStart(2, "0")}`;
+}
+
+function applyDailyMoodDecay(
+  progress: PetGameProgress,
+  today: string
+): PetGameProgress {
+  if (!progress.lastMoodDecayDate) {
+    return { ...progress, lastMoodDecayDate: today };
+  }
+
+  const daysSinceCheck = daysBetweenDateKeys(progress.lastMoodDecayDate, today);
+  if (daysSinceCheck <= 0) return progress;
+
+  let happiness = progress.happiness;
+  for (let day = 1; day <= daysSinceCheck; day += 1) {
+    const inactiveDate = addDaysToDateKey(progress.lastMoodDecayDate, day - 1);
+    if (progress.lastMoodInteractionDate !== inactiveDate) {
+      happiness = Math.max(0, happiness - PET_DAILY_MOOD_DECAY);
+      if (happiness === 0) break;
+    }
+  }
+
+  return { ...progress, happiness, lastMoodDecayDate: today };
 }
 
 function isPetColor(value: unknown): value is PetColor {
@@ -158,6 +196,12 @@ function parsePetGameProgress(value: string | null): PetGameProgress {
     data.lastConditionCheckDate === undefined
       ? null
       : data.lastConditionCheckDate;
+  const lastMoodDecayDate =
+    data.lastMoodDecayDate === undefined ? null : data.lastMoodDecayDate;
+  const lastMoodInteractionDate =
+    data.lastMoodInteractionDate === undefined
+      ? null
+      : data.lastMoodInteractionDate;
   const legacyFoodInventory = {
     kibble:
       typeof data.foodServings === "number" &&
@@ -244,6 +288,12 @@ function parsePetGameProgress(value: string | null): PetGameProgress {
     (lastConditionCheckDate !== null &&
       (typeof lastConditionCheckDate !== "string" ||
         !/^\d{4}-\d{2}-\d{2}$/.test(lastConditionCheckDate))) ||
+    (lastMoodDecayDate !== null &&
+      (typeof lastMoodDecayDate !== "string" ||
+        !/^\d{4}-\d{2}-\d{2}$/.test(lastMoodDecayDate))) ||
+    (lastMoodInteractionDate !== null &&
+      (typeof lastMoodInteractionDate !== "string" ||
+        !/^\d{4}-\d{2}-\d{2}$/.test(lastMoodInteractionDate))) ||
     !isPetFoodInventory(foodInventory) ||
     data.foodServings !==
       PET_FOOD_ITEMS.reduce((total, food) => total + foodInventory[food.id], 0)
@@ -258,6 +308,8 @@ function parsePetGameProgress(value: string | null): PetGameProgress {
     foodInventory,
     petCondition,
     lastConditionCheckDate,
+    lastMoodDecayDate,
+    lastMoodInteractionDate,
     streakDays: data.streakDays,
     lastFedDate: data.lastFedDate,
     happiness: data.happiness,
@@ -460,6 +512,7 @@ export function PetCycleProvider({ children }: { children: React.ReactNode }) {
 
       const beforeConditionCheck = progress;
       progress = applyReturnCondition(progress, getLocalDateKey());
+      progress = applyDailyMoodDecay(progress, getLocalDateKey());
       if (shouldSeedDemo || progress !== beforeConditionCheck) {
         localStorage.setItem(
           `${PET_GAME_STORAGE_KEY}_${petGameUserId}`,
@@ -493,6 +546,35 @@ export function PetCycleProvider({ children }: { children: React.ReactNode }) {
     currentUser ? petGamesByUser[currentUser.id] ?? INITIAL_PET_GAME : INITIAL_PET_GAME;
   const petGameReady = !currentUser || petGameLoadedFor === currentUser.id;
 
+  useEffect(() => {
+    if (!petGameUserId || petGameLoadedFor !== petGameUserId) return;
+
+    const moodTimer = setInterval(() => {
+      const current = petGamesByUser[petGameUserId] ?? INITIAL_PET_GAME;
+      const next = applyDailyMoodDecay(current, getLocalDateKey());
+      if (next === current) return;
+
+      try {
+        localStorage.setItem(
+          `${PET_GAME_STORAGE_KEY}_${petGameUserId}`,
+          JSON.stringify(next)
+        );
+      } catch (error) {
+        console.error("Could not save pet mood:", error);
+        setPetGameError("Pet mood could not be saved. Check this device's storage.");
+        return;
+      }
+
+      setPetGamesByUser((previous) => ({
+        ...previous,
+        [petGameUserId]: next,
+      }));
+      setPetGameError(null);
+    }, 60_000);
+
+    return () => clearInterval(moodTimer);
+  }, [petGameUserId, petGameLoadedFor, petGamesByUser]);
+
   const updatePetGame = (
     update: (progress: PetGameProgress) => PetGameProgress
   ): boolean => {
@@ -524,7 +606,9 @@ export function PetCycleProvider({ children }: { children: React.ReactNode }) {
     if (
       !food ||
       current.foodInventory[foodId] < 1 ||
-      current.lastFedDate === today
+      current.lastFedDate === today ||
+      (current.happiness < PET_LOW_MOOD_THRESHOLD &&
+        food.effect !== "recovery")
     ) {
       return false;
     }
@@ -543,9 +627,7 @@ export function PetCycleProvider({ children }: { children: React.ReactNode }) {
       streakDays: daysSinceLastFeed === 1 ? progress.streakDays + 1 : 1,
       lastFedDate: today,
       petCondition: isRecoveryFood ? "healthy" : progress.petCondition,
-      happiness: isRecoveryFood
-        ? 100
-        : Math.min(100, progress.happiness + 20),
+      happiness: isRecoveryFood ? 100 : progress.happiness,
       lastConditionCheckDate: today,
     }));
   };
@@ -555,6 +637,7 @@ export function PetCycleProvider({ children }: { children: React.ReactNode }) {
       ...progress,
       happiness: Math.min(100, progress.happiness + 15),
       playCount: progress.playCount + 1,
+      lastMoodInteractionDate: getLocalDateKey(),
     }));
 
   const earnPetAdCredit = (): boolean =>

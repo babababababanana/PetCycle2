@@ -102,6 +102,8 @@ export interface PetGameProgress {
   foodInventory: Record<PetFoodId, number>;
   petCondition: PetCondition;
   lastConditionCheckDate: string | null;
+  lastMoodDecayDate: string | null;
+  lastMoodInteractionDate: string | null;
   streakDays: number;
   lastFedDate: string | null;
   happiness: number;
@@ -113,6 +115,8 @@ export interface PetGameProgress {
   equippedWallpaperId: string | null;
   petColor: PetColor;
 }
+
+export type PetSpecies = "cat" | "dog";
 
 export type PetColor = "peach" | "mint" | "lilac" | "sky";
 

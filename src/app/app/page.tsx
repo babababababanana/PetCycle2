@@ -130,6 +130,7 @@ export default function CommunityUserMobileApp() {
     return (
       <PetGame
         name="Mochi"
+        species="cat"
         isLoggedIn={currentUser?.role === "user"}
         isLoading={!petGameReady}
         progress={petGame}
