@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { usePetCycleStore } from "@/lib/store";
 import PetCycleLogo from "@/components/PetCycleLogo";
-import PetGame from "@/components/PetGame";
+import PetApp from "@/components/PetApp";
 import {
   Home,
   MapPin,
@@ -55,19 +55,6 @@ export default function CommunityUserMobileApp() {
     transactions,
     alerts,
     depositItem,
-    petGame,
-    petGameReady,
-    petGameError,
-    feedPet,
-    playWithPet,
-    earnPetAdCredit,
-    convertToPetFood,
-    purchasePetFood,
-    purchasePetFoodPack,
-    purchasePetStoreItem,
-    equipPetStoreItem,
-    placePetFurniture,
-    setPetColor,
     logout,
   } = usePetCycleStore();
 
@@ -130,33 +117,17 @@ export default function CommunityUserMobileApp() {
 
   if (isPetGameOpen) {
     return (
-      <PetGame
-        name="Mochi"
-        species="cat"
-        isLoggedIn={currentUser?.role === "user"}
-        isLoading={!petGameReady}
-        progress={petGame}
-        saveError={petGameError}
+      <PetApp
         onExitGame={() => {
           setIsPetGameOpen(false);
           setActiveTab("home");
         }}
-        onFeed={feedPet}
-        onPlay={playWithPet}
-        onEarnAdCredit={earnPetAdCredit}
-        onConvertToPetFood={convertToPetFood}
-        onPurchasePetFood={purchasePetFood}
-        onPurchasePetFoodPack={purchasePetFoodPack}
-        onPurchaseStoreItem={purchasePetStoreItem}
-        onEquipStoreItem={equipPetStoreItem}
-        onPlaceFurniture={placePetFurniture}
-        onSetPetColor={setPetColor}
       />
     );
   }
 
   return (
-    <div className="min-h-screen bg-slate-900 flex flex-col text-slate-800">
+    <div className="h-dvh min-h-dvh overflow-hidden bg-slate-900 flex flex-col text-slate-800">
       {/* Frame Mode Toggle Bar (Desktop only) */}
       <div className="hidden md:flex items-center justify-between px-6 py-2.5 bg-slate-800/90 text-slate-300 text-xs border-b border-slate-700">
         <div className="flex items-center gap-2">
@@ -183,12 +154,12 @@ export default function CommunityUserMobileApp() {
       </div>
 
       {/* Main Container - Centered Mobile Frame on Desktop */}
-      <div className="flex-1 flex items-center justify-center p-0 md:p-6 bg-slate-900/70 overflow-y-auto">
+      <div className="min-h-0 flex-1 flex items-center justify-center p-0 md:p-6 bg-slate-900/70 overflow-y-auto">
         <div
-          className={`w-full bg-slate-50 flex flex-col relative transition-all overflow-hidden ${
+          className={`h-full min-h-0 w-full bg-slate-50 flex flex-col relative transition-all overflow-hidden ${
             deviceFrameMode
-              ? "max-w-[420px] h-[860px] md:rounded-[44px] shadow-2xl md:border-[10px] md:border-slate-800"
-              : "max-w-2xl min-h-screen md:min-h-[850px] md:rounded-3xl shadow-xl"
+              ? "max-h-[860px] max-w-[420px] md:rounded-[44px] shadow-2xl md:border-[10px] md:border-slate-800"
+              : "max-w-2xl md:rounded-3xl shadow-xl"
           }`}
         >
           {/* Top Phone Speaker / Island (Phone frame only) */}

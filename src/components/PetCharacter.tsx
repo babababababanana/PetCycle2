@@ -20,6 +20,7 @@ interface PetCharacterProps {
   mood: number;
   condition: PetCondition;
   reaction: string;
+  destinationX: number | null;
   isResting: boolean;
   isBeingPetted: boolean;
   accessoryIcon: string | null;
@@ -37,6 +38,7 @@ export default function PetCharacter({
   mood,
   condition,
   reaction,
+  destinationX,
   isResting,
   isBeingPetted,
   accessoryIcon,
@@ -48,6 +50,7 @@ export default function PetCharacter({
 }: PetCharacterProps) {
   const [position, setPosition] = useState({ x: 50, y: 3 });
   const [facing, setFacing] = useState<"left" | "right">("right");
+  const [isRunning, setIsRunning] = useState(false);
   const currentX = useRef(50);
   const actionCallback = useRef(onActionMessage);
   const displayPosition = isResting ? { x: 50, y: 3 } : position;
@@ -58,7 +61,7 @@ export default function PetCharacter({
   }, [onActionMessage]);
 
   useEffect(() => {
-    if (isResting || isBeingPetted) {
+    if (destinationX !== null || isResting || isBeingPetted) {
       if (isResting) currentX.current = 50;
       return;
     }
@@ -77,7 +80,28 @@ export default function PetCharacter({
 
     wanderTimeout = setTimeout(wander, 1800);
     return () => clearTimeout(wanderTimeout);
-  }, [name, isResting, isBeingPetted]);
+  }, [name, destinationX, isResting, isBeingPetted]);
+
+  useEffect(() => {
+    let stopRunningTimeout: ReturnType<typeof setTimeout> | null = null;
+    const movementTimeout = setTimeout(() => {
+      if (destinationX === null) {
+        setIsRunning(false);
+        return;
+      }
+
+      setFacing(destinationX < currentX.current ? "left" : "right");
+      currentX.current = destinationX;
+      setPosition({ x: destinationX, y: 3 });
+      setIsRunning(true);
+      stopRunningTimeout = setTimeout(() => setIsRunning(false), 2400);
+    }, 0);
+
+    return () => {
+      clearTimeout(movementTimeout);
+      if (stopRunningTimeout) clearTimeout(stopRunningTimeout);
+    };
+  }, [destinationX]);
 
   useEffect(() => {
     let voiceTimeout: ReturnType<typeof setTimeout>;
@@ -103,7 +127,7 @@ export default function PetCharacter({
     <div
       className="absolute bottom-0 z-10 h-32 w-32 transition-[left,bottom] duration-[2400ms] ease-in-out sm:h-36 sm:w-36 md:h-40 md:w-40"
       style={{
-        left: `clamp(150px, ${displayPosition.x}%, calc(100% - 150px))`,
+        left: `clamp(165px, ${displayPosition.x}%, calc(100% - 165px))`,
         bottom: `${displayPosition.y}%`,
         transform: `translateX(-50%) scaleX(${displayFacing === "left" ? -1 : 1})`,
       }}
@@ -115,7 +139,9 @@ export default function PetCharacter({
         onPointerMove={onPointerMove}
         onPointerUp={onPointerUp}
         onPointerCancel={onPointerUp}
-        className="relative flex h-32 w-32 touch-none select-none items-center justify-center rounded-full shadow-[0_14px_40px_rgba(0,0,0,0.18)] sm:h-36 sm:w-36 md:h-40 md:w-40"
+        className={`relative flex h-32 w-32 touch-none select-none items-center justify-center rounded-full shadow-[0_14px_40px_rgba(0,0,0,0.18)] sm:h-36 sm:w-36 md:h-40 md:w-40 ${
+          isRunning ? "animate-bounce" : ""
+        }`}
         style={{ backgroundImage: color.gradient }}
       >
         {accessoryIcon && (

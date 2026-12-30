@@ -107,6 +107,7 @@ interface PetRoomSceneProps {
     item: PetStoreItem;
     spot: RoomFurnitureSpot;
   }[];
+  petDestinationX: number | null;
   petCondition: PetCondition;
   petIsUsingChair: boolean;
   isPetting: boolean;
@@ -138,6 +139,7 @@ function PetRoomScene({
   species,
   progress,
   furniturePlacements,
+  petDestinationX,
   petCondition,
   petIsUsingChair,
   isPetting,
@@ -200,7 +202,9 @@ function PetRoomScene({
         mood={progress.happiness}
         condition={petCondition}
         reaction={petReaction}
+        destinationX={petDestinationX}
         isResting={
+          petDestinationX === null &&
           petIsUsingChair &&
           furniturePlacements.some(({ item }) => item.petUse === "chair")
         }
@@ -255,6 +259,9 @@ export default function PetGame({
   const [petReaction, setPetReaction] = useState("");
   const [isPetting, setIsPetting] = useState(false);
   const [petIsUsingChair, setPetIsUsingChair] = useState(false);
+  const [petDestination, setPetDestination] = useState<
+    "wardrobe" | "outside" | null
+  >(null);
   const [petActionMessage, setPetActionMessage] = useState(
     `${name} is exploring the room.`
   );
@@ -336,6 +343,12 @@ export default function PetGame({
     (food) => progress.foodInventory[food.id] > 0
   );
   const moodIsLow = progress.happiness < PET_LOW_MOOD_THRESHOLD;
+  const petDestinationX =
+    petDestination === "wardrobe"
+      ? 26
+      : petDestination === "outside"
+        ? 74
+        : null;
 
   const announcePetAction = useCallback((action: string) => {
     setPetActionMessage(action);
@@ -526,7 +539,15 @@ export default function PetGame({
   }, [announcePetAction, name, progress.happiness]);
 
   useEffect(() => {
-    if (screen !== "rooms" || !hasPlacedChair) return;
+    if (
+      screen !== "rooms" ||
+      !hasPlacedChair ||
+      petDestination !== null ||
+      customizeMode !== null ||
+      isPlayPanelOpen
+    ) {
+      return;
+    }
 
     let sittingTimeout: ReturnType<typeof setTimeout> | null = null;
     const chairInterval = setInterval(() => {
@@ -544,6 +565,9 @@ export default function PetGame({
     name,
     announcePetAction,
     hasPlacedChair,
+    petDestination,
+    customizeMode,
+    isPlayPanelOpen,
   ]);
 
   useEffect(() => {
@@ -559,6 +583,7 @@ export default function PetGame({
     setCurrencyInfo(null);
     setCustomizeMode(null);
     setIsPlayPanelOpen(false);
+    setPetDestination(null);
     setIsAchievementsOpen(false);
     setPlacementItemId(null);
   };
@@ -569,6 +594,7 @@ export default function PetGame({
     setScreen("rooms");
     setCustomizeMode(null);
     setIsPlayPanelOpen(false);
+    setPetDestination(null);
     setIsAchievementsOpen(false);
   };
 
@@ -736,7 +762,7 @@ export default function PetGame({
   };
 
   const loginPrompt = (
-    <div className="absolute left-1/2 top-16 z-30 flex w-[min(90%,24rem)] -translate-x-1/2 items-center justify-between gap-3 rounded-full bg-white/85 px-4 py-2 text-[#143b2f] shadow-sm backdrop-blur">
+    <div className="pet-game-fade-enter absolute left-1/2 top-16 z-30 flex w-[min(90%,24rem)] -translate-x-1/2 items-center justify-between gap-3 rounded-full bg-white/85 px-4 py-2 text-[#143b2f] shadow-sm backdrop-blur">
       <p className="text-[10px] font-bold">
         Log in to care for {name} and save your streak.
       </p>
@@ -770,7 +796,7 @@ export default function PetGame({
               onPointerDown={(event) => handleFoodPointerDown(food.id, event)}
               onPointerCancel={cancelFoodDrag}
               onClick={() => setSelectedFoodId(food.id)}
-              className={`relative flex min-w-14 flex-col items-center gap-0.5 rounded-xl px-2 py-1 text-slate-700 transition ${
+              className={`pet-game-item-enter relative flex min-w-14 flex-col items-center gap-0.5 rounded-xl px-2 py-1 text-slate-700 transition ${
                 selectedFoodId === food.id
                   ? "bg-white/55"
                   : "bg-transparent"
@@ -846,7 +872,10 @@ export default function PetGame({
   );
 
   const renderWardrobePanel = () => (
-    <section className="absolute left-3 right-3 top-20 z-30 mx-auto max-h-[58%] w-full max-w-sm overflow-y-auto rounded-2xl bg-[#fffaf4]/95 p-3 text-[#143b2f] shadow-xl backdrop-blur">
+    <section
+      key={customizeMode}
+      className="pet-game-panel-enter absolute left-3 right-3 top-20 z-30 mx-auto max-h-[58%] w-full max-w-sm overflow-y-auto rounded-2xl bg-[#fffaf4]/95 p-3 text-[#143b2f] shadow-xl backdrop-blur"
+    >
       <div className="flex items-center justify-between gap-2">
         <h2 className="text-xs font-extrabold">Wardrobe</h2>
         <div className="flex items-center gap-2">
@@ -861,7 +890,10 @@ export default function PetGame({
           </button>
           <button
             type="button"
-            onClick={() => setCustomizeMode(null)}
+            onClick={() => {
+              setCustomizeMode(null);
+              setPetDestination(null);
+            }}
             aria-label="Close wardrobe"
             className="p-1 text-[#143b2f]/70"
           >
@@ -942,13 +974,16 @@ export default function PetGame({
   );
 
   const renderPlayPanel = () => (
-    <section className="absolute right-3 top-20 z-30 w-[min(20rem,calc(100%-1.5rem))] rounded-2xl bg-[#fffaf4]/95 p-4 text-[#143b2f] shadow-xl backdrop-blur">
+    <section className="pet-game-panel-enter absolute right-3 top-20 z-30 w-[min(20rem,calc(100%-1.5rem))] rounded-2xl bg-[#fffaf4]/95 p-4 text-[#143b2f] shadow-xl backdrop-blur">
       <div className="flex items-center justify-between">
-        <h2 className="text-xs font-extrabold">Toy cabinet</h2>
+        <h2 className="text-xs font-extrabold">Outside play</h2>
         <button
           type="button"
-          onClick={() => setIsPlayPanelOpen(false)}
-          aria-label="Close toy cabinet"
+          onClick={() => {
+            setIsPlayPanelOpen(false);
+            setPetDestination(null);
+          }}
+          aria-label="Close outside play"
           className="p-1 text-[#143b2f]/70"
         >
           <X className="h-4 w-4" />
@@ -1000,7 +1035,7 @@ export default function PetGame({
     <section
       role="dialog"
       aria-label="Planned level achievements"
-      className="absolute right-3 top-16 z-50 max-h-[70%] w-[min(22rem,calc(100%-1.5rem))] overflow-y-auto rounded-2xl bg-[#fffaf4]/95 p-4 text-[#143b2f] shadow-xl backdrop-blur"
+      className="pet-game-panel-enter absolute right-3 top-16 z-50 max-h-[70%] w-[min(22rem,calc(100%-1.5rem))] overflow-y-auto rounded-2xl bg-[#fffaf4]/95 p-4 text-[#143b2f] shadow-xl backdrop-blur"
     >
       <div className="flex items-center justify-between gap-2">
         <h2 className="text-xs font-extrabold">Level achievements</h2>
@@ -1038,7 +1073,7 @@ export default function PetGame({
 
   const renderRooms = () => (
     <div
-      className="relative flex min-h-0 flex-1 flex-col overflow-hidden"
+      className="pet-game-screen-enter relative flex min-h-0 flex-1 flex-col overflow-hidden"
       onPointerMove={handleScenePointerMove}
       onPointerUp={handleScenePointerUp}
       onPointerCancel={cancelFoodDrag}
@@ -1063,6 +1098,7 @@ export default function PetGame({
               petIsUsingChair={petIsUsingChair}
               isPetting={isPetting}
               petReaction={petReaction}
+              petDestinationX={petDestinationX}
               onActionMessage={announcePetAction}
               petMouthRef={petMouthRef}
               onPetPointerDown={handlePetPointerDown}
@@ -1077,13 +1113,19 @@ export default function PetGame({
                     setIsPlayPanelOpen(false);
                     setIsAchievementsOpen(false);
                     setCustomizeMode("pet");
+                    setPetIsUsingChair(false);
+                    setPetDestination("wardrobe");
                   }}
-                  className="absolute bottom-[8%] left-3 z-20 flex flex-col items-center rounded-2xl bg-white/75 px-3 py-2 text-[#143b2f] shadow-md transition-transform hover:scale-105 sm:left-6 sm:px-5 sm:py-3"
-                  aria-label={`Open wardrobe to customize ${name}`}
+                  className="absolute bottom-[8%] left-3 z-20 rounded-lg p-1 transition-transform hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 sm:left-6"
+                  aria-label={`Open wardrobe cabinet to customize ${name}`}
                 >
-                  <span className="text-3xl sm:text-5xl" aria-hidden="true">👗</span>
-                  <span className="mt-1 text-[9px] font-extrabold sm:text-xs">
-                    Wardrobe
+                  <span
+                    className="relative block h-24 w-14 rounded-t-md border-[3px] border-[#69452f] bg-gradient-to-r from-[#b97d4b] via-[#d4a06f] to-[#b97d4b] shadow-md sm:h-32 sm:w-16"
+                    aria-hidden="true"
+                  >
+                    <span className="absolute inset-1 rounded-t-sm border border-[#f0cba6]/70" />
+                    <span className="absolute left-1/2 top-1 h-1 w-6 -translate-x-1/2 rounded bg-[#f0cba6]/80" />
+                    <span className="absolute right-1.5 top-1/2 h-2 w-1.5 -translate-y-1/2 rounded-full bg-[#69452f]" />
                   </span>
                 </button>
                 <button
@@ -1092,18 +1134,28 @@ export default function PetGame({
                     setCustomizeMode(null);
                     setIsAchievementsOpen(false);
                     setIsPlayPanelOpen(true);
+                    setPetIsUsingChair(false);
+                    setPetDestination("outside");
                   }}
-                  className="absolute bottom-[8%] right-3 z-20 flex flex-col items-center rounded-2xl bg-white/75 px-3 py-2 text-[#143b2f] shadow-md transition-transform hover:scale-105 sm:right-6 sm:px-5 sm:py-3"
-                  aria-label="Open toy cabinet to play with your pet"
+                  className="absolute bottom-[8%] right-3 z-20 rounded-lg p-1 transition-transform hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 sm:right-6"
+                  aria-label={`Open the outside play door for ${name}`}
                 >
-                  <span className="text-3xl sm:text-5xl" aria-hidden="true">🧸</span>
-                  <span className="mt-1 text-[9px] font-extrabold sm:text-xs">
-                    Toy cabinet
+                  <span
+                    className="relative block h-24 w-14 rounded-t-[1.75rem] border-[3px] border-[#5b4836] bg-gradient-to-r from-[#986440] via-[#c18a59] to-[#9b6841] shadow-md sm:h-32 sm:w-16"
+                    aria-hidden="true"
+                  >
+                    <span className="absolute inset-x-1.5 bottom-1.5 top-5 rounded-t-[1.25rem] border border-[#eac79f]/70 bg-gradient-to-b from-sky-100 via-emerald-100 to-emerald-300" />
+                    <span className="absolute left-1.5 top-1/2 h-2 w-2 -translate-y-1/2 rounded-full border border-amber-900/40 bg-amber-300 shadow-sm" />
                   </span>
                 </button>
                 <button
                   type="button"
-                  onClick={() => setScreen("decorate")}
+                  onClick={() => {
+                    setScreen("decorate");
+                    setPetDestination(null);
+                    setCustomizeMode(null);
+                    setIsPlayPanelOpen(false);
+                  }}
                   className="absolute left-1/2 top-20 z-20 inline-flex -translate-x-1/2 items-center gap-1 rounded-full bg-white/60 px-3 py-1.5 text-[9px] font-bold text-[#143b2f]/75"
                   aria-label="Decorate room"
                 >
@@ -1118,7 +1170,7 @@ export default function PetGame({
           <div
             role="group"
             aria-label={`Choose a place for ${placementItem.name}`}
-            className="pointer-events-none absolute inset-0 z-30"
+            className="pet-game-fade-enter pointer-events-none absolute inset-0 z-30"
           >
             <div className="pointer-events-auto absolute left-1/2 top-[24%] flex -translate-x-1/2 items-center gap-3 rounded-full bg-[#fffaf4]/95 px-4 py-2 text-center text-[10px] font-bold text-[#143b2f] shadow-lg">
               <span>Choose an open spot for {placementItem.name}</span>
@@ -1165,7 +1217,7 @@ export default function PetGame({
           <div
             role="status"
             aria-live="polite"
-            className="pointer-events-none absolute left-1/2 top-[32%] z-20 w-[min(90%,24rem)] -translate-x-1/2 rounded-2xl bg-white/85 px-4 py-2 text-center text-[10px] font-bold text-[#143b2f] shadow-md"
+            className="pet-game-fade-enter pointer-events-none absolute left-1/2 top-[32%] z-20 w-[min(90%,24rem)] -translate-x-1/2 rounded-2xl bg-white/85 px-4 py-2 text-center text-[10px] font-bold text-[#143b2f] shadow-md"
           >
             {petActionMessage}
           </div>
@@ -1270,8 +1322,7 @@ export default function PetGame({
     <div className="fixed inset-0 z-[60] flex justify-center overflow-hidden bg-[#101915] text-slate-800">
       <div
         ref={gameFrameRef}
-        className="relative flex h-dvh w-full flex-col overflow-hidden bg-[#f3eadc] shadow-2xl"
-        style={{ width: "min(100vw, 1180px)" }}
+        className="relative flex h-dvh w-full max-w-[430px] flex-col overflow-hidden bg-[#f3eadc] shadow-2xl"
       >
         <header
           className={`z-40 flex shrink-0 items-start justify-between px-4 pb-3 pt-[max(0.75rem,env(safe-area-inset-top))] text-[#143b2f] ${
@@ -1349,7 +1400,7 @@ export default function PetGame({
             {currencyInfo && (
               <div
                 role="status"
-                className="absolute right-0 top-9 z-50 w-56 rounded-xl bg-[#143b2f]/95 p-3 text-[10px] leading-relaxed text-white shadow-lg"
+                className="pet-game-panel-enter absolute right-0 top-9 z-50 w-56 rounded-xl bg-[#143b2f]/95 p-3 text-[10px] leading-relaxed text-white shadow-lg"
               >
                 {currencyDescription}
                 <button
@@ -1454,7 +1505,7 @@ export default function PetGame({
         {screen === "rooms" ? (
           renderRooms()
         ) : (
-          <main className="min-h-0 flex-1 overflow-y-auto bg-[#f3eadc] px-4 pb-4 pt-3">
+          <main className="pet-game-screen-enter min-h-0 flex-1 overflow-y-auto bg-[#f3eadc] px-4 pb-4 pt-3">
             <div className="mx-auto w-full max-w-sm">
               {screen === "store" && (
                 <PetStore
