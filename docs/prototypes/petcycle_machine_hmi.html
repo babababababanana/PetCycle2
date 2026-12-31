@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PetCycle — Smart RVM Touchscreen Interface (Landscape HMI)</title>
+  <title>PetCycle — Compact 4"–7" RVM Touchscreen HMI (Landscape)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet">
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
@@ -30,16 +30,15 @@
             charcoal: '#171717',
           },
           boxShadow: {
-            'card': '0 4px 18px -2px rgba(44, 30, 22, 0.06), 0 2px 6px -1px rgba(44, 30, 22, 0.04)',
-            'float': '0 10px 28px -4px rgba(232, 116, 36, 0.32)',
-            'kiosk': '0 30px 70px -15px rgba(23, 23, 23, 0.42)',
+            'card': '0 3px 12px -2px rgba(44, 30, 22, 0.08)',
+            'kiosk': '0 26px 60px -14px rgba(23, 23, 23, 0.45)',
           }
         }
       }
     }
   </script>
   <style>
-    * { -webkit-tap-highlight-color: transparent; }
+    * { -webkit-tap-highlight-color: transparent; box-sizing: border-box; }
     body {
       font-family: 'Inter', sans-serif;
       background: radial-gradient(circle at top left, #EFE5D7 0%, #E3D6C3 48%, #D8C9B5 100%);
@@ -49,198 +48,193 @@
     }
     h1, h2, h3, .font-display { font-family: 'Plus Jakarta Sans', sans-serif; }
 
-    .kiosk-scroll::-webkit-scrollbar { width: 5px; height: 5px; }
+    .kiosk-scroll::-webkit-scrollbar { width: 4px; height: 4px; }
     .kiosk-scroll::-webkit-scrollbar-track { background: transparent; }
-    .kiosk-scroll::-webkit-scrollbar-thumb { background: rgba(92, 61, 46, 0.24); border-radius: 99px; }
+    .kiosk-scroll::-webkit-scrollbar-thumb { background: rgba(92, 61, 46, 0.25); border-radius: 99px; }
 
     @keyframes petBreathe {
       0%, 100% { transform: translateY(0) scale(1); }
-      50% { transform: translateY(-4px) scale(1.02); }
+      50% { transform: translateY(-3px) scale(1.02); }
     }
     @keyframes petCelebrate {
       0% { transform: translateY(0) scale(1) rotate(0deg); }
-      25% { transform: translateY(-14px) scale(1.07) rotate(-4deg); }
-      50% { transform: translateY(-3px) scale(0.97) rotate(4deg); }
-      75% { transform: translateY(-12px) scale(1.06) rotate(-3deg); }
+      25% { transform: translateY(-10px) scale(1.06) rotate(-4deg); }
+      50% { transform: translateY(-2px) scale(0.97) rotate(4deg); }
+      75% { transform: translateY(-8px) scale(1.05) rotate(-3deg); }
       100% { transform: translateY(0) scale(1) rotate(0deg); }
     }
     @keyframes toastUpIn {
-      0% { opacity: 0; transform: translateY(18px) scale(0.96); }
+      0% { opacity: 0; transform: translateY(14px) scale(0.96); }
       100% { opacity: 1; transform: translateY(0) scale(1); }
     }
     @keyframes toastUpOut {
       0% { opacity: 1; transform: translateY(0) scale(1); }
-      100% { opacity: 0; transform: translateY(-14px) scale(0.96); }
+      100% { opacity: 0; transform: translateY(-12px) scale(0.96); }
     }
     @keyframes sheetUpIn {
-      0% { opacity: 0; transform: translateY(20px) scale(0.98); }
+      0% { opacity: 0; transform: translateY(14px) scale(0.98); }
       100% { opacity: 1; transform: translateY(0) scale(1); }
     }
     @keyframes chutePulse {
       0%, 100% { box-shadow: 0 0 0 0 rgba(46, 125, 79, 0.35); }
-      50% { box-shadow: 0 0 0 10px rgba(46, 125, 79, 0); }
+      50% { box-shadow: 0 0 0 9px rgba(46, 125, 79, 0); }
     }
 
     .animate-pet-idle { animation: petBreathe 3.2s ease-in-out infinite; }
     .animate-pet-celebrate { animation: petCelebrate 0.85s cubic-bezier(0.34, 1.56, 0.64, 1) 2; }
-    .animate-toast { animation: toastUpIn 0.26s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
-    .animate-toast-out { animation: toastUpOut 0.2s ease-in forwards; }
-    .animate-sheet-up { animation: sheetUpIn 0.26s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    .animate-toast { animation: toastUpIn 0.24s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    .animate-toast-out { animation: toastUpOut 0.18s ease-in forwards; }
+    .animate-sheet-up { animation: sheetUpIn 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
     .animate-chute { animation: chutePulse 1.6s ease-in-out infinite; }
   </style>
 </head>
-<body class="min-h-screen flex items-center justify-center p-2 sm:p-4">
+<body class="min-h-screen flex flex-col items-center justify-center p-2 sm:p-4 gap-3">
 
-  <!-- Landscape Smart RVM Kiosk Bezel (16:10 Industrial Touchscreen + Bottom Hardware Sim Dock) -->
-  <div id="rvm-kiosk-shell" class="relative w-full max-w-[1220px] h-[95vh] max-h-[748px] min-h-[600px] bg-charcoal rounded-[34px] shadow-kiosk p-2.5 sm:p-3.5 flex flex-col gap-2.5 select-none">
-
-    <!-- Top Hardware Bezel LED Strip -->
-    <div class="flex items-center justify-between px-4 text-[11px] text-white/75 shrink-0">
-      <div class="flex items-center gap-4">
-        <span class="font-display font-bold text-white tracking-wide flex items-center gap-1.5">
-          <span class="w-2 h-2 rounded-full bg-leaf animate-pulse"></span>
-          PETCYCLE SMART RVM · 15.6" HMI
-        </span>
-        <span id="bezel-sensor-leds" class="hidden md:inline-flex items-center gap-3 text-[10px] text-white/65">
-          <span>📷 Optical CV: <strong class="text-leaf">READY</strong></span>
-          <span>🔦 Locked-Bin IR: <strong class="text-leaf">ARMED</strong></span>
-          <span>⚙️ Dispenser IR: <strong class="text-leaf">ARMED</strong></span>
-        </span>
+  <!-- Outer Simulator Control Toolbar (Outside the Physical 4"-7" LCD Bezel) -->
+  <div class="w-full max-w-[860px] bg-espresso/95 text-white rounded-2xl px-3.5 py-2 shadow-md flex items-center justify-between gap-2 flex-wrap text-[11px]">
+    <div class="flex items-center gap-2 flex-wrap">
+      <span class="font-display font-bold text-apricot flex items-center gap-1.5">
+        <span class="w-2 h-2 rounded-full bg-leaf animate-pulse"></span>
+        4"–7" RVM LCD Preview:
+      </span>
+      <!-- Hardware Screen Size Preset Toggle -->
+      <div class="flex bg-white/10 p-0.5 rounded-lg font-bold text-[10px]">
+        <button onclick="setScreenSizePreset('7in')" id="size-btn-7in" class="px-2.5 py-1 rounded-md transition bg-tangerine text-white">7" (800×480)</button>
+        <button onclick="setScreenSizePreset('4in')" id="size-btn-4in" class="px-2.5 py-1 rounded-md transition text-white/75 hover:text-white">4.3" (640×384)</button>
       </div>
-      <div class="flex items-center gap-3">
-        <a href="./petcycle_interactive_mobile_prototype (1).html" target="_blank" class="px-2.5 py-0.5 rounded-full bg-white/10 hover:bg-white/20 text-apricot font-semibold text-[10px] transition">
-          📱 Open Companion Mobile App ↗
-        </a>
-        <span id="bezel-clock" class="font-mono text-[11px] text-white/80">09:41 AM</span>
-      </div>
+      <!-- Active Machine Deployment Switcher (Kept Outside Small LCD to Save Screen Real Estate) -->
+      <select id="machine-switcher" onchange="switchActiveMachine(this.value)" class="px-2.5 py-1 rounded-lg bg-white/10 border border-white/15 text-[11px] font-bold text-white focus:outline-none cursor-pointer">
+      </select>
     </div>
 
-    <!-- Inner Landscape Touchscreen Display Viewport -->
-    <div class="relative flex-1 bg-sand rounded-[24px] overflow-hidden flex flex-col border border-white/10">
+    <div class="flex items-center gap-2.5">
+      <a href="./petcycle_interactive_mobile_prototype.html" target="_blank" class="px-2.5 py-1 rounded-full bg-white/15 hover:bg-white/25 text-apricot font-bold text-[10px] transition">
+        📱 Companion Mobile App ↗
+      </a>
+    </div>
+  </div>
 
-      <!-- Persistent Touchscreen Top Bar -->
-      <header class="bg-white/95 backdrop-blur-md px-5 py-2.5 border-b border-kraft/25 flex items-center justify-between gap-3 shrink-0 z-20">
-        <!-- Brand & Active RVM Deployment Selector -->
-        <div class="flex items-center gap-3">
-          <button onclick="goHomeScreen()" class="flex items-center gap-2.5 text-left group">
-            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-forest to-tangerine flex items-center justify-center shadow-sm group-active:scale-95 transition">
-              <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="currentColor">
+  <!-- Embedded 4"-7" Landscape RVM Touchscreen Enclosure -->
+  <div id="rvm-bezel-frame" class="relative w-full max-w-[828px] bg-charcoal rounded-[26px] shadow-kiosk p-3 border-2 border-white/10 select-none transition-all duration-300">
+
+    <!-- Tiny Bezel Sensor Status Strip -->
+    <div class="flex items-center justify-between px-2 pb-1.5 text-[10px] text-white/70">
+      <div class="flex items-center gap-2.5">
+        <span id="bezel-size-label" class="font-mono font-bold text-white/90">PETCYCLE HMI · 7" WVGA (800×480)</span>
+        <span class="hidden sm:inline-flex items-center gap-2 text-[9px] text-white/60">
+          <span>📷 CV:<strong class="text-leaf ml-0.5">OK</strong></span>
+          <span>🔦 Bin-IR:<strong class="text-leaf ml-0.5">OK</strong></span>
+          <span>⚙️ Chute-IR:<strong class="text-leaf ml-0.5">OK</strong></span>
+        </span>
+      </div>
+      <span id="bezel-clock" class="font-mono text-[10px] text-white/75">09:41 AM</span>
+    </div>
+
+    <!-- Actual 4"-7" Landscape LCD Viewport (Strict Fixed Height: 480px on 7", 384px on 4.3") -->
+    <div id="lcd-screen" class="relative w-full h-[480px] bg-sand rounded-[16px] overflow-hidden flex flex-col border border-white/15 transition-all duration-300">
+
+      <!-- Slim Embedded Top Status Bar (42px height for 4"-7" ergonomics) -->
+      <header class="h-[42px] bg-white px-3 border-b border-kraft/25 flex items-center justify-between gap-2 shrink-0 z-20">
+        <div class="flex items-center gap-2 min-w-0">
+          <button onclick="goHomeScreen()" class="flex items-center gap-1.5 text-left active:scale-95 transition shrink-0">
+            <div class="w-7 h-7 rounded-lg bg-gradient-to-br from-forest to-tangerine flex items-center justify-center shadow-sm">
+              <svg class="w-4 h-4 text-white" viewBox="0 0 24 24" fill="currentColor">
                 <circle cx="7.5" cy="8.5" r="2"/><circle cx="12" cy="6.5" r="2"/><circle cx="16.5" cy="8.5" r="2"/>
                 <path d="M12 10.5c-3.1 0-5.5 2.4-5.5 5.1 0 1.8 1.3 2.9 3.1 2.9 1 0 1.7-.3 2.4-.3s1.4.3 2.4.3c1.8 0 3.1-1.1 3.1-2.9 0-2.7-2.4-5.1-5.5-5.1z"/>
               </svg>
             </div>
-            <div>
-              <span class="font-display font-extrabold text-lg tracking-tight text-espresso leading-none block">Pet<span class="text-forest">Cycle</span> <span class="text-xs font-bold text-cocoa">RVM</span></span>
-              <span class="text-[10px] font-semibold text-cocoa/75 leading-none" data-i18n="headerTag">Recycle Bottles &amp; Cans for Animal Shelters</span>
-            </div>
+            <span class="font-display font-extrabold text-sm tracking-tight text-espresso">Pet<span class="text-forest">Cycle</span></span>
           </button>
-
-          <div class="h-7 w-[1px] bg-kraft/30 mx-1 hidden sm:block"></div>
-
-          <!-- Deployment Switcher (Matches Mobile App Machines 1-to-1) -->
-          <div class="flex items-center gap-1.5">
-            <span class="text-[10px] font-bold uppercase text-cocoa/70 hidden lg:inline">Machine:</span>
-            <select id="machine-switcher" onchange="switchActiveMachine(this.value)" class="px-3 py-1.5 rounded-xl bg-sand border border-kraft/35 text-xs font-bold text-espresso focus:outline-none focus:border-tangerine cursor-pointer">
-            </select>
-          </div>
+          <button onclick="openDiagnosticsModal()" id="header-machine-badge" class="px-2 py-0.5 rounded-md bg-sand border border-kraft/30 text-[10px] font-mono font-bold text-cocoa truncate hover:bg-apricot transition">
+          </button>
         </div>
 
-        <!-- Telemetry Chips: Bin Level + Scheduled/Offline IoT Sync + Language -->
-        <div class="flex items-center gap-2">
+        <div class="flex items-center gap-1.5 shrink-0">
           <!-- Bin Fill Pill -->
-          <button onclick="openDiagnosticsModal()" id="header-bin-pill" class="px-3 py-1.5 rounded-full bg-sand border border-kraft/25 flex items-center gap-2 text-xs font-bold text-espresso hover:bg-apricot/60 transition">
+          <button onclick="openDiagnosticsModal()" id="header-bin-pill" class="px-2 py-1 rounded-full bg-sand border border-kraft/25 flex items-center gap-1.5 text-[10px] font-bold text-espresso active:scale-95 transition">
           </button>
 
-          <!-- Offline-First / Scheduled Batch Sync Pill -->
-          <button onclick="openDiagnosticsModal()" id="header-sync-pill" class="px-3 py-1.5 rounded-full flex items-center gap-1.5 text-xs font-bold transition">
+          <!-- Sync Status Pill -->
+          <button onclick="openDiagnosticsModal()" id="header-sync-pill" class="px-2 py-1 rounded-full flex items-center gap-1 text-[10px] font-bold active:scale-95 transition">
           </button>
 
-          <!-- Bilingual Switcher (EN / FIL) -->
-          <div class="flex bg-sand p-0.5 rounded-xl text-[11px] font-bold border border-kraft/25">
-            <button onclick="setLanguage('en')" id="lang-en" class="px-2.5 py-1 rounded-lg transition">EN</button>
-            <button onclick="setLanguage('fil')" id="lang-fil" class="px-2.5 py-1 rounded-lg transition">FIL</button>
+          <!-- Bilingual EN / FIL Toggle -->
+          <div class="flex bg-sand p-0.5 rounded-lg text-[10px] font-extrabold border border-kraft/25">
+            <button onclick="setLanguage('en')" id="lang-en" class="px-1.5 py-0.5 rounded transition">EN</button>
+            <button onclick="setLanguage('fil')" id="lang-fil" class="px-1.5 py-0.5 rounded transition">FIL</button>
           </div>
         </div>
       </header>
 
-      <!-- Upper-Middle Upward Toast Container (Between Middle & Top of Screen · Strict Max 3) -->
-      <div id="toast-container" class="absolute bottom-[62%] right-5 w-[360px] max-w-[90%] z-[70] pointer-events-none flex flex-col justify-end gap-1.5"></div>
+      <!-- Upper-Middle Upward Toast Container (Strict Max 3) -->
+      <div id="toast-container" class="absolute bottom-[60%] right-3 w-[290px] max-w-[88%] z-[70] pointer-events-none flex flex-col justify-end gap-1"></div>
 
-      <!-- Main Landscape Touchscreen Content Area -->
-      <main id="kiosk-viewport" class="flex-1 overflow-y-auto kiosk-scroll p-4 sm:p-5 flex flex-col">
-        <!-- Dynamic Landscape Screen Rendered Here -->
+      <!-- Main Zero-Scroll Touch Content Area -->
+      <main id="kiosk-viewport" class="flex-1 min-h-0 overflow-y-auto kiosk-scroll p-2.5 flex flex-col">
       </main>
 
-      <!-- Modal Overlay Inside Touchscreen -->
-      <div id="modal-overlay" onclick="if(event.target===this)closeModal()" class="hidden absolute inset-0 bg-charcoal/55 backdrop-blur-[2px] z-50 flex items-center justify-center p-4">
-        <div id="modal-box" class="w-full max-w-[540px] max-h-[88%] bg-white rounded-3xl shadow-2xl overflow-y-auto kiosk-scroll p-5 animate-sheet-up"></div>
+      <!-- Compact Modal Overlay Inside 4"-7" LCD -->
+      <div id="modal-overlay" onclick="if(event.target===this)closeModal()" class="hidden absolute inset-0 bg-charcoal/60 backdrop-blur-[1px] z-50 flex items-center justify-center p-2.5">
+        <div id="modal-box" class="w-full max-w-[420px] max-h-[92%] bg-white rounded-2xl shadow-2xl overflow-y-auto kiosk-scroll p-3.5 animate-sheet-up"></div>
       </div>
 
     </div>
+  </div>
 
-    <!-- Physical RVM Hardware & Mobile User Simulation Dock (Outside Customer Touchscreen) -->
-    <div id="hardware-sim-dock" class="bg-[#222222] rounded-2xl px-4 py-2 border border-white/10 flex items-center justify-between gap-3 flex-wrap shrink-0">
-      <!-- Context-Sensitive Physical Chute / Sensor / Mobile QR Scan Triggers Rendered Here -->
-    </div>
-
+  <!-- Physical RVM Sensors & Admin Simulation Dock (Outside the 4"-7" Touchscreen) -->
+  <div id="hardware-sim-dock" class="w-full max-w-[860px] bg-[#222222] text-white rounded-2xl px-3.5 py-2.5 border border-white/10 flex items-center justify-between gap-2.5 flex-wrap shadow-md">
   </div>
 
   <script>
     // =========================================================================
-    // 1. BILINGUAL DICTIONARY & SHARED MOBILE-APP CONSTANTS
+    // 1. BILINGUAL DICTIONARY & LUSCIOUS RECIPE 2-COMPARTMENT CATALOG
     // =========================================================================
     const i18n = {
       en: {
-        headerTag: 'Recycle Bottles & Cans for Animal Shelters',
-        heroTitle: 'Turn Recyclables Into Shelter Meals!',
-        heroSub: 'Insert clean PET bottles & aluminum cans to earn Paw Points, grow your virtual Aspin or Puspin, and fund real dry food for partnered animal shelters.',
+        heroLine: 'Recycle clean PET bottles & cans for shelter support & Luscious Recipe pet treats!',
         btnRecycleTitle: 'Recycle & Donate',
-        btnRecycleSub: 'Insert bottles/cans directly (Post-Deposit 90s QR) or link your app first (Pre-Deposit)',
-        btnRedeemTitle: 'Redeem 20g Pet Treats',
-        btnRedeemSub: 'Dispense physical treats with Spendable Paw Points or a Pre-Claim App Voucher',
-        communityTitle: 'Monthly Partner Shelter Community Goal',
-        communityRule: '500 validated items = 1 kg dry pet food (pro-rated; anonymous & unclaimed items count)',
-        backHome: '← Home Screen'
+        btnRecycleSub: 'Insert bottles/cans → Scan 90s QR (or Pre-Link App)',
+        btnRedeemTitle: 'Redeem Pet Treats',
+        btnRedeemSub: '2 Luscious Recipe Compartments · Live Spendable PP',
+        communityTitle: 'Shelter Goal',
+        backHome: '← Home'
       },
       fil: {
-        headerTag: 'Mag-recycle ng Bote at Lata para sa Animal Shelters',
-        heroTitle: 'Gawing Pagkain sa Shelter ang Bote at Lata!',
-        heroSub: 'Maghulog ng malinis na PET bottle at aluminum can upang kumita ng Paw Points, alagaan ang virtual Aspin o Puspin, at makatulong sa shelter.',
-        btnRecycleTitle: 'Mag-Recycle at Mag-Donate',
-        btnRecycleSub: 'Maghulog agad (Post-Deposit 90s QR) o i-link muna ang PetCycle App (Pre-Deposit)',
-        btnRedeemTitle: 'Mag-Redeem ng 20g Pet Treats',
-        btnRedeemSub: 'Kumuha ng pet treats gamit ang Spendable Paw Points o Pre-Claim Voucher',
-        communityTitle: 'Buwanang Community Goal para sa Shelter',
-        communityRule: '500 na bote/lata = 1 kg pet food (kasama pati anonymous na hulog)',
-        backHome: '← Bumalik sa Simula'
+        heroLine: 'Maghulog ng malinis na PET bottle at lata para sa shelter at Luscious Recipe pet treats!',
+        btnRecycleTitle: 'Mag-Recycle',
+        btnRecycleSub: 'Maghulog ng bote/lata → I-scan ang 90s QR',
+        btnRedeemTitle: 'Pet Treats',
+        btnRedeemSub: '2 Luscious Recipe Compartments · Spendable PP',
+        communityTitle: 'Shelter Goal',
+        backHome: '← Simula'
       }
     };
 
     const t = (key) => (i18n[state.lang] && i18n[state.lang][key]) || i18n.en[key];
 
-    // Exact same 3 machines, bin levels, sync states & 4 treat slots as Mobile App Prototype
     const MACHINES = [
       { id: 'ucc1', code: 'RVM-UCC-01', name: 'UCC Congressional #1', offlineLocal: false, lastSync: '4m ago', bin: 42 },
       { id: 'ucc2', code: 'RVM-UCC-02', name: 'UCC Main EDSA #2', offlineLocal: true, lastSync: '18m ago', bin: 78 },
       { id: 'shelter3', code: 'RVM-SHL-03', name: 'Partner Shelter Drop-off #3', offlineLocal: true, lastSync: '34m ago', bin: 31 }
     ];
 
-    const TREAT_CATALOG = [
-      { id: 'chicken', name: 'Chicken & Rice Dog Biscuits', petType: 'Dog', slot: 'Slot A1', cost: 100, icon: '🍗' },
-      { id: 'salmon',  name: 'Salmon Crunch Cat Bites', petType: 'Cat', slot: 'Slot A2', cost: 120, icon: '🐟' },
-      { id: 'peanut',  name: 'Peanut Butter Dental Chews', petType: 'Dog', slot: 'Slot B1', cost: 150, icon: '🦴' },
-      { id: 'tuna',    name: 'Tuna & Catnip Minis', petType: 'Cat', slot: 'Slot B2', cost: 140, icon: '🐠' }
-    ];
+    // Synchronized 1-to-1 with User-App Prototype (Luscious Recipe ₱25-₱60 SKUs)
+    const LUSCIOUS_SKUS = {
+      chicken_breast: { id: 'chicken_breast', flavor: 'Chicken Breast', name: 'Luscious Recipe · Chicken Breast', petType: 'Dogs & Cats', estPhp: 35, defaultCost: 110, icon: '🍗' },
+      chicken_liver:  { id: 'chicken_liver',  flavor: 'Chicken Liver',  name: 'Luscious Recipe · Chicken Liver',  petType: 'Dogs & Cats', estPhp: 45, defaultCost: 140, icon: '🥩' },
+      beef_bites:     { id: 'beef_bites',     flavor: 'Beef & Liver Bites', name: 'Luscious Recipe · Beef & Liver Bites', petType: 'Dogs', estPhp: 55, defaultCost: 170, icon: '🦴' },
+      salmon_jerky:   { id: 'salmon_jerky',   flavor: 'Salmon & Chicken Jerky', name: 'Luscious Recipe · Salmon & Chicken Jerky', petType: 'Cats & Dogs', estPhp: 60, defaultCost: 190, icon: '🐟' }
+    };
 
-    // Companion Mobile App User Profile (for Pre-Deposit Session Link & Simulated Scans)
+    const LUSCIOUS_SKU_ORDER = ['chicken_breast', 'chicken_liver', 'beef_bites', 'salmon_jerky'];
+
     const DEMO_APP_USER = {
       name: 'Kaye Santos',
       handle: '@kayesantos',
       petName: 'Bantay',
       petSpecies: 'aspin',
       petCoat: 'brown',
-      petLevel: 2,
-      voucherCode: 'PETC-20G-8492'
+      petLevel: 2
     };
 
     const COATS = {
@@ -251,9 +245,10 @@
     };
 
     // =========================================================================
-    // 2. CENTRAL MACHINE HMI STATE
+    // 2. CENTRAL 4"-7" HMI STATE (2 DYNAMIC COMPARTMENTS, LIVE PP ONLY)
     // =========================================================================
     const state = {
+      screenPreset: '7in', // '7in' (800x480) | '4in' (640x384)
       lang: 'en',
       machineId: 'ucc1',
       forceGlobalOffline: false,
@@ -265,22 +260,31 @@
       localQueue: [
         { id: 'PKT-8839', machineId: 'ucc2', kind: 'Offline Deposit', detail: '4 PET, 1 Can (+55 PP) · Sig ED25519-9F2A', time: '12m ago' }
       ],
-      stock: {
-        ucc1: { chicken: 8, salmon: 3, peanut: 5, tuna: 0 },
-        ucc2: { chicken: 4, salmon: 9, peanut: 0, tuna: 6 },
-        shelter3: { chicken: 6, salmon: 4, peanut: 2, tuna: 5 }
+      compartments: {
+        ucc1: [
+          { compNo: 1, label: 'Compartment 1', skuId: 'chicken_breast', cost: 110, stock: 8 },
+          { compNo: 2, label: 'Compartment 2', skuId: 'chicken_liver',  cost: 140, stock: 4 }
+        ],
+        ucc2: [
+          { compNo: 1, label: 'Compartment 1', skuId: 'chicken_liver',  cost: 140, stock: 6 },
+          { compNo: 2, label: 'Compartment 2', skuId: 'beef_bites',     cost: 170, stock: 0 }
+        ],
+        shelter3: [
+          { compNo: 1, label: 'Compartment 1', skuId: 'chicken_breast', cost: 110, stock: 5 },
+          { compNo: 2, label: 'Compartment 2', skuId: 'salmon_jerky',   cost: 190, stock: 2 }
+        ]
       },
-      jammedSlots: {}, // `${machineId}_${treatId}` -> `#MNT-xxxx`
+      jammedSlots: {}, // `${machineId}_comp${compNo}` -> `#MNT-xxxx`
       screen: 'idle',  // 'idle' | 'recycle' | 'redeem'
       qrTimerSeconds: 90,
       qrIntervalId: null,
       recycle: {
         step: 'intake', // 'intake' | 'claim_qr' | 'complete'
-        linkedUser: null, // null = Post-Deposit mode; object = Pre-Deposit Linked to Kaye Santos
+        linkedUser: null,
         bottles: 0,
         cans: 0,
-        sensorState: 'ready', // 'ready' | 'accepted_pet' | 'accepted_can' | 'rejected_cv' | 'rejected_tamper'
-        sensorMessage: 'Insert a clean, empty PET bottle or aluminum can into the intake ring.',
+        sensorState: 'ready',
+        sensorMessage: 'Insert a clean, empty PET bottle or aluminum can.',
         intakeLog: [],
         qrToken: '',
         qrSig: '',
@@ -288,8 +292,8 @@
         completionSummary: null
       },
       redeem: {
-        step: 'slots', // 'slots' | 'qr' | 'dispensing' | 'success' | 'jam_refund'
-        selectedTreatId: 'chicken',
+        step: 'compartments', // 'compartments' | 'qr' | 'dispensing' | 'success' | 'jam_refund'
+        selectedCompNo: 1,
         qrToken: '',
         dispenseStage: 1,
         lastResult: null,
@@ -305,10 +309,49 @@
       return state.forceGlobalOffline || !!m.offlineLocal;
     }
 
+    function getMachineCompartments(machineId = state.machineId) {
+      const list = state.compartments[machineId] || state.compartments.ucc1;
+      return list.map(c => {
+        const sku = LUSCIOUS_SKUS[c.skuId] || LUSCIOUS_SKUS.chicken_breast;
+        return {
+          ...c,
+          name: sku.name,
+          flavor: sku.flavor,
+          petType: sku.petType,
+          estPhp: sku.estPhp,
+          icon: sku.icon
+        };
+      });
+    }
+
+    function setScreenSizePreset(preset) {
+      state.screenPreset = preset;
+      const bezel = document.getElementById('rvm-bezel-frame');
+      const lcd = document.getElementById('lcd-screen');
+      const lbl = document.getElementById('bezel-size-label');
+      const b7 = document.getElementById('size-btn-7in');
+      const b4 = document.getElementById('size-btn-4in');
+
+      if (preset === '4in') {
+        bezel.style.maxWidth = '668px';
+        lcd.style.height = '384px';
+        lbl.textContent = 'PETCYCLE HMI · 4.3" COMPACT (640×384)';
+        b4.className = 'px-2.5 py-1 rounded-md transition bg-tangerine text-white';
+        b7.className = 'px-2.5 py-1 rounded-md transition text-white/75 hover:text-white';
+      } else {
+        bezel.style.maxWidth = '828px';
+        lcd.style.height = '480px';
+        lbl.textContent = 'PETCYCLE HMI · 7" WVGA (800×480)';
+        b7.className = 'px-2.5 py-1 rounded-md transition bg-tangerine text-white';
+        b4.className = 'px-2.5 py-1 rounded-md transition text-white/75 hover:text-white';
+      }
+      renderAll();
+    }
+
     // =========================================================================
-    // 3. SHARED SVG MASCOT & DETERMINISTIC QR MATRIX RENDERERS
+    // 3. COMPACT SVG MASCOT & HIGH-CONTRAST QR RENDERERS
     // =========================================================================
-    function renderPetSVG(species, coatKey, mood = 'Happy', cosmetics = ['bandana'], sizeClass = 'w-24 h-24') {
+    function renderPetSVG(species, coatKey, mood = 'Happy', cosmetics = ['bandana'], sizeClass = 'w-16 h-16') {
       const c = COATS[coatKey] || COATS.brown;
       const isAspin = species === 'aspin';
       const eyes = mood === 'Playful'
@@ -326,11 +369,6 @@
            <polygon points="58,76 54,50 76,62" fill="#F8C8B4"/>
            <polygon points="144,82 152,40 116,60" fill="${c.primary}" stroke="${c.secondary}" stroke-width="3" stroke-linejoin="round"/>
            <polygon points="142,76 146,50 124,62" fill="#F8C8B4"/>`;
-      const whiskers = isAspin ? '' : `
-        <line x1="48" y1="98" x2="66" y2="100" stroke="#5C3D2E" stroke-width="2" stroke-linecap="round"/>
-        <line x1="46" y1="106" x2="66" y2="105" stroke="#5C3D2E" stroke-width="2" stroke-linecap="round"/>
-        <line x1="152" y1="98" x2="134" y2="100" stroke="#5C3D2E" stroke-width="2" stroke-linecap="round"/>
-        <line x1="154" y1="106" x2="134" y2="105" stroke="#5C3D2E" stroke-width="2" stroke-linecap="round"/>`;
       const tail = isAspin
         ? `<path d="M140 156 Q168 140 162 118" fill="none" stroke="${c.secondary}" stroke-width="11" stroke-linecap="round"/>`
         : `<path d="M142 158 Q174 152 168 122 Q164 108 152 114" fill="none" stroke="${c.secondary}" stroke-width="9" stroke-linecap="round"/>`;
@@ -339,7 +377,7 @@
         : `<rect x="74" y="124" width="52" height="9" rx="4.5" fill="#2E7D4F"/><circle cx="100" cy="133" r="5" fill="#F59E0B" stroke="#FFFFFF" stroke-width="1.5"/>`;
 
       return `
-        <svg class="${sizeClass} drop-shadow-md select-none" viewBox="0 0 200 200">
+        <svg class="${sizeClass} drop-shadow-sm select-none shrink-0" viewBox="0 0 200 200">
           <ellipse cx="100" cy="178" rx="48" ry="10" fill="#2C1E16" opacity="0.14"/>
           ${tail}
           <rect x="64" y="118" width="72" height="56" rx="30" fill="${c.primary}"/>
@@ -349,17 +387,14 @@
           ${ears}
           <circle cx="100" cy="92" r="44" fill="${c.primary}"/>
           <ellipse cx="100" cy="105" rx="20" ry="14" fill="${c.belly}"/>
-          <ellipse cx="70" cy="103" rx="6" ry="3.5" fill="#E87424" opacity="0.28"/>
-          <ellipse cx="130" cy="103" rx="6" ry="3.5" fill="#E87424" opacity="0.28"/>
           ${eyes}
           <ellipse cx="100" cy="99" rx="6" ry="4.2" fill="#171717"/>
           ${mouth}
-          ${whiskers}
           ${bandana}
         </svg>`;
     }
 
-    function renderDynamicQR(seedStr, sizeClass = 'w-40 h-40', expired = false) {
+    function renderDynamicQR(seedStr, sizeClass = 'w-36 h-36', expired = false) {
       let hash = 2166136261;
       for (let i = 0; i < seedStr.length; i++) {
         hash ^= seedStr.charCodeAt(i);
@@ -367,12 +402,10 @@
       }
       const n = 21;
       const cell = 8;
-      const pad = 12;
+      const pad = 10;
       const total = n * cell + pad * 2;
       let rects = '';
-
-      const isFinder = (r, c) =>
-        (r < 7 && c < 7) || (r < 7 && c >= n - 7) || (r >= n - 7 && c < 7);
+      const isFinder = (r, c) => (r < 7 && c < 7) || (r < 7 && c >= n - 7) || (r >= n - 7 && c < 7);
 
       for (let r = 0; r < n; r++) {
         for (let c = 0; c < n; c++) {
@@ -381,32 +414,32 @@
           hash ^= (r * 31 + c * 17);
           hash = Math.imul(hash, 16777619);
           if ((hash >>> 0) % 100 < 48) {
-            rects += `<rect x="${pad + c * cell}" y="${pad + r * cell}" width="${cell - 0.8}" height="${cell - 0.8}" rx="1.6" fill="#2C1E16"/>`;
+            rects += `<rect x="${pad + c * cell}" y="${pad + r * cell}" width="${cell - 0.8}" height="${cell - 0.8}" rx="1.5" fill="#171717"/>`;
           }
         }
       }
 
       const drawFinder = (ox, oy, accent) => `
-        <rect x="${ox}" y="${oy}" width="${7 * cell}" height="${7 * cell}" rx="8" fill="#2C1E16"/>
-        <rect x="${ox + cell}" y="${oy + cell}" width="${5 * cell}" height="${5 * cell}" rx="5" fill="#FFFFFF"/>
-        <rect x="${ox + 2 * cell}" y="${oy + 2 * cell}" width="${3 * cell}" height="${3 * cell}" rx="3.5" fill="${accent}"/>
+        <rect x="${ox}" y="${oy}" width="${7 * cell}" height="${7 * cell}" rx="7" fill="#171717"/>
+        <rect x="${ox + cell}" y="${oy + cell}" width="${5 * cell}" height="${5 * cell}" rx="4" fill="#FFFFFF"/>
+        <rect x="${ox + 2 * cell}" y="${oy + 2 * cell}" width="${3 * cell}" height="${3 * cell}" rx="3" fill="${accent}"/>
       `;
 
       return `
-        <div class="relative inline-flex items-center justify-center p-2.5 bg-white rounded-2xl border-2 border-kraft/35 shadow-sm">
+        <div class="relative inline-flex items-center justify-center p-2 bg-white rounded-2xl border-2 border-kraft/40 shadow-sm">
           <svg class="${sizeClass} ${expired ? 'opacity-20 blur-[1px]' : ''}" viewBox="0 0 ${total} ${total}">
-            <rect width="${total}" height="${total}" rx="14" fill="#FFFFFF"/>
+            <rect width="${total}" height="${total}" rx="12" fill="#FFFFFF"/>
             ${drawFinder(pad, pad, '#2E7D4F')}
             ${drawFinder(pad + (n - 7) * cell, pad, '#E87424')}
-            ${drawFinder(pad + 0, pad + (n - 7) * cell, '#2E7D4F')}
+            ${drawFinder(pad, pad + (n - 7) * cell, '#2E7D4F')}
             ${rects}
-            <rect x="${pad + 8 * cell}" y="${pad + 8 * cell}" width="${5 * cell}" height="${5 * cell}" rx="8" fill="#FAF6F0" stroke="#E87424" stroke-width="2"/>
-            <text x="${total / 2}" y="${total / 2 + 5}" text-anchor="middle" font-size="16">🐾</text>
+            <rect x="${pad + 8 * cell}" y="${pad + 8 * cell}" width="${5 * cell}" height="${5 * cell}" rx="7" fill="#FAF6F0" stroke="#E87424" stroke-width="2"/>
+            <text x="${total / 2}" y="${total / 2 + 5}" text-anchor="middle" font-size="15">🐾</text>
           </svg>
           ${expired ? `
-            <div class="absolute inset-0 flex flex-col items-center justify-center bg-white/80 rounded-2xl p-2 text-center">
-              <span class="px-2.5 py-1 rounded-full bg-red-600 text-white text-[10px] font-extrabold uppercase">Expired (90s)</span>
-              <span class="text-[10px] font-bold text-espresso mt-1">Single-use token timed out</span>
+            <div class="absolute inset-0 flex flex-col items-center justify-center bg-white/85 rounded-2xl p-2 text-center">
+              <span class="px-2 py-0.5 rounded-full bg-red-600 text-white text-[10px] font-extrabold uppercase">Expired (90s)</span>
+              <span class="text-[9px] font-bold text-espresso mt-1">Credited to Shelter Goal</span>
             </div>
           ` : ''}
         </div>
@@ -414,7 +447,7 @@
     }
 
     // =========================================================================
-    // 4. UPPER-MIDDLE UPWARD TOAST SYSTEM (STRICT MAX 3) & MODALS
+    // 4. UPPER-MIDDLE UPWARD TOASTS (STRICT MAX 3) & MODALS
     // =========================================================================
     function dismissToastEl(el, immediate = false) {
       if (!el || !el.parentNode) return;
@@ -423,7 +456,7 @@
       el.dataset.closing = '1';
       el.classList.remove('animate-toast');
       el.classList.add('animate-toast-out');
-      setTimeout(() => { if (el.parentNode) el.remove(); }, 200);
+      setTimeout(() => { if (el.parentNode) el.remove(); }, 180);
     }
 
     function showToast(message, variant = 'dark') {
@@ -441,17 +474,17 @@
       };
       const icon = variant === 'green' ? '✓' : variant === 'orange' ? '⚠️' : variant === 'red' ? '✕' : '🐾';
       const el = document.createElement('div');
-      el.className = `pointer-events-auto animate-toast backdrop-blur-sm px-3.5 py-2 rounded-2xl border text-xs font-semibold flex items-center justify-between gap-2 shadow-lg ${colors[variant] || colors.dark}`;
+      el.className = `pointer-events-auto animate-toast backdrop-blur-sm px-2.5 py-1.5 rounded-xl border text-[11px] font-semibold flex items-center justify-between gap-1.5 shadow-md ${colors[variant] || colors.dark}`;
       el.innerHTML = `
-        <div class="flex items-center gap-2 min-w-0">
-          <span class="shrink-0">${icon}</span>
-          <span class="leading-snug">${message}</span>
+        <div class="flex items-center gap-1.5 min-w-0">
+          <span class="shrink-0 text-[11px]">${icon}</span>
+          <span class="leading-tight line-clamp-2">${message}</span>
         </div>
-        <button type="button" class="toast-close shrink-0 w-5 h-5 rounded-full flex items-center justify-center opacity-75 hover:opacity-100 text-xs">✕</button>
+        <button type="button" class="toast-close shrink-0 w-4 h-4 rounded-full flex items-center justify-center opacity-75 hover:opacity-100 text-[10px]">✕</button>
       `;
       el.querySelector('.toast-close').onclick = () => dismissToastEl(el, false);
       container.appendChild(el);
-      setTimeout(() => dismissToastEl(el, false), 3200);
+      setTimeout(() => dismissToastEl(el, false), 3000);
     }
 
     function showModal(html) {
@@ -464,7 +497,7 @@
     }
 
     // =========================================================================
-    // 5. QR 90-SECOND COUNTDOWN TIMER & OFFLINE BATCH SYNC HELPERS
+    // 5. QR 90s TIMER & OFFLINE BATCH SYNC HELPERS
     // =========================================================================
     function stopQRTimer() {
       if (state.qrIntervalId) {
@@ -511,11 +544,12 @@
         if (!state.forceGlobalOffline) m.offlineLocal = false;
       });
       renderAll();
-      if (count > 0) {
-        showToast(`☁️ 15m Scheduled Batch Sync complete: ${count} signed packet(s) uploaded!`, 'green');
-      } else {
-        showToast('☁️ Batch sync heartbeat complete — cloud & RVM ledgers match.', 'green');
-      }
+      showToast(
+        count > 0
+          ? `☁️ 15m Batch Sync complete: ${count} packet(s) uploaded!`
+          : '☁️ Batch sync heartbeat complete — ledger up to date.',
+        'green'
+      );
     }
 
     function toggleOfflineRVM() {
@@ -525,54 +559,48 @@
       renderAll();
       showToast(
         isMachineOffline()
-          ? '📡 RVM switched to Offline-Local Mode (Ed25519 store-and-forward active).'
-          : '☁️ RVM connected for Scheduled 15m Batch Sync.',
+          ? '📡 Offline-Local Mode ON (Ed25519 signed QR active).'
+          : '☁️ Online · 15m Scheduled Batch Sync active.',
         isMachineOffline() ? 'orange' : 'green'
       );
     }
 
     // =========================================================================
-    // 6. PERSISTENT HEADER & PHYSICAL HARDWARE SIMULATION DOCK
+    // 6. COMPACT HEADER & EXTERNAL HARDWARE/ADMIN SIMULATION DOCK
     // =========================================================================
     function updateHeaderBar() {
       const m = getActiveMachine();
       const offline = isMachineOffline(m);
       const qCount = state.localQueue.length;
 
-      // Machine switcher options
       const sel = document.getElementById('machine-switcher');
       sel.innerHTML = MACHINES.map(item =>
-        `<option value="${item.id}" ${item.id === m.id ? 'selected' : ''}>${item.name} (${item.code})</option>`
+        `<option value="${item.id}" class="text-espresso bg-white" ${item.id === m.id ? 'selected' : ''}>${item.name} (${item.code})</option>`
       ).join('');
 
-      // Bin Capacity Pill
+      document.getElementById('header-machine-badge').textContent = m.code;
+
       const binPill = document.getElementById('header-bin-pill');
       const binColor = m.bin >= 95 ? 'bg-red-600' : m.bin >= 75 ? 'bg-amberwarm' : 'bg-forest';
       binPill.innerHTML = `
-        <span>🗑️ Bin: <strong>${m.bin}%</strong></span>
-        <span class="w-12 h-2 bg-kraft/25 rounded-full overflow-hidden inline-block">
-          <span class="block h-full ${binColor} rounded-full transition-all" style="width:${Math.min(100, m.bin)}%"></span>
+        <span>🗑️ ${m.bin}%</span>
+        <span class="w-8 h-1.5 bg-kraft/25 rounded-full overflow-hidden inline-block">
+          <span class="block h-full ${binColor} rounded-full" style="width:${Math.min(100, m.bin)}%"></span>
         </span>
       `;
 
-      // Offline-First / Scheduled Sync Pill
       const syncPill = document.getElementById('header-sync-pill');
-      syncPill.className = `px-3 py-1.5 rounded-full flex items-center gap-1.5 text-xs font-bold transition ${
+      syncPill.className = `px-2 py-1 rounded-full flex items-center gap-1 text-[10px] font-bold transition ${
         offline
-          ? 'bg-apricot text-tangerine border border-tangerine/30 hover:bg-tangerine/15'
-          : 'bg-mintwash text-forest border border-forest/25 hover:bg-forest/15'
+          ? 'bg-apricot text-tangerine border border-tangerine/30'
+          : 'bg-mintwash text-forest border border-forest/25'
       }`;
       syncPill.innerHTML = offline
-        ? `<span>📡 Offline-Local</span><span class="px-1.5 py-0.5 rounded-full bg-espresso text-amberwarm text-[10px]">${qCount} Queued</span>`
-        : `<span>☁️ 15m Sync (${m.lastSync})</span>${qCount > 0 ? `<span class="px-1.5 py-0.5 rounded-full bg-tangerine text-white text-[10px]">${qCount}</span>` : ''}`;
+        ? `<span>📡 Offline</span>${qCount > 0 ? `<span class="px-1 rounded bg-espresso text-amberwarm text-[9px]">${qCount}Q</span>` : ''}`
+        : `<span>☁️ Sync</span>${qCount > 0 ? `<span class="px-1 rounded bg-tangerine text-white text-[9px]">${qCount}</span>` : ''}`;
 
-      // Language Toggle
-      document.getElementById('lang-en').className = `px-2.5 py-1 rounded-lg transition ${state.lang === 'en' ? 'bg-espresso text-white' : 'text-cocoa'}`;
-      document.getElementById('lang-fil').className = `px-2.5 py-1 rounded-lg transition ${state.lang === 'fil' ? 'bg-espresso text-white' : 'text-cocoa'}`;
-
-      document.querySelectorAll('[data-i18n]').forEach(el => {
-        el.textContent = t(el.getAttribute('data-i18n'));
-      });
+      document.getElementById('lang-en').className = `px-1.5 py-0.5 rounded transition ${state.lang === 'en' ? 'bg-espresso text-white' : 'text-cocoa'}`;
+      document.getElementById('lang-fil').className = `px-1.5 py-0.5 rounded transition ${state.lang === 'fil' ? 'bg-espresso text-white' : 'text-cocoa'}`;
     }
 
     function renderHardwareDock() {
@@ -583,21 +611,26 @@
       if (state.screen === 'idle') {
         dock.innerHTML = `
           <div class="flex items-center gap-2">
-            <span class="px-2 py-0.5 rounded bg-white/10 text-amberwarm font-mono text-[10px] font-bold uppercase">Physical RVM &amp; IoT Simulator</span>
-            <span class="text-[11px] text-white/70 hidden md:inline">Test offline operation, scheduled sync, or bin sensors:</span>
+            <span class="px-2 py-0.5 rounded bg-white/10 text-amberwarm font-mono text-[10px] font-bold uppercase">RVM Hardware &amp; Admin Sim</span>
           </div>
-          <div class="flex items-center gap-2 flex-wrap">
-            <button onclick="toggleOfflineRVM()" class="px-3 py-1.5 rounded-xl text-[11px] font-bold transition ${offline ? 'bg-amberwarm text-charcoal' : 'bg-white/10 hover:bg-white/20 text-white'}">
-              ${offline ? '📡 Offline-Local: ON' : '☁️ Simulate Internet Drop (Offline)'}
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <button onclick="toggleOfflineRVM()" class="px-2.5 py-1.5 rounded-xl text-[11px] font-bold transition ${offline ? 'bg-amberwarm text-charcoal' : 'bg-white/10 hover:bg-white/20 text-white'}">
+              ${offline ? '📡 Offline: ON' : '☁️ Simulate Offline'}
             </button>
-            <button onclick="runScheduledBatchSync()" class="px-3 py-1.5 rounded-xl bg-forest hover:bg-[#256640] text-white text-[11px] font-bold transition">
-              🔄 Run 15m Batch Sync (${state.localQueue.length})
+            <button onclick="runScheduledBatchSync()" class="px-2.5 py-1.5 rounded-xl bg-forest hover:bg-[#256640] text-white text-[11px] font-bold transition">
+              🔄 15m Sync (${state.localQueue.length})
             </button>
-            <button onclick="toggleSimulateBinFull()" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-[11px] font-bold transition">
-              ${m.bin >= 95 ? '🗑️ Empty RVM Bin (Reset 20%)' : '🗑️ Simulate Bin Full (98%)'}
+            <button onclick="toggleSimulateBinFull()" class="px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-[11px] font-bold transition">
+              ${m.bin >= 95 ? '🗑️ Empty Bin (20%)' : '🗑️ Bin Full (98%)'}
             </button>
-            <button onclick="startRecycleScreen(true)" class="px-3 py-1.5 rounded-xl bg-tangerine hover:bg-[#d5651a] text-white text-[11px] font-bold transition">
-              📱 Pre-Link @kayesantos &amp; Recycle
+            <button onclick="simulateAdminStockSwap(1)" class="px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-apricot text-[11px] font-bold transition">
+              🛠️ Swap Comp 1 Stock
+            </button>
+            <button onclick="simulateAdminStockSwap(2)" class="px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-apricot text-[11px] font-bold transition">
+              🛠️ Swap Comp 2 Stock
+            </button>
+            <button onclick="startRecycleScreen(true)" class="px-2.5 py-1.5 rounded-xl bg-tangerine hover:bg-[#d5651a] text-white text-[11px] font-bold transition">
+              📱 Pre-Link @kayesantos
             </button>
           </div>
         `;
@@ -607,51 +640,47 @@
       if (state.screen === 'recycle') {
         if (state.recycle.step === 'intake') {
           dock.innerHTML = `
-            <div class="flex items-center gap-2">
-              <span class="px-2 py-0.5 rounded bg-leaf/20 text-leaf font-mono text-[10px] font-bold uppercase">Physical Intake Chute Simulator</span>
-            </div>
+            <span class="px-2 py-0.5 rounded bg-leaf/20 text-leaf font-mono text-[10px] font-bold uppercase">Intake Sensor Sim</span>
             <div class="flex items-center gap-1.5 flex-wrap">
-              <button onclick="simulatePhysicalInsert('pet')" class="px-3 py-1.5 rounded-xl bg-forest hover:bg-[#256640] text-white text-[11px] font-bold transition">
-                🧴 Insert Clean PET Bottle (+10 PP)
+              <button onclick="simulatePhysicalInsert('pet')" class="px-2.5 py-1.5 rounded-xl bg-forest hover:bg-[#256640] text-white text-[11px] font-bold transition">
+                🧴 Insert PET (+10 PP)
               </button>
-              <button onclick="simulatePhysicalInsert('can')" class="px-3 py-1.5 rounded-xl bg-tangerine hover:bg-[#d5651a] text-white text-[11px] font-bold transition">
-                🥫 Insert Aluminum Can (+15 PP)
+              <button onclick="simulatePhysicalInsert('can')" class="px-2.5 py-1.5 rounded-xl bg-tangerine hover:bg-[#d5651a] text-white text-[11px] font-bold transition">
+                🥫 Insert Can (+15 PP)
               </button>
               <button onclick="simulatePhysicalInsert('reject_cv')" class="px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-red-950 text-red-300 text-[11px] font-bold transition">
-                💧 Reject: Liquid / Non-PET
+                💧 Reject Liquid
               </button>
               <button onclick="simulatePhysicalInsert('reject_tamper')" class="px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-red-950 text-amberwarm text-[11px] font-bold transition">
-                🤚 Anti-Tamper: No IR Drop
+                🤚 No IR Drop
               </button>
               ${!state.recycle.linkedUser ? `
                 <button onclick="linkDemoUserSession()" class="px-2.5 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-mintwash text-[11px] font-bold transition">
-                  📱 App Scans Pre-Deposit QR
+                  📱 Pre-Link App
                 </button>
               ` : ''}
             </div>
           `;
         } else if (state.recycle.step === 'claim_qr') {
           dock.innerHTML = `
-            <div class="flex items-center gap-2">
-              <span class="px-2 py-0.5 rounded bg-tangerine/25 text-apricot font-mono text-[10px] font-bold uppercase">Companion App QR Scanner Simulator</span>
-            </div>
-            <div class="flex items-center gap-2 flex-wrap">
-              <button onclick="simulateMobileClaimPostQR()" ${state.recycle.qrExpired ? 'disabled' : ''} class="px-3.5 py-1.5 rounded-xl font-bold text-[11px] transition ${state.recycle.qrExpired ? 'bg-white/10 text-white/40 cursor-not-allowed' : 'bg-forest hover:bg-[#256640] text-white'}">
-                📱 Kaye's App Scans Post-Deposit QR (+${getSessionTotals().pp} PP)
+            <span class="px-2 py-0.5 rounded bg-tangerine/25 text-apricot font-mono text-[10px] font-bold uppercase">Mobile QR Scan Sim</span>
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <button onclick="simulateMobileClaimPostQR()" ${state.recycle.qrExpired ? 'disabled' : ''} class="px-3 py-1.5 rounded-xl font-bold text-[11px] transition ${state.recycle.qrExpired ? 'bg-white/10 text-white/40 cursor-not-allowed' : 'bg-forest hover:bg-[#256640] text-white'}">
+                📱 Kaye's App Scans QR (+${getSessionTotals().pp} PP)
               </button>
-              <button onclick="forceExpireRecycleQR()" ${state.recycle.qrExpired ? 'disabled' : ''} class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-amberwarm text-[11px] font-bold transition">
-                ⏱ Fast-Forward 90s Expiry
+              <button onclick="forceExpireRecycleQR()" ${state.recycle.qrExpired ? 'disabled' : ''} class="px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-amberwarm text-[11px] font-bold transition">
+                ⏱ Expire 90s QR
               </button>
               <button onclick="toggleOfflineRVM()" class="px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-[11px] font-bold transition">
-                ${offline ? '📡 Mode: Offline' : '☁️ Mode: Online'}
+                ${offline ? '📡 Offline' : '☁️ Online'}
               </button>
             </div>
           `;
         } else {
           dock.innerHTML = `
-            <span class="text-[11px] text-white/70">Session recorded! Run a scheduled batch sync anytime to upload queued offline packets.</span>
+            <span class="text-[11px] text-white/70">Session settled!</span>
             <div class="flex items-center gap-2">
-              <button onclick="runScheduledBatchSync()" class="px-3 py-1.5 rounded-xl bg-forest text-white text-[11px] font-bold">🔄 Run 15m Batch Sync (${state.localQueue.length})</button>
+              <button onclick="runScheduledBatchSync()" class="px-3 py-1.5 rounded-xl bg-forest text-white text-[11px] font-bold">🔄 15m Batch Sync (${state.localQueue.length})</button>
               <button onclick="goHomeScreen()" class="px-3 py-1.5 rounded-xl bg-white/15 text-white text-[11px] font-bold">🏠 Idle Screen</button>
             </div>
           `;
@@ -660,36 +689,35 @@
       }
 
       if (state.screen === 'redeem') {
-        const tr = TREAT_CATALOG.find(x => x.id === state.redeem.selectedTreatId) || TREAT_CATALOG[0];
+        const comps = getMachineCompartments(m.id);
+        const sel = comps.find(c => c.compNo === state.redeem.selectedCompNo) || comps[0];
         if (state.redeem.step === 'qr') {
           dock.innerHTML = `
-            <div class="flex items-center gap-2">
-              <span class="px-2 py-0.5 rounded bg-tangerine/25 text-apricot font-mono text-[10px] font-bold uppercase">Dispenser &amp; Drop-Sensor Simulator</span>
-            </div>
+            <span class="px-2 py-0.5 rounded bg-tangerine/25 text-apricot font-mono text-[10px] font-bold uppercase">2-Compartment Dispenser Sim</span>
             <div class="flex items-center gap-2 flex-wrap">
-              <button onclick="simulateAppRedeemScan('pp', false)" class="px-3 py-1.5 rounded-xl bg-tangerine hover:bg-[#d5651a] text-white text-[11px] font-bold transition">
-                📱 App Scans · Instant Pay (-${tr.cost} PP)
+              <button onclick="simulateAppRedeemScan(false)" class="px-3 py-1.5 rounded-xl bg-forest hover:bg-[#256640] text-white text-[11px] font-bold transition">
+                📱 App Scans · Pay Live PP (-${sel.cost} PP) &amp; Drop Confirm
               </button>
-              <button onclick="simulateAppRedeemScan('voucher', false)" class="px-3 py-1.5 rounded-xl bg-forest hover:bg-[#256640] text-white text-[11px] font-bold transition">
-                🎟️ App Scans · Pre-Claim Voucher (0 PP)
-              </button>
-              <button onclick="simulateAppRedeemScan('pp', true)" class="px-3 py-1.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-[11px] font-bold transition">
-                ⚠️ Simulate Coil Jam / IR Drop Timeout
+              <button onclick="simulateAppRedeemScan(true)" class="px-3 py-1.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-[11px] font-bold transition">
+                ⚠️ Simulate Coil Jam / 5s IR Timeout (0 PP Auto-Refund)
               </button>
             </div>
           `;
         } else {
           dock.innerHTML = `
-            <div class="flex items-center gap-2">
-              <span class="px-2 py-0.5 rounded bg-white/10 text-amberwarm font-mono text-[10px] font-bold uppercase">Dispenser Hardware Controls</span>
-              <span class="text-[11px] text-white/70 hidden sm:inline">Select a treat slot on the touchscreen, or service coils below:</span>
-            </div>
-            <div class="flex items-center gap-2">
-              <button onclick="toggleOfflineRVM()" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-[11px] font-bold">
-                ${offline ? '📡 Offline-Local: ON' : '☁️ Simulate Offline'}
+            <span class="px-2 py-0.5 rounded bg-white/10 text-amberwarm font-mono text-[10px] font-bold uppercase">Admin Compartment Controls</span>
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <button onclick="simulateAdminStockSwap(1)" class="px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-apricot text-[11px] font-bold">
+                🔄 Admin Swap Comp 1
               </button>
-              <button onclick="serviceRestockAndClearJams()" class="px-3 py-1.5 rounded-xl bg-forest hover:bg-[#256640] text-white text-[11px] font-bold">
-                🛠️ Technician: Restock &amp; Clear Jammed Coils
+              <button onclick="simulateAdminStockSwap(2)" class="px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-apricot text-[11px] font-bold">
+                🔄 Admin Swap Comp 2
+              </button>
+              <button onclick="serviceRestockAndClearJams()" class="px-2.5 py-1.5 rounded-xl bg-forest hover:bg-[#256640] text-white text-[11px] font-bold">
+                🛠️ Restock &amp; Clear Jams
+              </button>
+              <button onclick="toggleOfflineRVM()" class="px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-[11px] font-bold">
+                ${offline ? '📡 Offline: ON' : '☁️ Online'}
               </button>
             </div>
           `;
@@ -698,174 +726,123 @@
     }
 
     // =========================================================================
-    // 7. SCREEN 1: LANDSCAPE IDLE / WELCOME SCREEN
+    // 7. SCREEN 1: COMPACT 4"-7" LANDSCAPE IDLE / WELCOME SCREEN (ZERO-SCROLL)
     // =========================================================================
     function renderIdleScreen() {
       const m = getActiveMachine();
       const offline = isMachineOffline(m);
       const binLocked = m.bin >= 95;
-      const mStock = state.stock[m.id] || {};
-      const inStockSlots = TREAT_CATALOG.filter(tr => (mStock[tr.id] || 0) > 0 && !state.jammedSlots[`${m.id}_${tr.id}`]).length;
-      const totalPacks = TREAT_CATALOG.reduce((acc, tr) => acc + (mStock[tr.id] || 0), 0);
+      const comps = getMachineCompartments(m.id);
+      const readyComps = comps.filter(c => (c.stock || 0) > 0 && !state.jammedSlots[`${m.id}_comp${c.compNo}`]);
+      const costs = comps.map(c => c.cost);
+      const minPP = Math.min(...costs);
+      const maxPP = Math.max(...costs);
+      const priceRangeStr = minPP === maxPP ? `${minPP} PP` : `${minPP}–${maxPP} PP`;
 
       const goalPct = Math.min(100, Math.round((state.communityGoal.current / state.communityGoal.target) * 100));
-      const foodKg = (state.communityGoal.current / 500).toFixed(2);
-      const targetKg = (state.communityGoal.target / 500).toFixed(0);
+      const packsDonated = Math.floor(state.communityGoal.current / 100);
+      const targetPacks = Math.floor(state.communityGoal.target / 100);
+      const is4in = state.screenPreset === '4in';
 
       return `
-        <div class="flex-1 grid grid-cols-12 gap-4 items-stretch">
+        <div class="flex-1 flex flex-col justify-between gap-2 min-h-0">
 
-          <!-- LEFT 7 COLUMNS: Welcome Hero, Primary Kiosk Touch Cards & Community Goal -->
-          <div class="col-span-12 lg:col-span-7 flex flex-col justify-between gap-3.5">
-
-            <!-- Welcome Banner -->
-            <div class="bg-white rounded-3xl p-5 shadow-card border border-kraft/20">
-              <div class="flex items-center justify-between gap-2 mb-2">
-                <span class="px-3 py-1 rounded-full bg-mintwash text-forest text-[11px] font-extrabold uppercase tracking-wide">
-                  🐾 Civic Recycling &amp; Shelter Support Kiosk
-                </span>
-                <span class="text-[11px] font-bold ${offline ? 'text-tangerine' : 'text-forest'}">
-                  ${offline ? '📡 Works Offline · Local Signed QR' : '✓ 2-Stage Sensor Verified'}
-                </span>
+          <!-- Top Strip: Shelter Community Goal + Mascot Welcome -->
+          <div class="bg-white rounded-2xl px-3 py-2 shadow-card border border-forest/20 flex items-center justify-between gap-3 shrink-0">
+            <div class="flex items-center gap-2 min-w-0 flex-1">
+              <div class="hidden sm:flex -space-x-2 shrink-0">
+                ${renderPetSVG('aspin', 'brown', 'Playful', ['bandana'], is4in ? 'w-9 h-9' : 'w-11 h-11')}
+                ${renderPetSVG('puspin', 'orange', 'Happy', ['collar'], is4in ? 'w-9 h-9' : 'w-11 h-11')}
               </div>
-              <h1 class="font-display font-extrabold text-2xl sm:text-[26px] text-espresso leading-tight">${t('heroTitle')}</h1>
-              <p class="text-xs text-cocoa/85 mt-1.5 leading-relaxed">${t('heroSub')}</p>
-            </div>
-
-            <!-- 2 Giant Touch Action Cards -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 flex-1">
-              <!-- Touch Card 1: Start Recycling -->
-              <button onclick="startRecycleScreen(false)" ${binLocked ? 'disabled' : ''} class="group text-left rounded-3xl p-5 shadow-card border-2 transition flex flex-col justify-between ${
-                binLocked
-                  ? 'bg-sand border-red-200 opacity-75 cursor-not-allowed'
-                  : 'bg-gradient-to-br from-forest to-[#1E5A37] text-white border-transparent hover:shadow-xl active:scale-[0.99]'
-              }">
-                <div class="flex items-start justify-between">
-                  <div class="w-14 h-14 rounded-2xl ${binLocked ? 'bg-red-100 text-red-600' : 'bg-white/15 text-white'} flex items-center justify-center text-3xl shadow-sm">
-                    ${binLocked ? '🚫' : '♻️'}
-                  </div>
-                  <span class="px-2.5 py-1 rounded-full text-[10px] font-extrabold uppercase ${binLocked ? 'bg-red-600 text-white' : 'bg-white/20 text-mintwash'}">
-                    ${binLocked ? 'Bin 98% Full' : 'Tap to Start →'}
-                  </span>
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-[10px] font-extrabold uppercase text-forest truncate">🌍 ${t('communityTitle')}: ${packsDonated}/${targetPacks} Luscious Recipe Packs</span>
+                  <span class="text-[10px] font-extrabold text-espresso shrink-0">${state.communityGoal.current.toLocaleString()}/${state.communityGoal.target.toLocaleString()} (${goalPct}%)</span>
                 </div>
-                <div class="mt-4">
-                  <h2 class="font-display font-extrabold text-xl ${binLocked ? 'text-espresso' : 'text-white'}">${t('btnRecycleTitle')}</h2>
-                  <p class="text-xs mt-1 leading-snug ${binLocked ? 'text-red-700 font-semibold' : 'text-mintwash/90'}">
-                    ${binLocked ? 'Storage bin reached capacity. Collection alert queued; treat dispensing still available!' : t('btnRecycleSub')}
-                  </p>
+                <div class="w-full h-2 bg-mintwash rounded-full overflow-hidden mt-1">
+                  <div class="h-full bg-gradient-to-r from-forest to-leaf rounded-full transition-all duration-500" style="width:${goalPct}%"></div>
                 </div>
-                <div class="mt-3 pt-2.5 border-t ${binLocked ? 'border-kraft/25 text-cocoa' : 'border-white/15 text-mintwash'} flex items-center justify-between text-[11px] font-bold">
-                  <span>🧴 PET = +10 PP</span>
-                  <span>🥫 Can = +15 PP</span>
-                </div>
-              </button>
-
-              <!-- Touch Card 2: Redeem 20g Pet Treats -->
-              <button onclick="startRedeemScreen()" class="group text-left bg-white hover:bg-apricot/35 rounded-3xl p-5 shadow-card border-2 border-tangerine/30 hover:border-tangerine transition flex flex-col justify-between active:scale-[0.99]">
-                <div class="flex items-start justify-between">
-                  <div class="w-14 h-14 rounded-2xl bg-apricot text-tangerine flex items-center justify-center text-3xl shadow-sm">🦴</div>
-                  <span class="px-2.5 py-1 rounded-full bg-apricot text-tangerine text-[10px] font-extrabold uppercase">
-                    ${inStockSlots}/4 Slots Ready →
-                  </span>
-                </div>
-                <div class="mt-4">
-                  <h2 class="font-display font-extrabold text-xl text-espresso">${t('btnRedeemTitle')}</h2>
-                  <p class="text-xs text-cocoa/85 mt-1 leading-snug">${t('btnRedeemSub')}</p>
-                </div>
-                <div class="mt-3 pt-2.5 border-t border-sand flex items-center justify-between text-[11px] font-bold text-tangerine">
-                  <span>🪙 100–150 PP</span>
-                  <span class="text-forest">🎟️ Voucher = 0 PP</span>
-                </div>
-              </button>
-            </div>
-
-            <!-- Monthly Partner Shelter Community Goal -->
-            <div class="bg-white rounded-3xl p-4 shadow-card border border-forest/20">
-              <div class="flex items-center justify-between mb-1.5">
-                <span class="text-xs font-extrabold uppercase tracking-wide text-forest flex items-center gap-1.5">
-                  <span>🌍</span> ${t('communityTitle')}
-                </span>
-                <span class="text-xs font-extrabold text-espresso">${foodKg} / ${targetKg} kg Dry Pet Food (${goalPct}%)</span>
-              </div>
-              <div class="w-full h-3 bg-mintwash rounded-full overflow-hidden mb-1.5">
-                <div class="h-full bg-gradient-to-r from-forest to-leaf rounded-full transition-all duration-500" style="width:${goalPct}%"></div>
-              </div>
-              <div class="flex items-center justify-between text-[11px] text-cocoa">
-                <span><strong class="text-espresso">${state.communityGoal.current.toLocaleString()}</strong> / ${state.communityGoal.target.toLocaleString()} validated items</span>
-                <span class="text-[10px] font-semibold text-forest">${t('communityRule')}</span>
+                ${!is4in ? `<p class="text-[10px] text-cocoa/85 truncate mt-1">${t('heroLine')}</p>` : ''}
               </div>
             </div>
+          </div>
+
+          <!-- Center Body: 2 Giant Fat-Finger Touch Cards (Designed for 4"-7" Landscape) -->
+          <div class="flex-1 grid grid-cols-2 gap-2.5 min-h-0">
+
+            <!-- GIANT CARD 1: RECYCLE & DONATE -->
+            <button onclick="startRecycleScreen(false)" ${binLocked ? 'disabled' : ''} class="text-left rounded-2xl ${is4in ? 'p-3' : 'p-4'} shadow-card border-2 transition flex flex-col justify-between min-h-0 ${
+              binLocked
+                ? 'bg-sand border-red-300 opacity-80 cursor-not-allowed'
+                : 'bg-gradient-to-br from-forest to-[#1E5A37] text-white border-transparent active:scale-[0.98]'
+            }">
+              <div class="flex items-center justify-between gap-2">
+                <div class="${is4in ? 'w-10 h-10 text-xl' : 'w-12 h-12 text-2xl'} rounded-xl ${binLocked ? 'bg-red-100 text-red-600' : 'bg-white/15 text-white'} flex items-center justify-center shadow-sm shrink-0">
+                  ${binLocked ? '🚫' : '♻️'}
+                </div>
+                <span class="px-2.5 py-1 rounded-full text-[10px] font-extrabold uppercase ${binLocked ? 'bg-red-600 text-white' : 'bg-white/20 text-mintwash'}">
+                  ${binLocked ? 'Bin 98% Full' : 'Tap to Start →'}
+                </span>
+              </div>
+
+              <div class="my-auto py-1">
+                <h1 class="font-display font-extrabold ${is4in ? 'text-lg' : 'text-2xl'} leading-tight ${binLocked ? 'text-espresso' : 'text-white'}">${t('btnRecycleTitle')}</h1>
+                <p class="text-[11px] mt-0.5 leading-snug ${binLocked ? 'text-red-700 font-semibold' : 'text-mintwash/90'}">
+                  ${binLocked ? 'Intake locked until collection. Treat dispenser stays open!' : t('btnRecycleSub')}
+                </p>
+              </div>
+
+              <div class="pt-2 border-t ${binLocked ? 'border-kraft/25 text-cocoa' : 'border-white/15 text-mintwash'} flex items-center justify-between text-[11px] font-extrabold">
+                <span>🧴 PET +10 PP</span>
+                <span>🥫 Can +15 PP</span>
+              </div>
+            </button>
+
+            <!-- GIANT CARD 2: REDEEM LUSCIOUS RECIPE PET TREATS (2 COMPARTMENTS) -->
+            <button onclick="startRedeemScreen()" class="text-left bg-white hover:bg-apricot/30 rounded-2xl ${is4in ? 'p-3' : 'p-4'} shadow-card border-2 border-tangerine/40 hover:border-tangerine transition flex flex-col justify-between min-h-0 active:scale-[0.98]">
+              <div class="flex items-center justify-between gap-2">
+                <div class="${is4in ? 'w-10 h-10 text-xl' : 'w-12 h-12 text-2xl'} rounded-xl bg-apricot text-tangerine flex items-center justify-center shadow-sm shrink-0">🦴</div>
+                <span class="px-2.5 py-1 rounded-full ${readyComps.length > 0 ? 'bg-apricot text-tangerine' : 'bg-red-50 text-red-600'} text-[10px] font-extrabold uppercase">
+                  ${readyComps.length}/2 Ready →
+                </span>
+              </div>
+
+              <div class="my-auto py-1">
+                <h2 class="font-display font-extrabold ${is4in ? 'text-lg' : 'text-2xl'} text-espresso leading-tight">${t('btnRedeemTitle')}</h2>
+                <p class="text-[11px] text-cocoa/85 mt-0.5 leading-snug">${t('btnRedeemSub')}</p>
+                <div class="mt-1.5 flex flex-wrap gap-1">
+                  ${comps.map(c => `
+                    <span class="px-2 py-0.5 rounded-md bg-sand text-[10px] font-bold text-espresso truncate max-w-full">
+                      C${c.compNo}: ${c.flavor} (${c.cost} PP)
+                    </span>
+                  `).join('')}
+                </div>
+              </div>
+
+              <div class="pt-2 border-t border-sand flex items-center justify-between text-[11px] font-extrabold text-tangerine">
+                <span>🪙 Live: ${priceRangeStr}</span>
+                <span class="text-forest">🛡️ 0-Loss Sensor</span>
+              </div>
+            </button>
 
           </div>
 
-          <!-- RIGHT 5 COLUMNS: Mascot Showcase & Offline-First Hardware Status -->
-          <div class="col-span-12 lg:col-span-5 flex flex-col justify-between gap-3.5">
-
-            <!-- Companion App Mascot Stage (Aspin & Puspin) -->
-            <div class="relative bg-white rounded-3xl overflow-hidden shadow-card border border-kraft/20 flex-1 flex flex-col justify-between">
-              <div class="relative flex-1 min-h-[195px] bg-gradient-to-b from-apricot/80 via-sand to-mintwash/70 flex items-center justify-around px-4 pt-4">
-                <div class="absolute top-3 left-4 right-4 flex items-center justify-between">
-                  <span class="px-2.5 py-1 rounded-full bg-white/90 text-espresso text-[10px] font-extrabold shadow-sm">📱 Syncs with PetCycle Mobile App</span>
-                  <span class="px-2.5 py-1 rounded-full bg-forest text-white text-[10px] font-bold">Non-Punitive Pets</span>
-                </div>
-                <div class="text-center mt-5 animate-pet-idle">
-                  ${renderPetSVG('aspin', 'brown', 'Playful', ['bandana'], 'w-28 h-28')}
-                  <span class="inline-block -mt-1 px-2.5 py-0.5 rounded-full bg-white/90 text-[10px] font-extrabold text-espresso shadow-sm">🐶 Aspin (Bantay)</span>
-                </div>
-                <div class="text-center mt-5 animate-pet-idle" style="animation-delay:0.8s">
-                  ${renderPetSVG('puspin', 'orange', 'Happy', ['collar'], 'w-28 h-28')}
-                  <span class="inline-block -mt-1 px-2.5 py-0.5 rounded-full bg-white/90 text-[10px] font-extrabold text-espresso shadow-sm">🐱 Puspin (Muning)</span>
-                </div>
-              </div>
-              <div class="p-3.5 bg-white border-t border-sand grid grid-cols-3 gap-2 text-center text-[10px]">
-                <div class="bg-sand/75 rounded-xl p-2">
-                  <p class="font-extrabold text-espresso">1. Deposit</p>
-                  <p class="text-cocoa/80 mt-0.5">2-Stage CV + IR Sensor</p>
-                </div>
-                <div class="bg-sand/75 rounded-xl p-2">
-                  <p class="font-extrabold text-tangerine">2. Scan QR</p>
-                  <p class="text-cocoa/80 mt-0.5">Pre-Link or 90s Receipt</p>
-                </div>
-                <div class="bg-sand/75 rounded-xl p-2">
-                  <p class="font-extrabold text-forest">3. Rewards</p>
-                  <p class="text-cocoa/80 mt-0.5">Grow Pet &amp; Get Treats</p>
-                </div>
-              </div>
-            </div>
-
-            <!-- Offline-First Store-and-Forward & Hardware Status Card -->
-            <div class="bg-espresso text-white rounded-3xl p-4 shadow-card space-y-2.5">
-              <div class="flex items-center justify-between">
-                <div>
-                  <p class="text-[10px] font-extrabold uppercase tracking-wider text-kraft">Offline-First RVM Telemetry</p>
-                  <h3 class="font-display font-bold text-sm">${m.name} · <span class="text-mintwash">${totalPacks} Treat Packs</span></h3>
-                </div>
-                <button onclick="openDiagnosticsModal()" class="px-2.5 py-1 rounded-xl bg-white/10 hover:bg-white/20 text-[10px] font-bold text-apricot transition">
-                  Ledger &amp; Sync →
-                </button>
-              </div>
-
-              <div class="bg-white/10 rounded-2xl p-3 text-[11px] space-y-1.5">
-                <div class="flex items-center justify-between">
-                  <span class="text-kraft">Connectivity Mode</span>
-                  <span class="font-bold ${offline ? 'text-amberwarm' : 'text-mintwash'}">
-                    ${offline ? '📡 Offline-Local (Works Without Internet)' : `☁️ Scheduled ${state.syncIntervalMins}m Batch Sync`}
-                  </span>
-                </div>
-                <div class="flex items-center justify-between">
-                  <span class="text-kraft">Local Signed Queue</span>
-                  <span class="font-mono font-bold">${state.localQueue.length} packet(s) · Last sync ${m.lastSync}</span>
-                </div>
-              </div>
-            </div>
-
+          <!-- Slim Bottom Telemetry Strip -->
+          <div class="bg-espresso text-white rounded-xl px-3 py-1.5 flex items-center justify-between gap-2 text-[10px] shrink-0">
+            <span class="truncate font-semibold text-kraft">
+              <strong class="text-white">${m.name}</strong> · ${offline ? '📡 Works Offline (Signed Ed25519 QR)' : '✓ 2-Stage CV + IR Verified'}
+            </span>
+            <button onclick="openDiagnosticsModal()" class="px-2 py-0.5 rounded bg-white/15 hover:bg-white/25 text-apricot font-bold shrink-0">
+              Queue (${state.localQueue.length}) →
+            </button>
           </div>
+
         </div>
       `;
     }
 
     // =========================================================================
-    // 8. SCREEN 2: RECYCLE & DONATE MODE (2-STAGE SENSOR + PRE/POST QR)
+    // 8. SCREEN 2: RECYCLE & DONATE (COMPACT 4"-7" 2-COLUMN LAYOUT)
     // =========================================================================
     function getSessionTotals() {
       const b = state.recycle.bottles;
@@ -873,15 +850,13 @@
       const items = b + c;
       const pp = b * 10 + c * 15;
       const exp = b * 15 + c * 20;
-      const kg = (b * 0.025 + c * 0.015).toFixed(3);
+      const kg = (b * 0.025 + c * 0.015).toFixed(2);
       return { b, c, items, pp, exp, kg };
     }
 
     function startRecycleScreen(preLinked = false) {
       const m = getActiveMachine();
-      if (m.bin >= 95) {
-        return showToast('Bin is 98% full! Empty bin first or switch machines.', 'red');
-      }
+      if (m.bin >= 95) return showToast('Bin is 98% full! Empty bin first.', 'red');
       stopQRTimer();
       state.screen = 'recycle';
       state.recycle = {
@@ -890,7 +865,7 @@
         bottles: 0,
         cans: 0,
         sensorState: 'ready',
-        sensorMessage: 'Insert an empty, clean PET bottle or aluminum can into the illuminated intake ring.',
+        sensorMessage: 'Insert a clean, empty PET bottle or aluminum can.',
         intakeLog: [],
         qrToken: '',
         qrSig: '',
@@ -898,9 +873,7 @@
         completionSummary: null
       };
       renderAll();
-      if (preLinked) {
-        showToast(`🔗 Linked to ${DEMO_APP_USER.name} (${DEMO_APP_USER.handle}) — Pre-Deposit active!`, 'green');
-      }
+      if (preLinked) showToast(`🔗 Pre-Linked to ${DEMO_APP_USER.handle}!`, 'green');
     }
 
     function openPreDepositQRModal() {
@@ -908,23 +881,21 @@
       const offline = isMachineOffline(m);
       const linkSeed = `PETCYCLE-PRELINK-${m.code}-${Date.now()}`;
       showModal(`
-        <div class="text-center space-y-3">
+        <div class="text-center space-y-2.5">
           <div class="flex items-center justify-between">
-            <span class="px-2.5 py-0.5 rounded-full bg-mintwash text-forest text-[10px] font-extrabold uppercase">Pre-Deposit Session Link</span>
-            <button onclick="closeModal()" class="w-7 h-7 rounded-full bg-sand text-cocoa font-bold text-xs">✕</button>
+            <span class="px-2 py-0.5 rounded-full bg-mintwash text-forest text-[10px] font-extrabold uppercase">Pre-Deposit Link</span>
+            <button onclick="closeModal()" class="w-6 h-6 rounded-full bg-sand text-cocoa font-bold text-xs">✕</button>
           </div>
-          <h3 class="font-display font-extrabold text-lg text-espresso">Scan First with PetCycle App</h3>
-          <p class="text-xs text-cocoa leading-snug">Open <strong>Scan → Recycle → Pre-Deposit Link</strong> on your phone. Once linked, insert your bottles and tap Done — <strong>no 2nd scan needed!</strong></p>
-          <div class="py-1 flex justify-center">
-            ${renderDynamicQR(linkSeed, 'w-36 h-36', false)}
-          </div>
-          ${offline ? `
-            <div class="bg-apricot/80 border border-amberwarm/40 rounded-xl p-2.5 text-[11px] text-espresso text-left">
-              <strong>📡 Offline RVM Note:</strong> Because this machine currently has no internet, pre-linked sessions queue locally for the next 15m batch sync (or you can scan a final receipt QR for instant offline credit).
+          <div class="flex items-center gap-3 text-left">
+            ${renderDynamicQR(linkSeed, 'w-28 h-28', false)}
+            <div class="space-y-1.5 flex-1">
+              <h3 class="font-display font-extrabold text-sm text-espresso">Scan First with PetCycle App</h3>
+              <p class="text-[11px] text-cocoa leading-snug">Open <strong>Scan → Pre-Deposit Link</strong>. Insert items &amp; tap Finish — <strong>no 2nd scan needed!</strong></p>
+              ${offline ? `<p class="text-[10px] font-bold text-tangerine">📡 Offline: queues for 15m batch sync.</p>` : ''}
             </div>
-          ` : ''}
-          <button onclick="closeModal(); linkDemoUserSession();" class="w-full py-3 rounded-xl bg-gradient-to-r from-forest to-[#246840] text-white font-display font-bold text-xs shadow-md">
-            📱 Simulate Kaye's App Scanning This QR →
+          </div>
+          <button onclick="closeModal(); linkDemoUserSession();" class="w-full py-2.5 rounded-xl bg-forest text-white font-display font-bold text-xs shadow-sm">
+            📱 Simulate Kaye's App Scanning →
           </button>
         </div>
       `);
@@ -933,46 +904,44 @@
     function linkDemoUserSession() {
       state.recycle.linkedUser = { ...DEMO_APP_USER };
       renderAll();
-      showToast(`🔗 Account linked: ${DEMO_APP_USER.name} & ${DEMO_APP_USER.petName}! Start inserting items.`, 'green');
+      showToast(`🔗 Linked: ${DEMO_APP_USER.handle}! Insert bottles/cans.`, 'green');
     }
 
     function unlinkUserSession() {
       state.recycle.linkedUser = null;
       renderAll();
-      showToast('Switched back to Post-Deposit (90s Receipt QR) mode.', 'dark');
+      showToast('Switched to Post-Deposit 90s QR mode.', 'dark');
     }
 
     function simulatePhysicalInsert(kind) {
       const m = getActiveMachine();
-      if (m.bin >= 98) {
-        return showToast('Storage bin reached maximum capacity!', 'red');
-      }
-      const timeStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      if (m.bin >= 98) return showToast('Bin full!', 'red');
+      const timeStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 
       if (kind === 'pet') {
         state.recycle.bottles += 1;
         m.bin = Math.min(98, m.bin + 1);
         state.recycle.sensorState = 'accepted_pet';
-        state.recycle.sensorMessage = 'Stage 1 CV: Clean PET Plastic (~25g) ✓ → Stage 2 Locked-Bin IR Drop Confirmed ✓ (+10 PP)';
-        state.recycle.intakeLog.unshift({ ok: true, label: '🧴 Clean PET Bottle', pts: '+10 PP · +15 EXP', time: timeStr });
-        showToast('🧴 Validated PET Bottle (+10 PP · +15 EXP)', 'green');
+        state.recycle.sensorMessage = '✓ CV: Clean PET (~25g) → Locked-Bin IR Drop Confirmed (+10 PP)';
+        state.recycle.intakeLog.unshift({ ok: true, label: '🧴 PET Bottle', pts: '+10 PP', time: timeStr });
+        showToast('🧴 PET Bottle Verified (+10 PP)', 'green');
       } else if (kind === 'can') {
         state.recycle.cans += 1;
         m.bin = Math.min(98, m.bin + 1);
         state.recycle.sensorState = 'accepted_can';
-        state.recycle.sensorMessage = 'Stage 1 CV: Aluminum Beverage Can (~15g) ✓ → Stage 2 Locked-Bin IR Drop Confirmed ✓ (+15 PP)';
-        state.recycle.intakeLog.unshift({ ok: true, label: '🥫 Aluminum Can', pts: '+15 PP · +20 EXP', time: timeStr });
-        showToast('🥫 Validated Aluminum Can (+15 PP · +20 EXP)', 'green');
+        state.recycle.sensorMessage = '✓ CV: Alum. Can (~15g) → Locked-Bin IR Drop Confirmed (+15 PP)';
+        state.recycle.intakeLog.unshift({ ok: true, label: '🥫 Alum. Can', pts: '+15 PP', time: timeStr });
+        showToast('🥫 Aluminum Can Verified (+15 PP)', 'green');
       } else if (kind === 'reject_cv') {
         state.recycle.sensorState = 'rejected_cv';
-        state.recycle.sensorMessage = 'Stage 1 CV REJECTED: Liquid residue / non-PET material detected. Chute shutter remained closed (0 PP).';
-        state.recycle.intakeLog.unshift({ ok: false, label: '✕ Rejected (Liquid / Non-PET)', pts: '0 PP · Returned', time: timeStr });
-        showToast(' Stage 1 Rejected: Empty & clean PET/Cans only (0 PP)', 'red');
+        state.recycle.sensorMessage = '✕ Stage 1 CV Rejected: Liquid / non-accepted item. Shutter closed (0 PP).';
+        state.recycle.intakeLog.unshift({ ok: false, label: '✕ Rejected Item', pts: '0 PP', time: timeStr });
+        showToast('Stage 1 Rejected: Clean PET/Cans only', 'red');
       } else if (kind === 'reject_tamper') {
         state.recycle.sensorState = 'rejected_tamper';
-        state.recycle.sensorMessage = 'Stage 2 IR ANTI-TAMPER: Item passed camera but did NOT drop into locked bin (pull-back blocked · 0 PP).';
-        state.recycle.intakeLog.unshift({ ok: false, label: '⚠️ Anti-Tamper: No Bin Drop', pts: '0 PP · Blocked', time: timeStr });
-        showToast('⚠️ Stage 2 IR Alert: No bin drop detected — 0 PP credited.', 'orange');
+        state.recycle.sensorMessage = '⚠️ Stage 2 IR Blocked: No bin drop detected (0 PP credited).';
+        state.recycle.intakeLog.unshift({ ok: false, label: '⚠️ No Bin Drop', pts: '0 PP', time: timeStr });
+        showToast('⚠️ Anti-Tamper: No bin drop (0 PP)', 'orange');
       }
       renderAll();
     }
@@ -988,9 +957,7 @@
       state.recycle.qrExpired = false;
       state.recycle.qrToken = `PETC|${m.code}|PET:${tot.b}|CAN:${tot.c}|PP:${tot.pp}|NONCE:${nonce}|${sig}`;
 
-      startQRTimer(90, () => {
-        forceExpireRecycleQR();
-      });
+      startQRTimer(90, () => forceExpireRecycleQR());
       renderAll();
     }
 
@@ -1000,13 +967,12 @@
       state.qrTimerSeconds = 0;
       state.recycle.qrExpired = true;
       const tot = getSessionTotals();
-      // Per Hand-Off Section 3.5 & 5.7: Unclaimed / expired-QR validated deposits still count toward Partner Shelter Community Goal!
       state.communityGoal.current += tot.items;
       if (isMachineOffline()) {
-        queueLocalPacket('Expired-QR Shelter Credit', `${tot.items} items (${tot.b} PET, ${tot.c} Can) → Community Goal`);
+        queueLocalPacket('Expired-QR Shelter Credit', `${tot.items} items → Shelter Goal`);
       }
       renderAll();
-      showToast(`⏱ 90s QR expired — ${tot.items} verified item(s) still credited to Shelter Community Goal!`, 'orange');
+      showToast(`⏱ 90s QR expired — +${tot.items} items credited to Shelter Goal!`, 'orange');
     }
 
     function simulateMobileClaimPostQR() {
@@ -1018,16 +984,10 @@
       if (offline) {
         queueLocalPacket('Claimed Offline Deposit', `${tot.b} PET, ${tot.c} Can (+${tot.pp} PP) · ${state.recycle.qrSig}`);
       }
-      state.recycle.completionSummary = {
-        mode: 'post_claimed',
-        user: DEMO_APP_USER,
-        ...tot,
-        sig: state.recycle.qrSig,
-        offline
-      };
+      state.recycle.completionSummary = { mode: 'post_claimed', user: DEMO_APP_USER, ...tot, sig: state.recycle.qrSig, offline };
       state.recycle.step = 'complete';
       renderAll();
-      showToast(`🎉 +${tot.pp} PP & +${tot.exp} EXP claimed by ${DEMO_APP_USER.handle}!`, 'green');
+      showToast(`🎉 +${tot.pp} PP claimed by ${DEMO_APP_USER.handle}!`, 'green');
     }
 
     function finishPreLinkedDeposit() {
@@ -1040,21 +1000,10 @@
       if (offline) {
         queueLocalPacket('Pre-Linked Auto-Credit', `${state.recycle.linkedUser.handle} · +${tot.pp} PP · ${sig}`);
       }
-      state.recycle.completionSummary = {
-        mode: 'pre_linked',
-        user: state.recycle.linkedUser,
-        ...tot,
-        sig,
-        offline
-      };
+      state.recycle.completionSummary = { mode: 'pre_linked', user: state.recycle.linkedUser, ...tot, sig, offline };
       state.recycle.step = 'complete';
       renderAll();
-      showToast(
-        offline
-          ? `📡 Queued +${tot.pp} PP for ${state.recycle.linkedUser.handle} (15m batch sync)!`
-          : `✓ Auto-credited +${tot.pp} PP to ${state.recycle.linkedUser.handle} (no 2nd scan)!`,
-        'green'
-      );
+      showToast(`✓ +${tot.pp} PP credited to ${state.recycle.linkedUser.handle}!`, 'green');
     }
 
     function finishAnonymousDonation() {
@@ -1062,93 +1011,65 @@
       if (tot.items <= 0) return;
       stopQRTimer();
       const offline = isMachineOffline();
-      if (!state.recycle.qrExpired) {
-        state.communityGoal.current += tot.items;
-      }
+      if (!state.recycle.qrExpired) state.communityGoal.current += tot.items;
       if (offline) {
-        queueLocalPacket('Anonymous Shelter Deposit', `${tot.items} items (${tot.b} PET, ${tot.c} Can) → Kind Stranger Batch`);
+        queueLocalPacket('Anonymous Shelter Deposit', `${tot.items} items → Shelter Treat Goal`);
       }
-      state.recycle.completionSummary = {
-        mode: 'anonymous',
-        ...tot,
-        offline
-      };
+      state.recycle.completionSummary = { mode: 'anonymous', ...tot, offline };
       state.recycle.step = 'complete';
       renderAll();
-      showToast(`🌱 Thank you! +${tot.items} item(s) donated to Partner Shelter Community Goal!`, 'green');
+      showToast(`🌱 +${tot.items} items donated to Shelter Goal!`, 'green');
     }
 
     function renderRecycleScreen() {
       const m = getActiveMachine();
       const offline = isMachineOffline(m);
       const tot = getSessionTotals();
+      const is4in = state.screenPreset === '4in';
 
-      // SUB-SCREEN B: 90s SINGLE-USE POST-DEPOSIT QR RECEIPT
+      // SUB-SCREEN B: 90s POST-DEPOSIT QR (OPTIMIZED FOR 4"-7" CAMERA SCANNING)
       if (state.recycle.step === 'claim_qr') {
         const pct = Math.max(0, Math.round((state.qrTimerSeconds / 90) * 100));
         return `
-          <div class="flex-1 grid grid-cols-12 gap-4 items-stretch">
-            <!-- Left 6 Cols: Scannable Hardware-Signed QR & 90s Timer -->
-            <div class="col-span-12 lg:col-span-6 bg-white rounded-3xl p-5 shadow-card border border-kraft/20 flex flex-col items-center justify-between text-center">
-              <div class="w-full flex items-center justify-between">
-                <span class="px-3 py-1 rounded-full ${offline ? 'bg-apricot text-tangerine' : 'bg-mintwash text-forest'} text-[10px] font-extrabold uppercase">
-                  ${offline ? '📡 Offline-Signed Ed25519 Receipt' : '☁️ Server-Signed Single-Use QR'}
-                </span>
-                <span class="font-mono text-xs font-bold text-cocoa">${state.recycle.qrSig}</span>
-              </div>
-
-              <div class="my-2">
-                ${renderDynamicQR(state.recycle.qrToken, 'w-44 h-44', state.recycle.qrExpired)}
-              </div>
-
-              <div class="w-full space-y-1.5">
-                <div class="flex items-center justify-between text-xs font-bold">
-                  <span class="text-cocoa">Single-Use Anti-Replay Window</span>
+          <div class="flex-1 grid grid-cols-12 gap-2.5 min-h-0">
+            <div class="col-span-5 bg-white rounded-2xl p-3 shadow-card border border-kraft/20 flex flex-col items-center justify-between text-center">
+              <span class="px-2 py-0.5 rounded-full ${offline ? 'bg-apricot text-tangerine' : 'bg-mintwash text-forest'} text-[9px] font-extrabold uppercase">
+                ${offline ? '📡 Offline Ed25519 QR' : '☁️ Single-Use 90s QR'}
+              </span>
+              ${renderDynamicQR(state.recycle.qrToken, is4in ? 'w-32 h-32' : 'w-40 h-40', state.recycle.qrExpired)}
+              <div class="w-full space-y-1">
+                <div class="flex justify-between text-[11px] font-bold">
+                  <span class="text-cocoa">Expires In</span>
                   <span id="live-qr-txt" class="${state.recycle.qrExpired ? 'text-red-600' : 'text-tangerine'} font-mono font-extrabold">${state.qrTimerSeconds}s</span>
                 </div>
-                <div class="w-full h-2.5 bg-sand rounded-full overflow-hidden">
-                  <div id="live-qr-bar" class="h-full ${state.recycle.qrExpired ? 'bg-red-500' : 'bg-gradient-to-r from-tangerine to-forest'} transition-all duration-700" style="width:${pct}%"></div>
+                <div class="w-full h-2 bg-sand rounded-full overflow-hidden">
+                  <div id="live-qr-bar" class="h-full ${state.recycle.qrExpired ? 'bg-red-500' : 'bg-gradient-to-r from-tangerine to-forest'}" style="width:${pct}%"></div>
                 </div>
-                <p class="text-[11px] text-cocoa/80">
-                  ${state.recycle.qrExpired
-                    ? 'Token expired to prevent replay sniping. Your verified recyclables were automatically credited to the Shelter Community Goal!'
-                    : 'Open PetCycle App → Tap Center Scan → Point at this QR to claim your Paw Points & Pet EXP.'}
-                </p>
               </div>
             </div>
 
-            <!-- Right 6 Cols: Validated Deposit Summary & Actions -->
-            <div class="col-span-12 lg:col-span-6 bg-white rounded-3xl p-5 shadow-card border border-kraft/20 flex flex-col justify-between">
-              <div class="space-y-3">
+            <div class="col-span-7 bg-white rounded-2xl p-3.5 shadow-card border border-kraft/20 flex flex-col justify-between">
+              <div class="space-y-2">
                 <div>
-                  <span class="text-[10px] font-extrabold uppercase tracking-wider text-forest">2-Stage Hardware Receipt · ${m.name}</span>
-                  <h2 class="font-display font-extrabold text-2xl text-espresso mt-0.5">+${tot.pp} Paw Points · +${tot.exp} EXP</h2>
+                  <span class="text-[10px] font-extrabold uppercase text-forest">Scan with PetCycle App</span>
+                  <h2 class="font-display font-extrabold ${is4in ? 'text-lg' : 'text-xl'} text-espresso">+${tot.pp} Paw Points · +${tot.exp} EXP</h2>
                 </div>
-
-                <div class="bg-sand rounded-2xl p-4 space-y-2 text-xs">
-                  <div class="flex justify-between"><span>🧴 Validated PET Bottles (${tot.b} pcs)</span><span class="font-bold text-espresso">+${tot.b * 10} PP · +${tot.b * 15} EXP</span></div>
-                  <div class="flex justify-between"><span>🥫 Validated Aluminum Cans (${tot.c} pcs)</span><span class="font-bold text-espresso">+${tot.c * 15} PP · +${tot.c * 20} EXP</span></div>
-                  <div class="flex justify-between text-cocoa"><span>⚖️ Estimated Recycled Weight</span><span class="font-semibold">${tot.kg} kg</span></div>
-                  <hr class="border-kraft/30"/>
-                  <div class="flex justify-between font-extrabold text-forest"><span>🌍 Shelter Community Goal Credit</span><span>+${tot.items} items</span></div>
+                <div class="bg-sand rounded-xl p-2.5 space-y-1 text-xs">
+                  <div class="flex justify-between"><span>🧴 PET Bottles (${tot.b})</span><span class="font-bold">+${tot.b * 10} PP</span></div>
+                  <div class="flex justify-between"><span>🥫 Alum. Cans (${tot.c})</span><span class="font-bold">+${tot.c * 15} PP</span></div>
+                  <div class="flex justify-between font-bold text-forest pt-1 border-t border-kraft/25"><span>🌍 Shelter Goal</span><span>+${tot.items} items (${tot.kg} kg)</span></div>
                 </div>
-
-                ${offline ? `
-                  <div class="bg-apricot/75 border border-amberwarm/35 rounded-2xl p-3 text-[11px] text-espresso">
-                    <strong>📡 Offline-First Ready:</strong> Even with zero machine internet, scanning this signed QR credits your PetCycle app right away and reconciles on the next 15-min batch sync.
-                  </div>
-                ` : ''}
               </div>
 
-              <div class="space-y-2 pt-3">
+              <div class="space-y-1.5">
                 ${state.recycle.qrExpired ? `
-                  <button onclick="goHomeScreen()" class="w-full py-3.5 rounded-2xl bg-espresso text-white font-display font-bold text-xs">Done · Return to Welcome Screen</button>
+                  <button onclick="goHomeScreen()" class="w-full py-3 rounded-xl bg-espresso text-white font-display font-bold text-xs">🏠 Done · Home Screen</button>
                 ` : `
-                  <button onclick="finishAnonymousDonation()" class="w-full py-3 rounded-2xl bg-mintwash hover:bg-forest/15 text-forest font-display font-bold text-xs transition">
-                    💚 No App? Skip QR &amp; Donate Directly to Animal Shelter
+                  <button onclick="finishAnonymousDonation()" class="w-full py-2.5 rounded-xl bg-mintwash hover:bg-forest/15 text-forest font-display font-bold text-xs">
+                    💚 Skip QR · Donate to Shelter
                   </button>
-                  <button onclick="state.recycle.step='intake'; stopQRTimer(); renderAll()" class="w-full py-2.5 rounded-2xl bg-sand text-cocoa font-bold text-xs">
-                    ← Insert More Bottles / Cans First
+                  <button onclick="state.recycle.step='intake'; stopQRTimer(); renderAll()" class="w-full py-2 rounded-xl bg-sand text-cocoa font-bold text-xs">
+                    ← Insert More Items
                   </button>
                 `}
               </div>
@@ -1157,210 +1078,162 @@
         `;
       }
 
-      // SUB-SCREEN C: SESSION COMPLETE / CELEBRATION
+      // SUB-SCREEN C: SESSION COMPLETE
       if (state.recycle.step === 'complete' && state.recycle.completionSummary) {
         const s = state.recycle.completionSummary;
         const isAnon = s.mode === 'anonymous';
-        const goalPct = Math.min(100, Math.round((state.communityGoal.current / state.communityGoal.target) * 100));
+        const packsDonated = Math.floor(state.communityGoal.current / 100);
+        const targetPacks = Math.floor(state.communityGoal.target / 100);
         return `
-          <div class="flex-1 bg-white rounded-3xl p-6 shadow-card border border-forest/25 grid grid-cols-12 gap-6 items-center">
-            <div class="col-span-12 lg:col-span-5 flex flex-col items-center text-center">
+          <div class="flex-1 bg-white rounded-2xl p-4 shadow-card border border-forest/25 grid grid-cols-12 gap-4 items-center">
+            <div class="col-span-4 flex flex-col items-center text-center">
               <div class="animate-pet-celebrate">
-                ${renderPetSVG(isAnon ? 'puspin' : s.user.petSpecies, isAnon ? 'orange' : s.user.petCoat, 'Playful', ['bandana'], 'w-36 h-36')}
+                ${renderPetSVG(isAnon ? 'puspin' : s.user.petSpecies, isAnon ? 'orange' : s.user.petCoat, 'Playful', ['bandana'], is4in ? 'w-24 h-24' : 'w-28 h-28')}
               </div>
-              <span class="mt-2 px-3 py-1 rounded-full bg-mintwash text-forest text-xs font-extrabold">
-                ${isAnon ? '🌱 Kind Stranger Shelter Donation!' : `🎉 ${s.user.petName} is Playful & Happy!`}
+              <span class="mt-1 px-2.5 py-0.5 rounded-full bg-mintwash text-forest text-[10px] font-extrabold">
+                ${isAnon ? '🌱 Shelter Supporter!' : `🎉 ${s.user.petName} Happy!`}
               </span>
             </div>
 
-            <div class="col-span-12 lg:col-span-7 space-y-3.5">
+            <div class="col-span-8 space-y-2.5">
               <div>
-                <span class="px-2.5 py-0.5 rounded-full ${s.offline ? 'bg-apricot text-tangerine' : 'bg-mintwash text-forest'} text-[10px] font-extrabold uppercase">
-                  ${s.offline ? '⏳ Stored in Offline RVM Queue (15m Batch Sync)' : '✓ Cloud & Shelter Ledger Updated'}
+                <span class="px-2 py-0.5 rounded-full ${s.offline ? 'bg-apricot text-tangerine' : 'bg-mintwash text-forest'} text-[10px] font-extrabold uppercase">
+                  ${s.offline ? '⏳ Queued for 15m Batch Sync' : '✓ Ledger Updated'}
                 </span>
-                <h2 class="font-display font-extrabold text-2xl text-espresso mt-1">
-                  ${isAnon
-                    ? `Thank You! +${s.items} Items Added to Shelter Goal`
-                    : s.mode === 'pre_linked'
-                      ? `Auto-Credited +${s.pp} PP to ${s.user.handle}!`
-                      : `Claimed +${s.pp} PP & +${s.exp} EXP!`}
+                <h2 class="font-display font-extrabold ${is4in ? 'text-lg' : 'text-xl'} text-espresso mt-1">
+                  ${isAnon ? `Thank You! +${s.items} Items Donated` : `Credited +${s.pp} PP & +${s.exp} EXP!`}
                 </h2>
-                <p class="text-xs text-cocoa mt-0.5">
+                <p class="text-[11px] text-cocoa leading-snug">
                   ${isAnon
-                    ? 'Your anonymous deposit triggered a batched "kind stranger" community celebration and moved our partnered shelter closer to its next 1 kg dry food increment.'
+                    ? 'Your verified recyclables moved our partnered shelter closer to its next Luscious Recipe pet treat pack!'
                     : s.mode === 'pre_linked'
-                      ? (s.offline
-                          ? `Pre-linked session queued locally (${s.sig}) and will sync automatically once RVM internet returns.`
-                          : 'Pre-Deposit Session Link completed — points appeared directly in your account with zero second scan needed!')
-                      : `Single-use receipt token (${s.sig}) redeemed and locked against replay.`}
+                      ? `Auto-credited to ${s.user.handle} with zero second QR scan.`
+                      : `Receipt ${s.sig} claimed & locked against replay.`}
                 </p>
               </div>
 
-              <div class="bg-sand rounded-2xl p-3.5 space-y-1.5 text-xs">
-                <div class="flex justify-between"><span>Recycled This Session</span><span class="font-bold text-espresso">${s.b} PET · ${s.c} Cans (${s.kg} kg est.)</span></div>
-                <div class="flex justify-between"><span>Updated Monthly Community Goal</span><span class="font-extrabold text-forest">${state.communityGoal.current.toLocaleString()} / ${state.communityGoal.target.toLocaleString()} items (${goalPct}%)</span></div>
+              <div class="bg-sand rounded-xl p-2.5 text-xs flex justify-between font-bold">
+                <span>🌍 Shelter Goal: ${state.communityGoal.current.toLocaleString()}/${state.communityGoal.target.toLocaleString()}</span>
+                <span class="text-forest">${packsDonated}/${targetPacks} Treat Packs</span>
               </div>
 
-              <div class="grid grid-cols-2 gap-3 pt-1">
-                <button onclick="startRecycleScreen(false)" class="py-3 rounded-2xl bg-sand hover:bg-apricot text-espresso font-display font-bold text-xs transition">♻️ Recycle More Items</button>
-                <button onclick="goHomeScreen()" class="py-3 rounded-2xl bg-gradient-to-r from-forest to-tangerine text-white font-display font-bold text-xs shadow-md">🏠 Return to Welcome Screen</button>
+              <div class="grid grid-cols-2 gap-2">
+                <button onclick="startRecycleScreen(false)" class="py-2.5 rounded-xl bg-sand text-espresso font-display font-bold text-xs">♻️ Recycle More</button>
+                <button onclick="goHomeScreen()" class="py-2.5 rounded-xl bg-gradient-to-r from-forest to-tangerine text-white font-display font-bold text-xs shadow-sm">🏠 Home Screen</button>
               </div>
             </div>
           </div>
         `;
       }
 
-      // SUB-SCREEN A: ACTIVE 2-STAGE INTAKE & PRE/POST SESSION VIEW
+      // SUB-SCREEN A: COMPACT 2-STAGE INTAKE
       const sensorStyles = {
-        ready: { border: 'border-kraft/30 bg-sand/70', badge: 'bg-espresso text-white', label: 'Awaiting Item Insert' },
-        accepted_pet: { border: 'border-forest bg-mintwash/70', badge: 'bg-forest text-white', label: '✓ 2-Stage Verified: PET Bottle' },
-        accepted_can: { border: 'border-tangerine bg-apricot/70', badge: 'bg-tangerine text-white', label: '✓ 2-Stage Verified: Aluminum Can' },
-        rejected_cv: { border: 'border-red-400 bg-red-50', badge: 'bg-red-600 text-white', label: '✕ Stage 1 CV Rejected' },
-        rejected_tamper: { border: 'border-amberwarm bg-apricot', badge: 'bg-amberwarm text-charcoal', label: '⚠️ Stage 2 IR Drop Blocked' }
+        ready: { border: 'border-kraft/30 bg-sand/75', badge: 'bg-espresso text-white', label: 'Ready for Insert' },
+        accepted_pet: { border: 'border-forest bg-mintwash/80', badge: 'bg-forest text-white', label: '✓ PET Verified' },
+        accepted_can: { border: 'border-tangerine bg-apricot/80', badge: 'bg-tangerine text-white', label: '✓ Can Verified' },
+        rejected_cv: { border: 'border-red-400 bg-red-50', badge: 'bg-red-600 text-white', label: '✕ CV Rejected' },
+        rejected_tamper: { border: 'border-amberwarm bg-apricot', badge: 'bg-amberwarm text-charcoal', label: '⚠️ No Bin Drop' }
       };
       const st = sensorStyles[state.recycle.sensorState] || sensorStyles.ready;
       const linked = state.recycle.linkedUser;
 
       return `
-        <div class="flex-1 grid grid-cols-12 gap-4 items-stretch">
+        <div class="flex-1 grid grid-cols-12 gap-2.5 min-h-0">
 
-          <!-- Left 7 Cols: Pre/Post Session Bar + 2-Stage Hardware Validation Monitor -->
-          <div class="col-span-12 lg:col-span-7 flex flex-col justify-between gap-3.5">
-
-            <!-- Top Navigation & Post-Deposit vs Pre-Deposit Session Bar -->
-            <div class="bg-white rounded-3xl p-4 shadow-card border border-kraft/20">
-              <div class="flex items-center justify-between gap-3 flex-wrap">
-                ${linked ? `
-                  <div class="flex items-center gap-3">
-                    <div class="w-11 h-11 rounded-2xl bg-mintwash flex items-center justify-center overflow-hidden border border-forest/25">
-                      ${renderPetSVG(linked.petSpecies, linked.petCoat, 'Playful', ['bandana'], 'w-10 h-10')}
-                    </div>
-                    <div>
-                      <div class="flex items-center gap-1.5">
-                        <span class="px-2 py-0.5 rounded-full bg-forest text-white text-[10px] font-extrabold">🔗 Pre-Deposit Linked</span>
-                        <span class="text-xs font-extrabold text-espresso">${linked.name} (${linked.handle})</span>
-                      </div>
-                      <p class="text-[11px] text-cocoa mt-0.5">
-                        ${offline
-                          ? '📡 Offline RVM: Points queue locally for 15m batch sync when you tap Finish.'
-                          : '✓ Auto-Credit Active: Insert items & tap Finish — no 2nd QR scan needed!'}
-                      </p>
-                    </div>
+          <!-- Left 7 Cols: App Link Toggle + 2-Stage Sensor Status -->
+          <div class="col-span-7 flex flex-col justify-between gap-2 min-h-0">
+            <div class="bg-white rounded-2xl p-2.5 shadow-card border border-kraft/20 flex items-center justify-between gap-2">
+              ${linked ? `
+                <div class="flex items-center gap-2 min-w-0">
+                  ${renderPetSVG(linked.petSpecies, linked.petCoat, 'Playful', ['bandana'], 'w-8 h-8')}
+                  <div class="min-w-0">
+                    <span class="text-[11px] font-extrabold text-forest block truncate">🔗 ${linked.handle} Linked</span>
+                    <span class="text-[10px] text-cocoa block truncate">${offline ? 'Queues for 15m sync' : 'Auto-credits on Finish'}</span>
                   </div>
-                  <button onclick="unlinkUserSession()" class="px-3 py-1.5 rounded-xl bg-sand text-cocoa text-[11px] font-bold hover:bg-apricot transition">Switch to Post-QR</button>
-                ` : `
-                  <div>
-                    <div class="flex items-center gap-2">
-                      <span class="px-2.5 py-0.5 rounded-full bg-apricot text-tangerine text-[10px] font-extrabold uppercase">Post-Deposit Mode (Default)</span>
-                      <span class="text-xs font-bold text-espresso">Insert Directly — Scan Once at the End</span>
-                    </div>
-                    <p class="text-[11px] text-cocoa mt-0.5">Or link your PetCycle App first so points auto-credit without scanning afterward.</p>
-                  </div>
-                  <button onclick="openPreDepositQRModal()" class="px-3.5 py-2 rounded-xl bg-espresso hover:bg-cocoa text-white text-xs font-bold shadow-sm transition shrink-0">
-                    📱 Link App First (Pre-Deposit QR)
-                  </button>
-                `}
-              </div>
+                </div>
+                <button onclick="unlinkUserSession()" class="px-2.5 py-1.5 rounded-xl bg-sand text-cocoa text-[10px] font-bold shrink-0">Unlink</button>
+              ` : `
+                <div class="min-w-0">
+                  <span class="text-[10px] font-extrabold uppercase text-tangerine block">Post-Deposit Mode</span>
+                  <span class="text-[11px] font-bold text-espresso block truncate">Insert now → Scan 90s QR at end</span>
+                </div>
+                <button onclick="openPreDepositQRModal()" class="px-2.5 py-1.5 rounded-xl bg-espresso text-white text-[10px] font-bold shrink-0">
+                  📱 Link App First
+                </button>
+              `}
             </div>
 
-            <!-- 2-Stage Hardware Validation Pipeline Visualizer -->
-            <div class="bg-white rounded-3xl p-4 shadow-card border border-kraft/20 flex-1 flex flex-col justify-between gap-3">
+            <div class="bg-white rounded-2xl p-3 shadow-card border border-kraft/20 flex-1 flex flex-col justify-between gap-2 min-h-0">
               <div class="flex items-center justify-between">
-                <h3 class="font-display font-extrabold text-sm text-espresso">2-Stage Hardware Intake Validation</h3>
-                <span class="px-2.5 py-1 rounded-full text-[10px] font-extrabold ${st.badge}">${st.label}</span>
+                <span class="text-xs font-display font-extrabold text-espresso">2-Stage Intake Sensors</span>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${st.badge}">${st.label}</span>
               </div>
 
-              <!-- Two Hardware Stages Diagram -->
-              <div class="grid grid-cols-2 gap-3">
-                <div class="p-3 rounded-2xl border ${state.recycle.sensorState === 'rejected_cv' ? 'border-red-400 bg-red-50' : state.recycle.sensorState.startsWith('accepted') ? 'border-forest bg-mintwash/55' : 'border-kraft/25 bg-sand/60'}">
-                  <div class="flex items-center justify-between mb-1">
-                    <span class="text-[10px] font-extrabold uppercase text-cocoa">Stage 1 · Intake Ring</span>
-                    <span class="text-base">📷</span>
-                  </div>
-                  <p class="text-xs font-bold text-espresso">Optical CV Classification</p>
-                  <p class="text-[10px] text-cocoa/80 mt-0.5">Verifies clean PET bottle (+10 PP) or aluminum can (+15 PP) &amp; rejects liquids/trash.</p>
+              <div class="grid grid-cols-2 gap-2 text-[11px]">
+                <div class="p-2 rounded-xl bg-sand/70 border border-kraft/20">
+                  <p class="font-extrabold text-espresso">📷 1. Optical CV</p>
+                  <p class="text-[10px] text-cocoa">Clean PET / Can check</p>
                 </div>
-
-                <div class="p-3 rounded-2xl border ${state.recycle.sensorState === 'rejected_tamper' ? 'border-amberwarm bg-apricot' : state.recycle.sensorState.startsWith('accepted') ? 'border-forest bg-mintwash/55' : 'border-kraft/25 bg-sand/60'}">
-                  <div class="flex items-center justify-between mb-1">
-                    <span class="text-[10px] font-extrabold uppercase text-cocoa">Stage 2 · Locked Chute</span>
-                    <span class="text-base">🔦</span>
-                  </div>
-                  <p class="text-xs font-bold text-espresso">IR Drop-Confirmation Beam</p>
-                  <p class="text-[10px] text-cocoa/80 mt-0.5">Credits item ONLY after physical drop into locked storage bin (blocks string pull-backs).</p>
+                <div class="p-2 rounded-xl bg-sand/70 border border-kraft/20">
+                  <p class="font-extrabold text-espresso">🔦 2. Locked-Bin IR</p>
+                  <p class="text-[10px] text-cocoa">Confirms physical drop</p>
                 </div>
               </div>
 
-              <!-- Live Sensor Status Banner -->
-              <div class="p-3 rounded-2xl border-2 ${st.border} text-xs font-semibold text-espresso">
+              <div class="p-2.5 rounded-xl border-2 ${st.border} text-[11px] font-bold text-espresso leading-snug">
                 ${state.recycle.sensorMessage}
               </div>
 
-              <!-- Recent Intake Feed (Compact max 2 rows) -->
-              <div class="space-y-1.5">
-                <p class="text-[10px] font-bold uppercase text-cocoa/70">Recent Sensor Log (Use bottom hardware dock to insert items)</p>
-                ${state.recycle.intakeLog.length === 0 ? `
-                  <div class="bg-sand/60 rounded-xl px-3 py-2 text-[11px] text-cocoa/70">No items inserted yet in this session. Click <strong>🧴 Insert Clean PET Bottle</strong> or <strong>🥫 Insert Aluminum Can</strong> below!</div>
-                ` : state.recycle.intakeLog.slice(0, 2).map(item => `
-                  <div class="px-3 py-1.5 rounded-xl ${item.ok ? 'bg-mintwash/65 text-espresso' : 'bg-red-50 text-red-700'} flex items-center justify-between text-[11px] font-bold">
-                    <span>${item.label}</span>
-                    <span>${item.pts} · <span class="font-normal opacity-75">${item.time}</span></span>
-                  </div>
-                `).join('')}
+              <div class="text-[10px] text-cocoa truncate">
+                ${state.recycle.intakeLog.length === 0
+                  ? 'Waiting for item... (Use bottom simulator bar to insert)'
+                  : `Last: <strong>${state.recycle.intakeLog[0].label}</strong> (${state.recycle.intakeLog[0].pts} · ${state.recycle.intakeLog[0].time})`}
               </div>
             </div>
-
           </div>
 
-          <!-- Right 5 Cols: Running Session Counter & Finish CTAs -->
-          <div class="col-span-12 lg:col-span-5 bg-white rounded-3xl p-5 shadow-card border border-kraft/20 flex flex-col justify-between">
-            <div class="space-y-3">
+          <!-- Right 5 Cols: Big Tally & Fat-Finger Finish Buttons -->
+          <div class="col-span-5 bg-white rounded-2xl p-3 shadow-card border border-kraft/20 flex flex-col justify-between min-h-0">
+            <div class="space-y-2">
               <div class="flex items-center justify-between">
-                <span class="text-[10px] font-extrabold uppercase tracking-wider text-tangerine">Active Session Tally</span>
-                ${tot.items === 0 ? `<button onclick="goHomeScreen()" class="text-xs font-bold text-cocoa hover:text-espresso">${t('backHome')}</button>` : `<span class="text-[10px] font-bold text-forest">${tot.items} Verified pcs</span>`}
+                <span class="text-[10px] font-extrabold uppercase text-tangerine">Session Tally</span>
+                <button onclick="goHomeScreen()" class="px-2 py-0.5 rounded-lg bg-sand text-[11px] font-bold text-espresso">${t('backHome')}</button>
               </div>
 
-              <div class="grid grid-cols-2 gap-2.5">
-                <div class="bg-sand rounded-2xl p-3 text-center">
-                  <span class="text-2xl">🧴</span>
-                  <p class="font-display font-extrabold text-2xl text-espresso mt-0.5">${tot.b}</p>
-                  <p class="text-[10px] font-bold text-cocoa">PET Bottles (+${tot.b * 10} PP)</p>
+              <div class="grid grid-cols-2 gap-2 text-center">
+                <div class="bg-sand rounded-xl p-2">
+                  <span class="text-lg">🧴</span>
+                  <p class="font-display font-extrabold ${is4in ? 'text-xl' : 'text-2xl'} text-espresso leading-none mt-0.5">${tot.b}</p>
+                  <p class="text-[10px] font-bold text-cocoa mt-0.5">PET (+${tot.b * 10})</p>
                 </div>
-                <div class="bg-sand rounded-2xl p-3 text-center">
-                  <span class="text-2xl">🥫</span>
-                  <p class="font-display font-extrabold text-2xl text-espresso mt-0.5">${tot.c}</p>
-                  <p class="text-[10px] font-bold text-cocoa">Alum. Cans (+${tot.c * 15} PP)</p>
+                <div class="bg-sand rounded-xl p-2">
+                  <span class="text-lg">🥫</span>
+                  <p class="font-display font-extrabold ${is4in ? 'text-xl' : 'text-2xl'} text-espresso leading-none mt-0.5">${tot.c}</p>
+                  <p class="text-[10px] font-bold text-cocoa mt-0.5">Can (+${tot.c * 15})</p>
                 </div>
               </div>
 
-              <div class="bg-gradient-to-br from-espresso to-cocoa text-white rounded-2xl p-4 space-y-1.5">
-                <div class="flex items-center justify-between">
-                  <span class="text-xs text-kraft font-semibold">Earned Paw Points</span>
-                  <span class="font-display font-extrabold text-2xl text-amberwarm">+${tot.pp} PP</span>
+              <div class="bg-espresso text-white rounded-xl p-2.5 flex items-center justify-between">
+                <div>
+                  <span class="text-[10px] text-kraft font-bold block">Total Reward</span>
+                  <span class="text-[10px] text-mintwash font-semibold">+${tot.exp} Pet EXP</span>
                 </div>
-                <div class="flex items-center justify-between text-xs">
-                  <span class="text-kraft">Virtual Pet EXP</span>
-                  <span class="font-bold text-mintwash">+${tot.exp} EXP</span>
-                </div>
-                <div class="flex items-center justify-between text-[11px] pt-1 border-t border-white/15 text-kraft">
-                  <span>Est. Weight: ${tot.kg} kg</span>
-                  <span class="text-mintwash font-semibold">+${tot.items} Shelter Goal</span>
-                </div>
+                <span class="font-display font-extrabold ${is4in ? 'text-xl' : 'text-2xl'} text-amberwarm">+${tot.pp} PP</span>
               </div>
             </div>
 
-            <div class="space-y-2 pt-3">
+            <div class="space-y-1.5 pt-1">
               ${linked ? `
-                <button onclick="finishPreLinkedDeposit()" ${tot.items === 0 ? 'disabled' : ''} class="w-full py-3.5 rounded-2xl font-display font-bold text-xs shadow-md transition ${tot.items > 0 ? 'bg-gradient-to-r from-forest to-[#1E5A37] text-white active:scale-[0.99]' : 'bg-sand text-cocoa/45 cursor-not-allowed'}">
-                  ✓ Finish &amp; Auto-Credit ${linked.handle} (+${tot.pp} PP) →
+                <button onclick="finishPreLinkedDeposit()" ${tot.items === 0 ? 'disabled' : ''} class="w-full py-3 rounded-xl font-display font-bold text-xs shadow-sm transition ${tot.items > 0 ? 'bg-forest text-white active:scale-[0.98]' : 'bg-sand text-cocoa/45 cursor-not-allowed'}">
+                  ✓ Finish &amp; Credit (+${tot.pp} PP)
                 </button>
               ` : `
-                <button onclick="generatePostDepositQR()" ${tot.items === 0 ? 'disabled' : ''} class="w-full py-3.5 rounded-2xl font-display font-bold text-xs shadow-md transition ${tot.items > 0 ? 'bg-gradient-to-r from-tangerine to-forest text-white active:scale-[0.99]' : 'bg-sand text-cocoa/45 cursor-not-allowed'}">
-                  🏁 Finish &amp; Generate 90s Claim QR (+${tot.pp} PP) →
+                <button onclick="generatePostDepositQR()" ${tot.items === 0 ? 'disabled' : ''} class="w-full py-3 rounded-xl font-display font-bold text-xs shadow-sm transition ${tot.items > 0 ? 'bg-gradient-to-r from-tangerine to-forest text-white active:scale-[0.98]' : 'bg-sand text-cocoa/45 cursor-not-allowed'}">
+                  🏁 Finish &amp; 90s QR (+${tot.pp} PP)
                 </button>
               `}
-              <button onclick="finishAnonymousDonation()" ${tot.items === 0 ? 'disabled' : ''} class="w-full py-2.5 rounded-2xl font-bold text-xs transition ${tot.items > 0 ? 'bg-mintwash hover:bg-forest/15 text-forest' : 'bg-sand/60 text-cocoa/40 cursor-not-allowed'}">
-                💚 Donate Anonymously to Partner Shelter
+              <button onclick="finishAnonymousDonation()" ${tot.items === 0 ? 'disabled' : ''} class="w-full py-2 rounded-xl font-bold text-[11px] transition ${tot.items > 0 ? 'bg-mintwash text-forest' : 'bg-sand/60 text-cocoa/40 cursor-not-allowed'}">
+                💚 Donate Anonymously
               </button>
             </div>
           </div>
@@ -1370,40 +1243,59 @@
     }
 
     // =========================================================================
-    // 9. SCREEN 3: REDEEM 20g PET TREATS (SLOTS A1-B2 + DISPENSE + JAM REFUND)
+    // 9. SCREEN 3: 2-COMPARTMENT LUSCIOUS RECIPE DISPENSER (LIVE SPENDABLE PP)
     // =========================================================================
     function startRedeemScreen() {
       stopQRTimer();
       state.screen = 'redeem';
-      state.redeem.step = 'slots';
+      state.redeem.step = 'compartments';
       const m = getActiveMachine();
-      const mStock = state.stock[m.id] || {};
-      const firstAvail = TREAT_CATALOG.find(tr => (mStock[tr.id] || 0) > 0 && !state.jammedSlots[`${m.id}_${tr.id}`]);
-      state.redeem.selectedTreatId = firstAvail ? firstAvail.id : TREAT_CATALOG[0].id;
+      const comps = getMachineCompartments(m.id);
+      const firstAvail = comps.find(c => (c.stock || 0) > 0 && !state.jammedSlots[`${m.id}_comp${c.compNo}`]);
+      state.redeem.selectedCompNo = firstAvail ? firstAvail.compNo : 1;
       renderAll();
     }
 
-    function openSlotRedeemQR(treatId) {
+    function openCompartmentRedeemQR(compNo) {
       const m = getActiveMachine();
-      const stock = (state.stock[m.id] || {})[treatId] || 0;
-      const jamKey = `${m.id}_${treatId}`;
-      if (stock <= 0 || state.jammedSlots[jamKey]) return;
+      const comps = getMachineCompartments(m.id);
+      const comp = comps.find(c => c.compNo === compNo);
+      const jamKey = `${m.id}_comp${compNo}`;
+      if (!comp || (comp.stock || 0) <= 0 || state.jammedSlots[jamKey]) return;
 
-      state.redeem.selectedTreatId = treatId;
+      state.redeem.selectedCompNo = compNo;
       state.redeem.step = 'qr';
-      state.redeem.qrToken = `PETC-DISPENSE|${m.code}|${treatId}|${Date.now()}`;
+      state.redeem.qrToken = `PETC-DISPENSE|${m.code}|COMP:${compNo}|SKU:${comp.skuId}|PP:${comp.cost}|${Date.now()}`;
       startQRTimer(90, () => {
-        showToast('⏱ Dispense QR timed out (0 PP deducted). Tap slot to refresh.', 'orange');
-        state.redeem.step = 'slots';
+        showToast('⏱ Dispense QR timed out (0 PP charged).', 'orange');
+        state.redeem.step = 'compartments';
         renderAll();
       });
       renderAll();
     }
 
-    function simulateAppRedeemScan(payMethod, shouldJam = false) {
+    function simulateAdminStockSwap(compNo) {
+      const m = getActiveMachine();
+      const list = state.compartments[m.id];
+      if (!list) return;
+      const comp = list.find(c => c.compNo === compNo);
+      if (!comp) return;
+      const curIdx = LUSCIOUS_SKU_ORDER.indexOf(comp.skuId);
+      const nextSkuId = LUSCIOUS_SKU_ORDER[(curIdx + 1) % LUSCIOUS_SKU_ORDER.length];
+      const nextSku = LUSCIOUS_SKUS[nextSkuId];
+      comp.skuId = nextSkuId;
+      comp.cost = nextSku.defaultCost;
+      if (comp.stock <= 0) comp.stock = 6;
+      renderAll();
+      showToast(`🛠️ Admin updated ${comp.label}: ${nextSku.flavor} (${comp.cost} PP)`, 'green');
+    }
+
+    function simulateAppRedeemScan(shouldJam = false) {
       stopQRTimer();
       const m = getActiveMachine();
-      const tr = TREAT_CATALOG.find(x => x.id === state.redeem.selectedTreatId) || TREAT_CATALOG[0];
+      const comps = getMachineCompartments(m.id);
+      const comp = comps.find(c => c.compNo === state.redeem.selectedCompNo) || comps[0];
+      const rawComp = (state.compartments[m.id] || []).find(c => c.compNo === comp.compNo);
       const offline = isMachineOffline(m);
 
       state.redeem.step = 'dispensing';
@@ -1413,130 +1305,112 @@
       setTimeout(() => {
         state.redeem.dispenseStage = 2;
         renderAll();
-      }, 380);
+      }, 360);
 
       setTimeout(() => {
         if (shouldJam) {
           const refId = 'REF-JAM-' + Math.floor(1000 + Math.random() * 9000);
           const ticketId = '#MNT-' + Math.floor(1000 + Math.random() * 9000);
-          state.jammedSlots[`${m.id}_${tr.id}`] = ticketId;
+          state.jammedSlots[`${m.id}_comp${comp.compNo}`] = ticketId;
           if (offline) {
-            queueLocalPacket('Jam Auto-Refund & Ticket', `${tr.slot} Timeout · ${refId} · ${ticketId} (0 PP Charged)`);
+            queueLocalPacket('Jam Auto-Refund & Ticket', `${comp.label} Timeout · ${refId} · ${ticketId} (0 PP Charged)`);
           }
           state.redeem.lastJam = {
             refId,
             ticketId,
-            treat: tr,
+            treat: comp,
             machineName: m.name,
-            payMethod,
             offline,
             time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
           };
           state.redeem.step = 'jam_refund';
           renderAll();
-          showToast(`⚠️ ${tr.slot} IR Drop Timeout — Auto-Refunded (${refId})!`, 'orange');
+          showToast(`⚠️ ${comp.label} Drop Timeout — 0 PP Charged (${refId})!`, 'orange');
         } else {
-          state.stock[m.id][tr.id] = Math.max(0, (state.stock[m.id][tr.id] || 1) - 1);
-          const rem = state.stock[m.id][tr.id];
-          const chargeLabel = payMethod === 'voucher' ? `0 PP (Voucher ${DEMO_APP_USER.voucherCode})` : `-${tr.cost} Spendable PP`;
+          if (rawComp) rawComp.stock = Math.max(0, (rawComp.stock || 1) - 1);
+          const rem = rawComp ? rawComp.stock : 0;
+          const chargeLabel = `-${comp.cost} Spendable PP`;
           if (offline) {
-            queueLocalPacket('Offline Treat Dispense', `${tr.slot} · ${tr.name} · ${chargeLabel}`);
+            queueLocalPacket('Offline Treat Dispense', `${comp.label} · ${comp.name} · ${chargeLabel}`);
           }
           state.redeem.lastResult = {
-            treat: tr,
+            treat: comp,
             machineName: m.name,
-            payMethod,
             chargeLabel,
             remaining: rem,
             offline
           };
           state.redeem.step = 'success';
           renderAll();
-          showToast(`🦴 Drop confirmed! Dispensed ${tr.name} from ${tr.slot}.`, 'green');
+          showToast(`🦴 Dispensed ${comp.flavor} from ${comp.label}!`, 'green');
         }
-      }, 950);
+      }, 900);
     }
 
     function serviceRestockAndClearJams() {
       const m = getActiveMachine();
-      state.stock[m.id] = { chicken: 8, salmon: 8, peanut: 6, tuna: 6 };
+      (state.compartments[m.id] || []).forEach(c => { c.stock = 8; });
       Object.keys(state.jammedSlots).forEach(k => {
         if (k.startsWith(m.id + '_')) delete state.jammedSlots[k];
       });
-      if (state.redeem.step === 'jam_refund') state.redeem.step = 'slots';
+      if (state.redeem.step === 'jam_refund') state.redeem.step = 'compartments';
       renderAll();
-      showToast(`🛠️ ${m.name} coils cleared & restocked!`, 'green');
+      showToast(`🛠️ ${m.name}: Both compartments restocked & jams cleared!`, 'green');
     }
 
     function renderRedeemScreen() {
       const m = getActiveMachine();
-      const offline = isMachineOffline(m);
-      const mStock = state.stock[m.id] || {};
-      const tr = TREAT_CATALOG.find(x => x.id === state.redeem.selectedTreatId) || TREAT_CATALOG[0];
+      const comps = getMachineCompartments(m.id);
+      const tr = comps.find(x => x.compNo === state.redeem.selectedCompNo) || comps[0];
+      const is4in = state.screenPreset === '4in';
 
-      // STEP 3B: DEDICATED FAILED-DISPENSE / SLOT JAM AUTO-REFUND KIOSK SCREEN
+      // STEP 3B: COMPACT COIL JAM AUTO-REFUND SCREEN (LIVE PP ONLY)
       if (state.redeem.step === 'jam_refund' && state.redeem.lastJam) {
         const jam = state.redeem.lastJam;
         return `
-          <div class="flex-1 grid grid-cols-12 gap-4 items-stretch">
-            <!-- Left 7 Cols: Alert Header + 3-Step Hardware Protection Timeline -->
-            <div class="col-span-12 lg:col-span-7 bg-white rounded-3xl p-5 shadow-card border-2 border-red-200 flex flex-col justify-between">
-              <div class="space-y-3">
-                <div class="flex items-start justify-between gap-3">
-                  <div class="flex items-center gap-3">
-                    <div class="w-12 h-12 rounded-2xl bg-red-50 text-red-600 flex items-center justify-center text-2xl shrink-0">⚠️</div>
-                    <div>
-                      <span class="px-2 py-0.5 rounded bg-red-50 text-red-600 text-[10px] font-extrabold uppercase">Hardware Drop-Sensor Timeout (5.0s)</span>
-                      <h2 class="font-display font-extrabold text-xl text-espresso">Dispense Failed — Instant Auto-Refund</h2>
-                      <p class="text-xs text-cocoa">${jam.treat.icon} ${jam.treat.name} · ${jam.machineName} (${jam.treat.slot})</p>
-                    </div>
-                  </div>
+          <div class="flex-1 grid grid-cols-12 gap-2.5 min-h-0">
+            <div class="col-span-7 bg-white rounded-2xl p-3.5 shadow-card border-2 border-red-200 flex flex-col justify-between">
+              <div class="flex items-center gap-2.5">
+                <div class="w-10 h-10 rounded-xl bg-red-50 text-red-600 flex items-center justify-center text-xl shrink-0">⚠️</div>
+                <div class="min-w-0">
+                  <span class="px-2 py-0.5 rounded bg-red-50 text-red-600 text-[9px] font-extrabold uppercase">5.0s Drop-Sensor Timeout</span>
+                  <h2 class="font-display font-extrabold text-base text-espresso truncate">Coil Jam — Instant Auto-Refund</h2>
+                  <p class="text-[11px] text-cocoa truncate">${jam.treat.icon} ${jam.treat.name} (${jam.treat.label})</p>
                 </div>
+              </div>
 
-                <!-- Zero-Loss Green Protection Banner -->
-                <div class="bg-mintwash border border-forest/30 rounded-2xl p-3 flex items-center gap-3">
-                  <span class="w-8 h-8 rounded-full bg-forest text-white font-extrabold text-sm flex items-center justify-center shrink-0">✓</span>
-                  <div>
-                    <p class="text-xs font-extrabold text-forest">
-                      ${jam.payMethod === 'voucher'
-                        ? `Pre-Claim Voucher (${DEMO_APP_USER.voucherCode}) Restored to Active — 0 PP Lost`
-                        : `0 Paw Points Charged — ${jam.treat.cost} PP Escrow Hold Released`}
-                    </p>
-                    <p class="text-[11px] text-espresso/80">PetCycle never deducts points or vouchers unless the optical chute sensor detects a physical packet drop.</p>
-                  </div>
+              <div class="bg-mintwash border border-forest/30 rounded-xl p-2.5 flex items-center gap-2.5">
+                <span class="w-7 h-7 rounded-full bg-forest text-white font-extrabold text-xs flex items-center justify-center shrink-0">✓</span>
+                <div>
+                  <p class="text-xs font-extrabold text-forest">0 Paw Points Charged (${jam.treat.cost} PP Released)</p>
+                  <p class="text-[10px] text-espresso/80">Spendable PP deducts only when chute IR beam confirms packet drop.</p>
                 </div>
+              </div>
 
-                <!-- 3-Step Hardware Timeline -->
-                <div class="bg-sand/75 rounded-2xl p-3.5 space-y-2 text-xs">
-                  <p class="text-[10px] font-extrabold uppercase text-cocoa">3-Step Hardware Rollback Log</p>
-                  <div class="flex items-center gap-2.5"><span class="w-5 h-5 rounded-full bg-mintwash text-forest font-bold text-[10px] flex items-center justify-center">1</span><span><strong>✓ App QR &amp; Escrow Hold Verified</strong> (Temporary authorization only)</span></div>
-                  <div class="flex items-center gap-2.5 text-red-700"><span class="w-5 h-5 rounded-full bg-red-100 text-red-600 font-bold text-[10px] flex items-center justify-center">2</span><span><strong>✕ ${jam.treat.slot} Spiral Rotated · Chute IR Sensor Timeout</strong> (0 packet drop in 5.0s)</span></div>
-                  <div class="flex items-center gap-2.5 text-forest"><span class="w-5 h-5 rounded-full bg-forest text-white font-bold text-[10px] flex items-center justify-center">3</span><span><strong>✓ Local Rollback &amp; Slot Lockout</strong> (${jam.treat.slot} locked under ${jam.ticketId})</span></div>
-                </div>
+              <div class="bg-sand/80 rounded-xl p-2.5 space-y-1 text-[11px]">
+                <p>1. <strong>✓ Escrow Hold Verified</strong> (${jam.treat.cost} PP temporary hold)</p>
+                <p class="text-red-700">2. <strong>✕ ${jam.treat.label} Coil Rotated · 0 Packet Drop</strong></p>
+                <p class="text-forest">3. <strong>✓ Rollback Complete</strong> (Locked under ${jam.ticketId})</p>
               </div>
             </div>
 
-            <!-- Right 5 Cols: Official Refund Receipt & Recovery CTA -->
-            <div class="col-span-12 lg:col-span-5 bg-white rounded-3xl p-5 shadow-card border border-kraft/20 flex flex-col justify-between">
-              <div class="space-y-3">
-                <span class="px-2.5 py-1 rounded-full bg-apricot text-tangerine text-[10px] font-extrabold uppercase">Synced to Companion App History</span>
-                <h3 class="font-display font-extrabold text-lg text-espresso">Refund &amp; Maintenance Reference</h3>
-
-                <div class="bg-sand rounded-2xl p-4 space-y-2 text-xs border border-kraft/25">
-                  <div class="flex justify-between"><span class="text-cocoa">Refund Reference</span><span class="font-mono font-extrabold text-espresso">${jam.refId}</span></div>
-                  <div class="flex justify-between"><span class="text-cocoa">Maintenance Ticket</span><span class="font-mono font-bold text-tangerine">${jam.ticketId}</span></div>
-                  <div class="flex justify-between"><span class="text-cocoa">Points Deducted</span><span class="font-extrabold text-forest">0 PP</span></div>
-                  <div class="flex justify-between"><span class="text-cocoa">IoT Ledger Sync</span><span class="font-bold ${jam.offline ? 'text-tangerine' : 'text-forest'}">${jam.offline ? '⏳ Queued Locally (15m Batch)' : '✓ Cloud Logged'}</span></div>
-                  <div class="flex justify-between"><span class="text-cocoa">Time</span><span class="font-semibold text-espresso">Today, ${jam.time}</span></div>
+            <div class="col-span-5 bg-white rounded-2xl p-3.5 shadow-card border border-kraft/20 flex flex-col justify-between">
+              <div class="space-y-2">
+                <span class="px-2 py-0.5 rounded-full bg-apricot text-tangerine text-[9px] font-extrabold uppercase">Zero-Loss Receipt</span>
+                <div class="bg-sand rounded-xl p-2.5 space-y-1.5 text-[11px] border border-kraft/25">
+                  <div class="flex justify-between"><span class="text-cocoa">Refund Ref</span><span class="font-mono font-extrabold">${jam.refId}</span></div>
+                  <div class="flex justify-between"><span class="text-cocoa">Ticket</span><span class="font-mono font-bold text-tangerine">${jam.ticketId}</span></div>
+                  <div class="flex justify-between"><span class="text-cocoa">Deducted</span><span class="font-extrabold text-forest">0 PP</span></div>
+                  <div class="flex justify-between"><span class="text-cocoa">Sync</span><span class="font-bold ${jam.offline ? 'text-tangerine' : 'text-forest'}">${jam.offline ? '⏳ Queued' : '✓ Synced'}</span></div>
                 </div>
               </div>
 
-              <div class="space-y-2 pt-3">
-                <button onclick="state.redeem.step='slots'; renderAll()" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-tangerine to-forest text-white font-display font-bold text-xs shadow-md">
-                  ← Choose Another In-Stock Slot
+              <div class="space-y-1.5">
+                <button onclick="state.redeem.step='compartments'; renderAll()" class="w-full py-3 rounded-xl bg-gradient-to-r from-tangerine to-forest text-white font-display font-bold text-xs shadow-sm">
+                  ← Try Other Compartment
                 </button>
-                <button onclick="goHomeScreen()" class="w-full py-2.5 rounded-2xl bg-sand text-cocoa font-bold text-xs">
-                  Return to Welcome Screen
+                <button onclick="goHomeScreen()" class="w-full py-2 rounded-xl bg-sand text-cocoa font-bold text-xs">
+                  🏠 Home Screen
                 </button>
               </div>
             </div>
@@ -1544,64 +1418,59 @@
         `;
       }
 
-      // STEP 3A: DISPENSING ANIMATION OR SUCCESS SCREEN
+      // STEP 3A: DISPENSING IN PROGRESS
       if (state.redeem.step === 'dispensing') {
         return `
-          <div class="flex-1 bg-white rounded-3xl p-8 shadow-card border border-kraft/20 flex flex-col items-center justify-center text-center space-y-4">
-            <div class="w-16 h-16 rounded-full border-4 border-apricot border-t-tangerine animate-spin"></div>
-            <h2 class="font-display font-extrabold text-xl text-espresso">
-              ${state.redeem.dispenseStage === 1 ? 'Verifying App Token & Escrow Hold...' : `Actuating ${tr.slot} Spiral Coil & Waiting for IR Drop Beam...`}
+          <div class="flex-1 bg-white rounded-2xl p-6 shadow-card border border-kraft/20 flex flex-col items-center justify-center text-center space-y-3">
+            <div class="w-12 h-12 rounded-full border-4 border-apricot border-t-tangerine animate-spin"></div>
+            <h2 class="font-display font-extrabold text-lg text-espresso">
+              ${state.redeem.dispenseStage === 1 ? `Verifying ${tr.cost} PP Escrow Hold...` : `Rotating ${tr.label} Coil & Waiting for IR Drop Beam...`}
             </h2>
-            <p class="text-xs text-cocoa">Points / Vouchers are finalized only upon optical drop-sensor confirmation.</p>
+            <p class="text-xs text-cocoa">Spendable Paw Points deduct only upon physical packet drop confirmation.</p>
           </div>
         `;
       }
 
+      // STEP 3C: DISPENSE CONFIRMED
       if (state.redeem.step === 'success' && state.redeem.lastResult) {
         const res = state.redeem.lastResult;
         return `
-          <div class="flex-1 bg-white rounded-3xl p-6 shadow-card border border-forest/25 grid grid-cols-12 gap-6 items-center">
-            <div class="col-span-12 lg:col-span-5 flex flex-col items-center text-center space-y-3">
-              <div class="w-24 h-24 rounded-3xl bg-mintwash text-forest flex items-center justify-center text-5xl animate-chute">${res.treat.icon}</div>
-              <span class="px-3.5 py-1 rounded-full bg-forest text-white text-xs font-extrabold">👇 Collect Pack from Dispenser Tray Below</span>
+          <div class="flex-1 bg-white rounded-2xl p-4 shadow-card border border-forest/25 grid grid-cols-12 gap-4 items-center">
+            <div class="col-span-4 flex flex-col items-center text-center space-y-2">
+              <div class="w-20 h-20 rounded-2xl bg-mintwash text-forest flex items-center justify-center text-4xl animate-chute">${res.treat.icon}</div>
+              <span class="px-2.5 py-1 rounded-full bg-forest text-white text-[10px] font-extrabold">👇 Collect From Tray</span>
             </div>
-            <div class="col-span-12 lg:col-span-7 space-y-3.5">
+            <div class="col-span-8 space-y-2.5">
               <div>
-                <span class="px-2.5 py-0.5 rounded-full bg-mintwash text-forest text-[10px] font-extrabold uppercase">✓ IR Drop-Sensor Confirmed</span>
-                <h2 class="font-display font-extrabold text-2xl text-espresso mt-1">${res.treat.name} Dispensed!</h2>
-                <p class="text-xs text-cocoa">20g Sealed Treat Pack · ${res.machineName} (${res.treat.slot})</p>
+                <span class="px-2 py-0.5 rounded-full bg-mintwash text-forest text-[10px] font-extrabold uppercase">✓ IR Drop-Sensor Confirmed</span>
+                <h2 class="font-display font-extrabold ${is4in ? 'text-lg' : 'text-xl'} text-espresso mt-0.5">${res.treat.name}</h2>
+                <p class="text-xs text-cocoa">${res.treat.label} · Sealed Pet Treat Pack</p>
               </div>
-              <div class="bg-sand rounded-2xl p-4 space-y-1.5 text-xs">
-                <div class="flex justify-between"><span>Payment Settled</span><span class="font-extrabold text-forest">${res.chargeLabel}</span></div>
-                <div class="flex justify-between"><span>Remaining ${res.treat.slot} Stock</span><span class="font-bold text-espresso">${res.remaining} pack(s)</span></div>
-                <div class="flex justify-between"><span>IoT Sync Status</span><span class="font-bold ${res.offline ? 'text-tangerine' : 'text-forest'}">${res.offline ? '⏳ Queued for 15m Scheduled Batch Sync' : '✓ Cloud Synced'}</span></div>
+              <div class="bg-sand rounded-xl p-2.5 space-y-1 text-xs">
+                <div class="flex justify-between"><span>Live Spendable PP Settled</span><span class="font-extrabold text-forest">${res.chargeLabel}</span></div>
+                <div class="flex justify-between"><span>${res.treat.label} Remaining</span><span class="font-bold text-espresso">${res.remaining} pack(s)</span></div>
               </div>
-              <div class="grid grid-cols-2 gap-3">
-                <button onclick="state.redeem.step='slots'; renderAll()" class="py-3 rounded-2xl bg-sand hover:bg-apricot text-espresso font-display font-bold text-xs">🦴 Redeem Another Treat</button>
-                <button onclick="goHomeScreen()" class="py-3 rounded-2xl bg-espresso text-white font-display font-bold text-xs">🏠 Done · Welcome Screen</button>
+              <div class="grid grid-cols-2 gap-2">
+                <button onclick="state.redeem.step='compartments'; renderAll()" class="py-2.5 rounded-xl bg-sand text-espresso font-display font-bold text-xs">🦴 Redeem Another</button>
+                <button onclick="goHomeScreen()" class="py-2.5 rounded-xl bg-espresso text-white font-display font-bold text-xs">🏠 Done</button>
               </div>
             </div>
           </div>
         `;
       }
 
-      // STEP 2: MACHINE SCREEN QR FOR SELECTED SLOT
+      // STEP 2: 90s PRICE-LOCKED COMPARTMENT QR (LIVE SPENDABLE PP ONLY)
       if (state.redeem.step === 'qr') {
         const pct = Math.max(0, Math.round((state.qrTimerSeconds / 90) * 100));
         return `
-          <div class="flex-1 grid grid-cols-12 gap-4 items-stretch">
-            <div class="col-span-12 lg:col-span-5 bg-white rounded-3xl p-5 shadow-card border border-kraft/20 flex flex-col items-center justify-between text-center">
-              <div class="w-full flex items-center justify-between">
-                <button onclick="state.redeem.step='slots'; stopQRTimer(); renderAll()" class="text-xs font-bold text-cocoa hover:text-espresso">← Change Slot</button>
-                <span class="px-2.5 py-0.5 rounded-full bg-apricot text-tangerine text-[10px] font-extrabold">${tr.slot} Selected</span>
-              </div>
-
-              ${renderDynamicQR(state.redeem.qrToken, 'w-44 h-44', false)}
-
+          <div class="flex-1 grid grid-cols-12 gap-2.5 min-h-0">
+            <div class="col-span-5 bg-white rounded-2xl p-3 shadow-card border border-kraft/20 flex flex-col items-center justify-between text-center">
+              <span class="px-2.5 py-0.5 rounded-full bg-espresso text-white text-[10px] font-extrabold uppercase">${tr.label}</span>
+              ${renderDynamicQR(state.redeem.qrToken, is4in ? 'w-32 h-32' : 'w-40 h-40', false)}
               <div class="w-full space-y-1">
-                <div class="flex justify-between text-xs font-bold">
-                  <span class="text-cocoa">Scan Window</span>
-                  <span id="live-qr-txt" class="font-mono text-tangerine">${state.qrTimerSeconds}s</span>
+                <div class="flex justify-between text-[11px] font-bold">
+                  <span class="text-cocoa">Price-Locked QR</span>
+                  <span id="live-qr-txt" class="font-mono text-tangerine font-extrabold">${state.qrTimerSeconds}s</span>
                 </div>
                 <div class="w-full h-2 bg-sand rounded-full overflow-hidden">
                   <div id="live-qr-bar" class="h-full bg-tangerine transition-all duration-700" style="width:${pct}%"></div>
@@ -1609,95 +1478,89 @@
               </div>
             </div>
 
-            <div class="col-span-12 lg:col-span-7 bg-white rounded-3xl p-5 shadow-card border border-kraft/20 flex flex-col justify-between">
-              <div class="space-y-3">
+            <div class="col-span-7 bg-white rounded-2xl p-3.5 shadow-card border border-kraft/20 flex flex-col justify-between">
+              <div class="space-y-2.5">
                 <div class="flex items-center gap-3">
-                  <div class="w-14 h-14 rounded-2xl bg-sand flex items-center justify-center text-3xl">${tr.icon}</div>
+                  <div class="w-12 h-12 rounded-xl bg-sand flex items-center justify-center text-2xl shrink-0">${tr.icon}</div>
+                  <div class="min-w-0">
+                    <span class="text-[10px] font-extrabold uppercase text-forest">Sealed Pet Treat · ${tr.petType}</span>
+                    <h2 class="font-display font-extrabold ${is4in ? 'text-base' : 'text-lg'} text-espresso leading-tight truncate">${tr.name}</h2>
+                    <p class="text-[11px] text-cocoa">${tr.label} · ${tr.stock} pack(s) available</p>
+                  </div>
+                </div>
+
+                <div class="bg-apricot/65 border border-tangerine/30 rounded-xl p-3 flex items-center justify-between">
                   <div>
-                    <span class="text-[10px] font-extrabold uppercase text-forest">20g Physical Treat · ${tr.petType}</span>
-                    <h2 class="font-display font-extrabold text-xl text-espresso">${tr.name}</h2>
-                    <p class="text-xs text-cocoa">${m.name} · ${tr.slot} (${mStock[tr.id] || 0} in stock)</p>
+                    <p class="text-[10px] font-extrabold uppercase text-tangerine">Live Spendable PP Cost</p>
+                    <p class="text-[11px] text-espresso mt-0.5">Open <strong>PetCycle App → Scan → Redeem Treats</strong></p>
                   </div>
+                  <span class="px-3 py-1.5 rounded-xl bg-tangerine text-white font-display font-extrabold text-sm shrink-0">${tr.cost} PP</span>
                 </div>
 
-                <!-- Dual Redemption Clarity Matching Mobile App -->
-                <div class="grid grid-cols-2 gap-2.5 text-xs">
-                  <div class="bg-apricot/60 border border-tangerine/25 rounded-2xl p-3">
-                    <p class="font-extrabold text-tangerine">🪙 Method 1: Instant Pay</p>
-                    <p class="text-[11px] text-espresso mt-1">Select <strong>Instant Pay</strong> in <em>Scan → Redeem Treats</em> to pay <strong>${tr.cost} Spendable PP</strong>.</p>
-                  </div>
-                  <div class="bg-mintwash/70 border border-forest/25 rounded-2xl p-3">
-                    <p class="font-extrabold text-forest">🎟️ Method 2: App Voucher</p>
-                    <p class="text-[11px] text-espresso mt-1">Select your saved <strong>Pre-Claim 20g Voucher</strong> in the app to dispense for <strong>0 extra PP</strong>.</p>
-                  </div>
-                </div>
-
-                <div class="bg-sand rounded-2xl p-3 text-[11px] text-cocoa flex items-start gap-2">
+                <div class="bg-mintwash/80 rounded-xl p-2.5 text-[11px] text-forest font-semibold flex items-center gap-2">
                   <span>🛡️</span>
-                  <p><strong>Zero-Loss Drop Sensor:</strong> Use the bottom simulator bar to test normal dispense (Instant PP or Voucher) or a <strong>Coil Jam Auto-Refund</strong>.</p>
+                  <span>Zero-Loss Escrow: 0 PP deducted if coil jams or times out.</span>
                 </div>
               </div>
 
-              <button onclick="state.redeem.step='slots'; stopQRTimer(); renderAll()" class="w-full py-2.5 rounded-2xl bg-sand text-cocoa font-bold text-xs">
-                ← Back to All 4 Treat Slots
+              <button onclick="state.redeem.step='compartments'; stopQRTimer(); renderAll()" class="w-full py-2.5 rounded-xl bg-sand hover:bg-apricot text-espresso font-bold text-xs transition">
+                ← Back to Both Compartments
               </button>
             </div>
           </div>
         `;
       }
 
-      // STEP 1: 2x2 LANDSCAPE TREAT DISPENSER SLOT GRID (A1 - B2)
+      // STEP 1: 2 LARGE SIDE-BY-SIDE COMPARTMENT CARDS (BUILT FOR 4"-7" LANDSCAPE)
       return `
-        <div class="flex-1 flex flex-col justify-between gap-3.5">
-          <!-- Top Header & Dual Method Info -->
-          <div class="bg-white rounded-2xl px-4 py-3 shadow-card border border-kraft/20 flex items-center justify-between gap-3 flex-wrap">
-            <div class="flex items-center gap-3">
-              <button onclick="goHomeScreen()" class="px-3 py-1.5 rounded-xl bg-sand hover:bg-apricot text-xs font-bold text-espresso transition">${t('backHome')}</button>
+        <div class="flex-1 flex flex-col justify-between gap-2.5 min-h-0">
+          <!-- Slim Top Action Bar -->
+          <div class="bg-white rounded-2xl px-3 py-2 shadow-card border border-kraft/20 flex items-center justify-between gap-2 shrink-0">
+            <div class="flex items-center gap-2.5">
+              <button onclick="goHomeScreen()" class="px-3 py-1.5 rounded-xl bg-sand hover:bg-apricot text-xs font-extrabold text-espresso">${t('backHome')}</button>
               <div>
-                <h2 class="font-display font-extrabold text-base text-espresso">Select a 20g Pet Treat Slot to Dispense</h2>
-                <p class="text-[11px] text-cocoa">Pay via PetCycle App using <strong>Instant Spendable PP (100–150 PP)</strong> or a <strong>Pre-Claim Voucher (0 extra PP)</strong></p>
+                <h2 class="font-display font-extrabold text-sm text-espresso leading-tight">Select a Luscious Recipe Compartment</h2>
+                <p class="text-[10px] text-cocoa">Live Spendable PP adjusts to current compartment stock · Zero-loss drop sensor</p>
               </div>
             </div>
-            <span class="px-3 py-1 rounded-full bg-mintwash text-forest text-[11px] font-bold">🛡️ Charged Only After IR Drop Confirmation</span>
+            <span class="hidden sm:inline-block px-2.5 py-1 rounded-full bg-mintwash text-forest text-[10px] font-extrabold shrink-0">🛡️ 0-Loss Escrow</span>
           </div>
 
-          <!-- 2x2 Landscape Slot Grid -->
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 flex-1">
-            ${TREAT_CATALOG.map(item => {
-              const count = mStock[item.id] || 0;
-              const jamTicket = state.jammedSlots[`${m.id}_${item.id}`];
+          <!-- 2 Giant Side-by-Side Compartment Cards -->
+          <div class="flex-1 grid grid-cols-2 gap-2.5 min-h-0">
+            ${comps.map(item => {
+              const count = item.stock || 0;
+              const jamTicket = state.jammedSlots[`${m.id}_comp${item.compNo}`];
               const disabled = count <= 0 || !!jamTicket;
               const badge = jamTicket
-                ? `<span class="px-2.5 py-0.5 rounded-full bg-red-100 text-red-700 text-[10px] font-extrabold">⚠️ Coil Jam (${jamTicket})</span>`
+                ? `<span class="px-2 py-0.5 rounded-full bg-red-100 text-red-700 text-[10px] font-extrabold">⚠️ Jam (${jamTicket})</span>`
                 : count === 0
-                  ? `<span class="px-2.5 py-0.5 rounded-full bg-red-50 text-red-600 text-[10px] font-bold">Out of Stock</span>`
+                  ? `<span class="px-2 py-0.5 rounded-full bg-red-50 text-red-600 text-[10px] font-bold">Out of Stock</span>`
                   : count <= 3
-                    ? `<span class="px-2.5 py-0.5 rounded-full bg-apricot text-tangerine text-[10px] font-bold">${count} left · Low Stock</span>`
-                    : `<span class="px-2.5 py-0.5 rounded-full bg-mintwash text-forest text-[10px] font-bold">${count} in slot</span>`;
+                    ? `<span class="px-2 py-0.5 rounded-full bg-apricot text-tangerine text-[10px] font-bold">${count} left · Low</span>`
+                    : `<span class="px-2 py-0.5 rounded-full bg-mintwash text-forest text-[10px] font-bold">${count} in stock</span>`;
 
               return `
-                <button onclick="openSlotRedeemQR('${item.id}')" ${disabled ? 'disabled' : ''} class="text-left bg-white rounded-3xl p-4 shadow-card border-2 transition flex items-center justify-between gap-3 ${
-                  disabled ? 'border-transparent opacity-60 cursor-not-allowed' : 'border-kraft/20 hover:border-tangerine hover:bg-apricot/20 active:scale-[0.99]'
+                <button onclick="openCompartmentRedeemQR(${item.compNo})" ${disabled ? 'disabled' : ''} class="text-left bg-white rounded-2xl ${is4in ? 'p-3' : 'p-4'} shadow-card border-2 transition flex flex-col justify-between min-h-0 ${
+                  disabled ? 'border-transparent opacity-60 cursor-not-allowed' : 'border-kraft/25 hover:border-tangerine hover:bg-apricot/20 active:scale-[0.98]'
                 }">
-                  <div class="flex items-center gap-3.5">
-                    <div class="w-16 h-16 rounded-2xl bg-sand flex flex-col items-center justify-center shrink-0">
-                      <span class="text-2xl leading-none">${item.icon}</span>
-                      <span class="text-[9px] font-extrabold uppercase text-cocoa mt-1">${item.slot}</span>
-                    </div>
-                    <div>
-                      <div class="flex items-center gap-1.5 flex-wrap">
-                        <span class="text-sm font-display font-extrabold text-espresso">${item.name}</span>
-                      </div>
-                      <p class="text-[11px] text-cocoa mt-0.5">20g Sealed Pack · For ${item.petType}s</p>
-                      <div class="flex items-center gap-2 mt-1.5 flex-wrap">
-                        ${badge}
-                        <span class="text-[10px] font-bold text-forest">🎟️ Voucher Eligible</span>
-                      </div>
+                  <div class="flex items-center justify-between gap-2 w-full">
+                    <span class="px-2.5 py-1 rounded-lg bg-espresso text-white text-[10px] font-extrabold uppercase">${item.label}</span>
+                    ${badge}
+                  </div>
+
+                  <div class="my-auto py-1 flex items-center gap-3">
+                    <div class="${is4in ? 'w-12 h-12 text-2xl' : 'w-14 h-14 text-3xl'} rounded-2xl bg-sand flex items-center justify-center shrink-0">${item.icon}</div>
+                    <div class="min-w-0">
+                      <p class="text-[10px] font-extrabold uppercase text-tangerine">Luscious Recipe</p>
+                      <h3 class="font-display font-extrabold ${is4in ? 'text-base' : 'text-lg'} text-espresso leading-tight truncate">${item.flavor}</h3>
+                      <p class="text-[11px] text-cocoa mt-0.5">For ${item.petType} · ~₱${item.estPhp} Pack</p>
                     </div>
                   </div>
-                  <div class="text-right shrink-0">
-                    <span class="px-3 py-1.5 rounded-xl ${disabled ? 'bg-sand text-cocoa' : 'bg-tangerine text-white'} font-display font-extrabold text-xs block">${item.cost} PP</span>
-                    <span class="text-[10px] font-bold text-cocoa/75 block mt-1">${disabled ? 'Unavailable' : 'Tap for QR →'}</span>
+
+                  <div class="w-full pt-2 border-t border-sand flex items-center justify-between">
+                    <span class="px-3 py-1.5 rounded-xl ${disabled ? 'bg-sand text-cocoa' : 'bg-tangerine text-white'} font-display font-extrabold text-sm">${item.cost} PP</span>
+                    <span class="text-xs font-extrabold ${disabled ? 'text-cocoa/50' : 'text-espresso'}">${disabled ? 'Unavailable' : 'Tap for QR →'}</span>
                   </div>
                 </button>
               `;
@@ -1708,48 +1571,45 @@
     }
 
     // =========================================================================
-    // 10. RVM DIAGNOSTICS, STORE-AND-FORWARD QUEUE & NAVIGATION
+    // 10. EDGE CONTROLLER DIAGNOSTICS MODAL & NAVIGATION
     // =========================================================================
     function openDiagnosticsModal() {
       const m = getActiveMachine();
       const offline = isMachineOffline(m);
       showModal(`
-        <div class="space-y-3.5">
+        <div class="space-y-2.5">
           <div class="flex items-center justify-between">
             <div>
-              <span class="px-2 py-0.5 rounded-full bg-mintwash text-forest text-[10px] font-extrabold uppercase">RVM Edge Controller</span>
-              <h3 class="font-display font-extrabold text-base text-espresso mt-0.5">${m.name} (${m.code})</h3>
+              <span class="px-2 py-0.5 rounded-full bg-mintwash text-forest text-[9px] font-extrabold uppercase">Edge Diagnostics</span>
+              <h3 class="font-display font-extrabold text-sm text-espresso mt-0.5">${m.name} (${m.code})</h3>
             </div>
-            <button onclick="closeModal()" class="w-7 h-7 rounded-full bg-sand text-cocoa font-bold text-xs">✕</button>
+            <button onclick="closeModal()" class="w-6 h-6 rounded-full bg-sand text-cocoa font-bold text-xs">✕</button>
           </div>
 
-          <div class="bg-sand rounded-2xl p-3.5 text-xs space-y-1.5 border border-kraft/25">
-            <div class="flex justify-between"><span>IoT Sync Architecture</span><span class="font-bold text-espresso">Store &amp; Forward (${state.syncIntervalMins}m Scheduled Batch)</span></div>
-            <div class="flex justify-between"><span>Current Link Status</span><span class="font-bold ${offline ? 'text-tangerine' : 'text-forest'}">${offline ? '📡 Offline-Local (Operating Normally)' : '☁️ Online · Last Sync ' + m.lastSync}</span></div>
-            <div class="flex justify-between"><span>Storage Bin Fill</span><span class="font-bold text-espresso">${m.bin}% Capacity</span></div>
-            <div class="flex justify-between"><span>Pending Signed Packets</span><span class="font-mono font-extrabold text-tangerine">${state.localQueue.length}</span></div>
+          <div class="bg-sand rounded-xl p-2.5 text-[11px] space-y-1 border border-kraft/25">
+            <div class="flex justify-between"><span>Sync Mode</span><span class="font-bold">${state.syncIntervalMins}m Store &amp; Forward</span></div>
+            <div class="flex justify-between"><span>Link State</span><span class="font-bold ${offline ? 'text-tangerine' : 'text-forest'}">${offline ? '📡 Offline-Local' : '☁️ Online (' + m.lastSync + ')'}</span></div>
+            <div class="flex justify-between"><span>Storage Bin</span><span class="font-bold">${m.bin}% Full</span></div>
+            <div class="flex justify-between"><span>Queued Packets</span><span class="font-mono font-extrabold text-tangerine">${state.localQueue.length}</span></div>
           </div>
 
-          <div>
-            <p class="text-[11px] font-bold text-cocoa mb-1.5">Pending Local Store-and-Forward Ledger</p>
-            <div class="space-y-1.5 max-h-40 overflow-y-auto kiosk-scroll">
-              ${state.localQueue.length === 0 ? `
-                <p class="text-xs text-cocoa/65 bg-sand/60 rounded-xl p-3 text-center">✓ 0 packets waiting — local RVM SQLite ledger is synced with cloud.</p>
-              ` : state.localQueue.map(pkt => `
-                <div class="bg-sand/75 rounded-xl p-2.5 border border-kraft/20 flex items-center justify-between gap-2 text-[11px]">
-                  <div class="min-w-0">
-                    <p class="font-bold text-espresso">${pkt.id} · ${pkt.kind}</p>
-                    <p class="text-[10px] text-cocoa truncate">${pkt.detail}</p>
-                  </div>
-                  <span class="text-[10px] font-bold text-tangerine shrink-0">${pkt.time}</span>
+          <div class="space-y-1 max-h-28 overflow-y-auto kiosk-scroll">
+            ${state.localQueue.length === 0 ? `
+              <p class="text-[11px] text-cocoa/70 bg-sand/60 rounded-xl p-2 text-center">✓ 0 packets waiting — local ledger synced.</p>
+            ` : state.localQueue.map(pkt => `
+              <div class="bg-sand/75 rounded-lg p-2 border border-kraft/20 flex items-center justify-between gap-2 text-[10px]">
+                <div class="min-w-0">
+                  <p class="font-bold text-espresso truncate">${pkt.id} · ${pkt.kind}</p>
+                  <p class="text-cocoa truncate">${pkt.detail}</p>
                 </div>
-              `).join('')}
-            </div>
+                <span class="font-bold text-tangerine shrink-0">${pkt.time}</span>
+              </div>
+            `).join('')}
           </div>
 
           <div class="grid grid-cols-2 gap-2">
-            <button onclick="runScheduledBatchSync(); closeModal();" class="py-2.5 rounded-xl bg-forest text-white font-bold text-xs">🔄 Run 15m Batch Sync</button>
-            <button onclick="toggleOfflineRVM(); closeModal();" class="py-2.5 rounded-xl bg-espresso text-white font-bold text-xs">${offline ? '☁️ Restore Cloud Link' : '📡 Switch to Offline'}</button>
+            <button onclick="runScheduledBatchSync(); closeModal();" class="py-2 rounded-xl bg-forest text-white font-bold text-xs">🔄 15m Batch Sync</button>
+            <button onclick="toggleOfflineRVM(); closeModal();" class="py-2 rounded-xl bg-espresso text-white font-bold text-xs">${offline ? '☁️ Go Online' : '📡 Go Offline'}</button>
           </div>
         </div>
       `);
@@ -1761,20 +1621,20 @@
       state.screen = 'idle';
       renderAll();
       const m = getActiveMachine();
-      showToast(`Switched HMI to ${m.name} (${isMachineOffline(m) ? 'Offline-Local' : 'Batch Synced'})`, 'dark');
+      showToast(`Machine: ${m.name}`, 'dark');
     }
 
     function toggleSimulateBinFull() {
       const m = getActiveMachine();
       m.bin = m.bin >= 95 ? 20 : 98;
       renderAll();
-      showToast(m.bin >= 95 ? `🗑️ ${m.name} bin at 98% — Intake locked, treats still active!` : `🗑️ ${m.name} bin emptied to 20%!`, m.bin >= 95 ? 'orange' : 'green');
+      showToast(m.bin >= 95 ? '🗑️ Bin 98% — Intake locked, treats open!' : '🗑️ Bin emptied to 20%!', m.bin >= 95 ? 'orange' : 'green');
     }
 
     function setLanguage(lang) {
       state.lang = lang;
       renderAll();
-      showToast(lang === 'fil' ? 'Naka-Filipino na ang Machine Screen!' : 'Machine screen switched to English.', 'dark');
+      showToast(lang === 'fil' ? 'Naka-Filipino na!' : 'English active.', 'dark');
     }
 
     function goHomeScreen() {

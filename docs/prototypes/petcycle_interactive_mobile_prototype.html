@@ -282,12 +282,14 @@
       { id: 'shelter3', name: 'Partner Shelter Drop-off #3', status: 'Offline-Local', defaultOffline: true, lastSync: '34m ago', bin: 31 }
     ];
 
-    const TREAT_CATALOG = [
-      { id: 'chicken', name: 'Chicken & Rice Dog Biscuits', petType: 'Dog', slot: 'Slot A1', cost: 100, icon: '🍗' },
-      { id: 'salmon',  name: 'Salmon Crunch Cat Bites', petType: 'Cat', slot: 'Slot A2', cost: 120, icon: '🐟' },
-      { id: 'peanut',  name: 'Peanut Butter Dental Chews', petType: 'Dog', slot: 'Slot B1', cost: 150, icon: '🦴' },
-      { id: 'tuna',    name: 'Tuna & Catnip Minis', petType: 'Cat', slot: 'Slot B2', cost: 140, icon: '🐠' }
-    ];
+    const LUSCIOUS_SKUS = {
+      chicken_breast: { id: 'chicken_breast', flavor: 'Chicken Breast', name: 'Luscious Recipe · Chicken Breast', petType: 'Dogs & Cats', estPhp: 35, defaultCost: 110, icon: '🍗' },
+      chicken_liver:  { id: 'chicken_liver',  flavor: 'Chicken Liver',  name: 'Luscious Recipe · Chicken Liver',  petType: 'Dogs & Cats', estPhp: 45, defaultCost: 140, icon: '🥩' },
+      beef_bites:     { id: 'beef_bites',     flavor: 'Beef & Liver Bites', name: 'Luscious Recipe · Beef & Liver Bites', petType: 'Dogs', estPhp: 55, defaultCost: 170, icon: '🦴' },
+      salmon_jerky:   { id: 'salmon_jerky',   flavor: 'Salmon & Chicken Jerky', name: 'Luscious Recipe · Salmon & Chicken Jerky', petType: 'Cats & Dogs', estPhp: 60, defaultCost: 190, icon: '🐟' }
+    };
+
+    const LUSCIOUS_SKU_ORDER = ['chicken_breast', 'chicken_liver', 'beef_bites', 'salmon_jerky'];
 
     const GEM_BUNDLES = [
       { id: 'gem50', gems: 50, bonus: 0, price: 49.00, label: 'Starter Supporter', badge: '' },
@@ -396,21 +398,28 @@
       },
       redeem: {
         machineId: 'ucc1',
-        selectedTreatId: 'chicken',
-        payMethod: 'pp', // 'pp' (Instant Spendable PP) | 'voucher' (Pre-Claim Voucher)
-        selectedVoucherId: 'V-101',
+        selectedCompNo: 1,
         step: 'select', // 'select' | 'scan' | 'jam_refund'
         jammedSlots: {},
         lastJamReport: null,
-        stock: {
-          ucc1: { chicken: 8, salmon: 3, peanut: 5, tuna: 0 },
-          ucc2: { chicken: 4, salmon: 9, peanut: 0, tuna: 6 },
-          shelter3: { chicken: 6, salmon: 4, peanut: 2, tuna: 5 }
+        compartments: {
+          ucc1: [
+            { compNo: 1, label: 'Compartment 1', skuId: 'chicken_breast', cost: 110, stock: 8 },
+            { compNo: 2, label: 'Compartment 2', skuId: 'chicken_liver',  cost: 140, stock: 4 }
+          ],
+          ucc2: [
+            { compNo: 1, label: 'Compartment 1', skuId: 'chicken_liver',  cost: 140, stock: 6 },
+            { compNo: 2, label: 'Compartment 2', skuId: 'beef_bites',     cost: 170, stock: 0 }
+          ],
+          shelter3: [
+            { compNo: 1, label: 'Compartment 1', skuId: 'chicken_breast', cost: 110, stock: 5 },
+            { compNo: 2, label: 'Compartment 2', skuId: 'salmon_jerky',   cost: 190, stock: 2 }
+          ]
         }
       },
       transactions: [
         { id: 'TX-902', type: 'deposit', title: 'UCC Congressional #1', detail: '3 PET Bottles, 2 Aluminum Cans', amount: '+60 PP · +85 EXP', date: 'Today, 2:15 PM', syncStatus: 'synced' },
-        { id: 'TX-899', type: 'shop', title: 'Basic Pet Food', detail: 'Redeemed with Spendable Paw Points', amount: '-20 PP', date: 'Yesterday, 5:40 PM', syncStatus: 'synced' },
+        { id: 'TX-899', type: 'shop', title: 'Basic Virtual Pet Snack', detail: 'Redeemed with Spendable Paw Points', amount: '-20 PP', date: 'Yesterday, 5:40 PM', syncStatus: 'synced' },
         { id: 'TX-891', type: 'donation', title: 'Direct Shelter Support', detail: 'Partnered Animal Shelter Fund', amount: '-15 Gems', date: 'Dec 20, 11:10 AM', syncStatus: 'synced' }
       ],
       shop: {
@@ -435,9 +444,6 @@
         unlockedFrames: ['default'],
         showcasedBadge: 'Eco-Pup / Eco-Kit Starter'
       },
-      vouchers: [
-        { id: 'V-101', title: 'Pre-Claim 20g Pet Treat Voucher', subtitle: 'Valid for any 20g machine slot (A1–B2) · 0 extra PP', code: 'PETC-20G-8492', status: 'Active', date: 'Valid until Jan 31, 2027' }
-      ],
       settings: {
         gamificationAlerts: true,
         communityAlerts: true,
@@ -446,7 +452,7 @@
       },
       notifications: [
         { id: 1, category: 'Transactional', title: 'Deposit Verified (+60 PP)', body: '3 PET bottles & 2 cans credited from UCC Congressional #1.', time: '2h ago', read: false, targetTab: 'scan' },
-        { id: 2, category: 'Community', title: 'Community Goal at 68%!', body: '3,420 / 5,000 items reached — 6.84 kg of pet food secured for shelter.', time: '5h ago', read: false, targetTab: 'home' },
+        { id: 2, category: 'Community', title: 'Community Goal at 68%!', body: '3,420 / 5,000 items reached — 34 Luscious Recipe treat packs secured for partner shelters.', time: '5h ago', read: false, targetTab: 'home' },
         { id: 3, category: 'Gamification', title: 'Almost at Tier 2 Milestone!', body: 'Recycle 2 more items to unlock Neighborhood Recycler.', time: '1d ago', read: false, targetTab: 'impact' },
         { id: 4, category: 'Anonymous', title: 'Batched Community Deposits', body: 'A kind stranger just donated 5 bottles to the machine!', time: '1d ago', read: true, targetTab: 'home' }
       ]
@@ -1034,8 +1040,8 @@
       const expNeeded = getExpNeeded(state.pet.level);
       const expPct = Math.min(100, Math.round((state.pet.exp / expNeeded) * 100));
       const goalPct = Math.min(100, Math.round((state.communityGoal.current / state.communityGoal.target) * 100));
-      const kgDonated = (state.communityGoal.current / 500).toFixed(2);
-      const targetKg = (state.communityGoal.target / 500).toFixed(0);
+      const packsDonated = Math.floor(state.communityGoal.current / 100);
+      const targetPacks = Math.floor(state.communityGoal.target / 100);
 
       const moodColors = {
         Happy: 'bg-mintwash text-forest',
@@ -1058,7 +1064,7 @@
           </div>
           <div class="flex items-center justify-between text-[11px] text-cocoa">
             <span><strong class="text-espresso">${state.communityGoal.current.toLocaleString()}</strong> / ${state.communityGoal.target.toLocaleString()} items</span>
-            <span class="font-semibold text-forest">${kgDonated} / ${targetKg} kg food</span>
+            <span class="font-semibold text-forest">${packsDonated} / ${targetPacks} Luscious Recipe packs</span>
           </div>
         </div>
 
@@ -1113,7 +1119,7 @@
         <div class="bg-white rounded-2xl p-3.5 shadow-card flex items-center justify-between">
           <div>
             <p class="font-display font-bold text-sm text-espresso">${t('checkInBtn')}</p>
-            <p class="text-[11px] text-cocoa/80">+5 EXP &amp; +1 Basic Pet Food · <span class="text-forest font-semibold">0 Paw Points</span></p>
+            <p class="text-[11px] text-cocoa/80">+5 EXP &amp; +1 Virtual Pet Snack · <span class="text-forest font-semibold">0 Paw Points</span></p>
           </div>
           <button onclick="doDailyCheckIn()" ${state.pet.checkInDone ? 'disabled' : ''} class="px-4 py-2 rounded-xl text-xs font-bold transition ${state.pet.checkInDone ? 'bg-sand text-cocoa/50 cursor-not-allowed' : 'bg-tangerine hover:bg-[#d5651a] text-white shadow-sm'}">
             ${state.pet.checkInDone ? '✓ ' + t('checkInDone') : 'Claim'}
@@ -1244,7 +1250,7 @@
       const cans = state.analytics.cans[p];
       const totalPcs = bottles + cans;
       const estKg = ((bottles * 0.025) + (cans * 0.015)).toFixed(2);
-      const shelterFoodKg = (totalPcs / 500).toFixed(3);
+      const shelterTreatPacks = (totalPcs / 100).toFixed(1);
       const lifetimeItems = getTotalLifetimeItems();
 
       const rawList = state.analytics.leaderboardTab === 'overall' ? [...LEADERBOARD_OVERALL] : [...LEADERBOARD_WEEKLY];
@@ -1284,7 +1290,7 @@
               <p class="font-display font-extrabold text-2xl text-espresso mt-1">${estKg} <span class="text-sm font-semibold text-cocoa">kg</span></p>
             </div>
             <div class="mt-2 pt-2 border-t border-sand text-[11px] text-forest font-semibold">
-              🥣 ~${shelterFoodKg} kg shelter food
+              🦴 ~${shelterTreatPacks} shelter treat packs
             </div>
           </div>
         </div>
@@ -1454,22 +1460,16 @@
       if (topTab === 'redeem') {
         const machine = MACHINES.find(m => m.id === state.redeem.machineId) || MACHINES[0];
         const machineOffline = isMachineOffline(machine);
-        const mStock = state.redeem.stock[machine.id] || {};
-        const activeVouchers = state.vouchers.filter(v => v.status === 'Active');
-        const usingVoucher = state.redeem.payMethod === 'voucher';
-        let activeVoucher = activeVouchers.find(v => v.id === state.redeem.selectedVoucherId) || activeVouchers[0] || null;
-        if (usingVoucher && activeVoucher && state.redeem.selectedVoucherId !== activeVoucher.id) {
-          state.redeem.selectedVoucherId = activeVoucher.id;
-        }
+        const compartments = getMachineCompartments(machine.id);
 
-        // STEP 3: DEDICATED FAILED-DISPENSE / SLOT JAM AUTO-REFUND SCREEN
+        // STEP 3: DEDICATED FAILED-DISPENSE / COMPARTMENT JAM AUTO-REFUND SCREEN
         if (state.redeem.step === 'jam_refund' && state.redeem.lastJamReport) {
           const jam = state.redeem.lastJamReport;
           return `
             ${topSwitchHtml}
 
             <div class="flex items-center justify-between px-1">
-              <button onclick="state.redeem.step='select'; renderApp()" class="text-xs font-bold text-cocoa hover:text-espresso">← Pick Another Slot</button>
+              <button onclick="state.redeem.step='select'; renderApp()" class="text-xs font-bold text-cocoa hover:text-espresso">← Pick Another Compartment</button>
               <span class="px-2.5 py-0.5 rounded-full bg-mintwash text-forest text-[10px] font-extrabold">🛡️ Auto-Refund Protected</span>
             </div>
 
@@ -1488,10 +1488,10 @@
                 <span class="w-7 h-7 rounded-full bg-forest text-white flex items-center justify-center text-xs font-bold shrink-0">✓</span>
                 <div class="text-xs">
                   <p class="font-extrabold text-forest">
-                    ${jam.usedVoucher ? `Voucher ${jam.voucherCode} Restored to Active` : `0 Paw Points Charged (${jam.heldAmount} PP Released)`}
+                    0 Paw Points Charged (${jam.heldAmount} PP Released)
                   </p>
                   <p class="text-[10px] text-espresso/80">
-                    ${jam.usedVoucher ? 'Your Pre-Claim Voucher was not consumed and is ready for another slot.' : `Your Spendable Balance remains intact at ${state.currencies.spendablePP} PP.`}
+                    Your Spendable Balance remains intact at ${state.currencies.spendablePP} PP.
                   </p>
                 </div>
               </div>
@@ -1537,7 +1537,7 @@
             <!-- Actionable Recovery Buttons -->
             <div class="space-y-2">
               <button onclick="state.redeem.step='select'; renderApp()" class="w-full py-3 rounded-2xl bg-gradient-to-r from-tangerine to-forest text-white font-display font-bold text-xs shadow-md">
-                Try Another In-Stock Slot →
+                Try Other Compartment →
               </button>
               <div class="grid grid-cols-2 gap-2">
                 <button onclick="viewJamInHistory()" class="py-2.5 rounded-xl bg-white border border-kraft/30 text-espresso text-[11px] font-bold">📜 View in History</button>
@@ -1547,41 +1547,39 @@
           `;
         }
 
-        const selectedTreat = TREAT_CATALOG.find(tr => tr.id === state.redeem.selectedTreatId);
-        const selJamKey = selectedTreat ? `${machine.id}_${selectedTreat.id}` : '';
+        const selectedTreat = compartments.find(c => c.compNo === state.redeem.selectedCompNo) || compartments[0];
+        const selJamKey = selectedTreat ? `${machine.id}_comp${selectedTreat.compNo}` : '';
         const selIsJammed = !!(selJamKey && state.redeem.jammedSlots[selJamKey]);
-        const selStock = selectedTreat ? (mStock[selectedTreat.id] || 0) : 0;
-        const canAffordSelected = usingVoucher ? !!activeVoucher : (selectedTreat && state.currencies.spendablePP >= selectedTreat.cost);
+        const selStock = selectedTreat ? (selectedTreat.stock || 0) : 0;
+        const canAffordSelected = !!(selectedTreat && state.currencies.spendablePP >= selectedTreat.cost);
         const canRedeem = !!(selectedTreat && selStock > 0 && !selIsJammed && canAffordSelected);
 
         // STEP 2: QR SCANNER FOR MACHINE DISPENSE
         if (state.redeem.step === 'scan' && selectedTreat) {
-          const payBadge = usingVoucher && activeVoucher
-            ? `🎟️ ${activeVoucher.code} (0 PP)`
-            : `${selectedTreat.cost} PP Hold`;
+          const payBadge = `${selectedTreat.cost} PP Hold`;
           return `
             ${topSwitchHtml}
             ${renderIoTSyncBanner()}
 
             <div class="bg-espresso text-white rounded-3xl p-4 shadow-card space-y-3">
               <div class="flex items-center justify-between">
-                <button onclick="state.redeem.step='select'; renderApp()" class="text-xs font-bold text-kraft hover:text-white">← Back to Treats</button>
+                <button onclick="state.redeem.step='select'; renderApp()" class="text-xs font-bold text-kraft hover:text-white">← Back to Compartments</button>
                 <span class="px-2.5 py-0.5 rounded-full ${machineOffline ? 'bg-amberwarm/25 text-amberwarm' : 'bg-forest/35 text-mintwash'} text-[10px] font-bold">
                   ${machineOffline ? '📡 Offline-Local Handshake' : '☁️ Scheduled-Sync RVM'}
                 </span>
               </div>
 
-              <!-- Selected Treat & Payment Summary Card -->
+              <!-- Selected Compartment & Live PP Summary Card -->
               <div class="bg-white/10 rounded-2xl p-3 flex items-center justify-between gap-2">
                 <div class="flex items-center gap-2.5 min-w-0">
                   <span class="text-2xl shrink-0">${selectedTreat.icon}</span>
                   <div class="min-w-0">
                     <p class="text-xs font-bold truncate">${selectedTreat.name}</p>
-                    <p class="text-[10px] text-kraft truncate">20g Pack · ${machine.name} · ${selectedTreat.slot}</p>
+                    <p class="text-[10px] text-kraft truncate">${selectedTreat.label} · ${machine.name} · Sealed Treat Pack</p>
                     <p class="text-[10px] text-mintwash font-semibold mt-0.5">🛡️ Charged only after IR drop-sensor confirms</p>
                   </div>
                 </div>
-                <span class="px-2.5 py-1 rounded-xl ${usingVoucher ? 'bg-forest' : 'bg-tangerine'} text-white text-[11px] font-extrabold shrink-0">${payBadge}</span>
+                <span class="px-2.5 py-1 rounded-xl bg-tangerine text-white text-[11px] font-extrabold shrink-0">${payBadge}</span>
               </div>
 
               <!-- QR Viewfinder -->
@@ -1593,7 +1591,7 @@
                   <div class="absolute bottom-0 right-0 w-6 h-6 border-b-4 border-r-4 border-leaf rounded-br-lg"></div>
                   <div class="absolute left-2 right-2 h-0.5 bg-gradient-to-r from-tangerine via-amberwarm to-leaf shadow-[0_0_10px_#E87424] animate-laser"></div>
                 </div>
-                <p class="text-[11px] text-white/80 mt-2 px-4 text-center">Scan the Redeem QR code on the PetCycle touchscreen (${machineOffline ? 'works offline via signed token' : 'single-use 90s token'})</p>
+                <p class="text-[11px] text-white/80 mt-2 px-4 text-center">Scan the ${selectedTreat.label} Redeem QR on the PetCycle touchscreen (${machineOffline ? 'works offline via signed token' : 'single-use 90s price-locked token'})</p>
               </div>
             </div>
 
@@ -1601,7 +1599,7 @@
             <div class="bg-white rounded-2xl p-4 shadow-card border border-tangerine/25 space-y-2">
               <p class="text-[11px] font-extrabold uppercase tracking-wide text-tangerine">Simulate Machine Dispense Outcome</p>
               <button onclick="confirmDispenseTreat()" class="w-full py-3 px-3.5 rounded-xl bg-gradient-to-r from-forest to-[#246840] text-white text-xs font-bold shadow-sm active:scale-[0.99] transition">
-                ✓ Drop-Sensor Confirmed · Dispense (${usingVoucher ? 'Consume Voucher · 0 PP' : `-${selectedTreat.cost} PP`})
+                ✓ Drop-Sensor Confirmed · Dispense (-${selectedTreat.cost} Spendable PP)
               </button>
               <div class="grid grid-cols-2 gap-2">
                 <button onclick="triggerSlotJamRefund()" class="py-2.5 px-2.5 rounded-xl bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-[11px] font-bold transition">⚠️ Failed-Dispense / Jam</button>
@@ -1611,60 +1609,30 @@
           `;
         }
 
-        // STEP 1: SELECT MACHINE, PAYMENT METHOD (INSTANT PP vs PRE-CLAIM VOUCHER) & TREAT
-        let ctaLabel = 'Select an In-Stock Treat';
-        if (selectedTreat && selIsJammed) ctaLabel = `${selectedTreat.slot} Flagged Jammed — Pick Another Slot`;
-        else if (selectedTreat && selStock <= 0) ctaLabel = 'Selected Treat is Out of Stock';
-        else if (usingVoucher && !activeVoucher) ctaLabel = 'No Active Pre-Claim Voucher — Buy in Shop or Use PP';
-        else if (!usingVoucher && selectedTreat && state.currencies.spendablePP < selectedTreat.cost) ctaLabel = `Need ${selectedTreat.cost - state.currencies.spendablePP} More Paw Points`;
-        else if (selectedTreat && usingVoucher && activeVoucher) ctaLabel = `Scan Machine with Voucher (${activeVoucher.code} · 0 PP) →`;
+        // STEP 1: SELECT MACHINE & 2 DYNAMIC LUSCIOUS RECIPE COMPARTMENTS (LIVE SPENDABLE PP ONLY)
+        let ctaLabel = 'Select an In-Stock Compartment';
+        if (selectedTreat && selIsJammed) ctaLabel = `${selectedTreat.label} Flagged Jammed — Pick Other Compartment`;
+        else if (selectedTreat && selStock <= 0) ctaLabel = `${selectedTreat.label} is Out of Stock`;
+        else if (selectedTreat && state.currencies.spendablePP < selectedTreat.cost) ctaLabel = `Need ${selectedTreat.cost - state.currencies.spendablePP} More Spendable PP`;
         else if (selectedTreat) ctaLabel = `Scan Machine Screen to Redeem (${selectedTreat.cost} PP) →`;
 
         return `
           ${topSwitchHtml}
           ${renderIoTSyncBanner()}
 
-          <!-- Dual Redemption Method Clarity & Machine Selector -->
+          <!-- Live Spendable PP Wallet & Machine Selector -->
           <div class="bg-white rounded-2xl p-4 shadow-card space-y-3">
-            <div class="flex items-center justify-between">
+            <div class="flex items-center justify-between gap-2">
               <div>
-                <p class="text-[10px] font-bold uppercase text-cocoa/70">Redemption Payment Method</p>
-                <p class="text-[11px] text-cocoa">Pay directly with PP <strong>or</strong> apply a saved Shop Voucher</p>
+                <p class="text-[10px] font-bold uppercase text-cocoa/70">Live Spendable PP Redemption</p>
+                <p class="text-xs font-extrabold text-espresso">Wallet Balance: <span class="text-tangerine">${state.currencies.spendablePP} Spendable PP</span></p>
               </div>
-              <span class="px-2 py-1 rounded-xl bg-mintwash text-forest text-[10px] font-bold text-right leading-tight">Rank never<br/>drops</span>
+              <span class="px-2.5 py-1 rounded-xl bg-mintwash text-forest text-[10px] font-bold text-right leading-tight shrink-0">Lifetime PP<br/>never drops</span>
             </div>
 
-            <!-- Segmented Method Toggle: Method 1 (Instant PP) vs Method 2 (Pre-Claim Voucher) -->
-            <div class="grid grid-cols-2 gap-1.5 bg-sand p-1 rounded-xl text-[11px] font-bold">
-              <button onclick="setRedeemPayMethod('pp')" class="py-2 px-2 rounded-lg transition text-center ${!usingVoucher ? 'bg-tangerine text-white shadow-sm' : 'text-cocoa'}">
-                🪙 Instant Pay (${state.currencies.spendablePP} PP)
-              </button>
-              <button onclick="setRedeemPayMethod('voucher')" class="py-2 px-2 rounded-lg transition text-center ${usingVoucher ? 'bg-forest text-white shadow-sm' : 'text-cocoa'}">
-                🎟️ Voucher (${activeVouchers.length} Active)
-              </button>
-            </div>
-
-            ${usingVoucher ? (activeVoucher ? `
-              <div class="bg-mintwash border border-forest/25 rounded-xl p-2.5 space-y-1.5">
-                <div class="flex items-center justify-between">
-                  <span class="text-[10px] font-extrabold uppercase text-forest">Method 2 · Pre-Claim Voucher Applied</span>
-                  <span class="text-[10px] font-bold text-forest">0 Extra PP</span>
-                </div>
-                <select onchange="state.redeem.selectedVoucherId=this.value; renderApp()" class="w-full px-2.5 py-1.5 rounded-lg border border-forest/30 text-xs font-bold text-espresso bg-white">
-                  ${activeVouchers.map(v => `<option value="${v.id}" ${v.id === activeVoucher.id ? 'selected' : ''}>${v.code} — ${v.title}</option>`).join('')}
-                </select>
-                <p class="text-[10px] text-cocoa leading-snug">Covers <strong>any in-stock 20g treat slot (A1–B2)</strong>. Voucher is only consumed after drop-sensor confirmation.</p>
-              </div>
-            ` : `
-              <div class="bg-apricot/80 border border-tangerine/30 rounded-xl p-3 flex items-center justify-between gap-2">
-                <p class="text-[11px] text-espresso leading-snug"><strong>No active Pre-Claim Vouchers.</strong> Pre-buy one in Shop to save for later, or switch to Instant Pay.</p>
-                <button onclick="switchTab('shop', 'points')" class="px-2.5 py-1.5 rounded-lg bg-espresso text-white text-[10px] font-bold shrink-0">Shop →</button>
-              </div>
-            `) : `
-              <p class="text-[10px] text-cocoa/80 bg-sand/70 px-3 py-2 rounded-xl leading-snug">
-                <strong>Method 1 · Instant Machine Pay:</strong> Pay 100–150 Spendable PP directly at the machine. Want to reserve a treat for later instead? Buy a Pre-Claim Voucher in <button onclick="switchTab('shop', 'points')" class="font-bold text-tangerine underline">Shop</button>.
-              </p>
-            `}
+            <p class="text-[10px] text-cocoa/85 bg-sand/75 px-3 py-2 rounded-xl leading-snug">
+              <strong>Dynamic Stock Pricing:</strong> Each machine has <strong>2 treat compartments</strong> stocked with sealed <strong>Luscious Recipe</strong> pet treats (₱25–₱60 value). Admin/Shelter staff update the PP cost dynamically based on current stock.
+            </p>
 
             <div>
               <label class="text-[11px] font-bold text-cocoa block mb-1">Select PetCycle Machine</label>
@@ -1679,28 +1647,28 @@
             ${machineOffline ? `
               <div class="bg-apricot/75 border border-amberwarm/35 rounded-xl p-2.5 text-[10px] text-espresso flex items-start gap-2">
                 <span class="text-sm leading-none mt-0.5">📡</span>
-                <p class="leading-snug"><strong>Works Offline (Scheduled Sync):</strong> ${machine.name} dispenses offline via signed local QR. Stock reflects last batch sync (<strong>${machine.lastSync}</strong>) — local IR drop-sensor auto-refunds if empty or jammed.</p>
+                <p class="leading-snug"><strong>Works Offline (Scheduled Sync):</strong> ${machine.name} dispenses offline via signed price-locked QR. Stock &amp; PP reflect last batch sync (<strong>${machine.lastSync}</strong>) — local IR drop-sensor auto-refunds if empty or jammed.</p>
               </div>
             ` : ''}
           </div>
 
-          <!-- Available Pet Treats List -->
+          <!-- 2 Dynamic Luscious Recipe Compartments -->
           <div class="space-y-2.5">
             <div class="flex items-center justify-between px-1">
-              <h3 class="font-display font-bold text-sm text-espresso">Available 20g Pet Treats</h3>
+              <h3 class="font-display font-bold text-sm text-espresso">2 Luscious Recipe Compartments</h3>
               <span class="text-[10px] font-semibold ${machineOffline ? 'text-tangerine' : 'text-cocoa'}">
-                ${machineOffline ? `Est. Stock (Synced ${machine.lastSync})` : `Batch Synced (${machine.lastSync})`}
+                ${machineOffline ? `Est. Stock (Synced ${machine.lastSync})` : `Live Admin Config (${machine.lastSync})`}
               </span>
             </div>
 
-            ${TREAT_CATALOG.map(tr => {
-              const stock = mStock[tr.id] || 0;
-              const jamKey = `${machine.id}_${tr.id}`;
+            ${compartments.map(comp => {
+              const stock = comp.stock || 0;
+              const jamKey = `${machine.id}_comp${comp.compNo}`;
               const jamTicket = state.redeem.jammedSlots[jamKey];
               const isJammed = !!jamTicket;
-              const affordable = usingVoucher ? !!activeVoucher : (state.currencies.spendablePP >= tr.cost);
+              const affordable = state.currencies.spendablePP >= comp.cost;
               const disabled = stock === 0 || isJammed;
-              const isSelected = state.redeem.selectedTreatId === tr.id && !disabled;
+              const isSelected = state.redeem.selectedCompNo === comp.compNo && !disabled;
 
               const stockBadge = isJammed
                 ? `<span class="px-2 py-0.5 rounded-full bg-red-100 text-red-700 text-[10px] font-bold">⚠️ Coil Jam (${jamTicket})</span>`
@@ -1708,35 +1676,34 @@
                   ? `<span class="px-2 py-0.5 rounded-full bg-red-50 text-red-600 text-[10px] font-bold">Out of Stock</span>`
                   : stock <= 3
                     ? `<span class="px-2 py-0.5 rounded-full bg-apricot text-tangerine text-[10px] font-bold">${stock} left · Low Stock</span>`
-                    : `<span class="px-2 py-0.5 rounded-full bg-mintwash text-forest text-[10px] font-bold">${stock} in stock</span>`;
+                    : `<span class="px-2 py-0.5 rounded-full bg-mintwash text-forest text-[10px] font-bold">${stock} packs in stock</span>`;
 
               return `
                 <div class="bg-white rounded-2xl p-3.5 shadow-card border-2 transition ${isSelected ? 'border-tangerine bg-apricot/30' : 'border-transparent'} ${disabled ? 'opacity-70' : 'hover:border-kraft/40'}">
-                  <button onclick="selectRedeemTreat('${tr.id}')" ${disabled ? 'disabled' : ''} class="w-full text-left flex items-center justify-between gap-3 ${disabled ? 'cursor-not-allowed' : ''}">
+                  <button onclick="selectRedeemCompartment(${comp.compNo})" ${disabled ? 'disabled' : ''} class="w-full text-left flex items-center justify-between gap-3 ${disabled ? 'cursor-not-allowed' : ''}">
                     <div class="flex items-center gap-3">
-                      <div class="w-11 h-11 rounded-xl bg-sand flex items-center justify-center text-2xl shrink-0">${tr.icon}</div>
+                      <div class="w-11 h-11 rounded-xl bg-sand flex items-center justify-center text-2xl shrink-0">${comp.icon}</div>
                       <div>
                         <div class="flex items-center gap-1.5 flex-wrap">
-                          <p class="text-xs font-bold text-espresso">${tr.name}</p>
+                          <span class="px-1.5 py-0.5 rounded bg-espresso text-white text-[9px] font-extrabold uppercase">${comp.label}</span>
                           ${isSelected ? `<span class="w-4 h-4 rounded-full bg-tangerine text-white text-[10px] flex items-center justify-center font-bold">✓</span>` : ''}
                         </div>
-                        <p class="text-[10px] text-cocoa/80 mt-0.5">20g · ${tr.petType} · ${tr.slot}</p>
+                        <p class="text-xs font-bold text-espresso mt-1">${comp.name}</p>
+                        <p class="text-[10px] text-cocoa/80 mt-0.5">Sealed Pet Treat · ${comp.petType} · ~₱${comp.estPhp} Pack</p>
                         <div class="flex items-center gap-1.5 mt-1.5 flex-wrap">
                           ${stockBadge}
-                          ${!isJammed ? `<span class="text-[10px] font-bold ${affordable ? 'text-forest' : 'text-cocoa/70'}">${usingVoucher ? (activeVoucher ? '🎟️ Covered by Voucher' : 'Need Voucher') : (affordable ? '✓ Affordable' : `Need ${tr.cost - state.currencies.spendablePP} more PP`)}</span>` : ''}
+                          ${!isJammed ? `<span class="text-[10px] font-bold ${affordable ? 'text-forest' : 'text-cocoa/70'}">${affordable ? '✓ Affordable' : `Need ${comp.cost - state.currencies.spendablePP} more PP`}</span>` : ''}
                         </div>
                       </div>
                     </div>
                     <div class="text-right shrink-0">
-                      ${usingVoucher && activeVoucher
-                        ? `<span class="font-display font-extrabold text-sm text-forest block">0 PP</span><span class="text-[10px] line-through text-cocoa/60">${tr.cost} PP</span>`
-                        : `<span class="font-display font-extrabold text-sm text-espresso block">${tr.cost} PP</span>`
-                      }
+                      <span class="font-display font-extrabold text-sm text-espresso block">${comp.cost} PP</span>
+                      <span class="text-[9px] font-semibold text-cocoa/70 block">Live Price</span>
                     </div>
                   </button>
                   ${isJammed ? `
                     <div class="mt-2 pt-2 border-t border-sand flex items-center justify-between text-[10px]">
-                      <span class="text-red-700 font-semibold">Locked until tech clears coil</span>
+                      <span class="text-red-700 font-semibold">Locked until staff clears coil</span>
                       <button onclick="clearDemoJam('${jamKey}')" class="font-bold text-forest underline">Simulate Tech Fix</button>
                     </div>
                   ` : ''}
@@ -1745,12 +1712,24 @@
             }).join('')}
           </div>
 
+          <!-- Prototype Demo Helper: Simulate Admin Restock & Dynamic PP Change -->
+          <div class="bg-white rounded-2xl p-3.5 shadow-card border border-kraft/25 flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <p class="text-[10px] font-extrabold uppercase text-forest">Admin / Shelter Stock Demo</p>
+              <p class="text-[10px] text-cocoa/80 leading-snug">Simulate staff swapping Luscious Recipe stock &amp; updating live PP prices</p>
+            </div>
+            <div class="flex gap-1.5 shrink-0">
+              <button onclick="simulateAdminStockSwap(1)" class="px-2.5 py-1.5 rounded-xl bg-sand hover:bg-apricot text-espresso text-[10px] font-bold transition">Swap Comp 1</button>
+              <button onclick="simulateAdminStockSwap(2)" class="px-2.5 py-1.5 rounded-xl bg-sand hover:bg-apricot text-espresso text-[10px] font-bold transition">Swap Comp 2</button>
+            </div>
+          </div>
+
           <!-- Primary CTA -->
           <div class="space-y-1.5">
             <button onclick="startRedeemScan()" ${!canRedeem ? 'disabled' : ''} class="w-full py-3.5 rounded-2xl font-display font-bold text-xs shadow-md transition ${canRedeem ? 'bg-gradient-to-r from-tangerine to-forest text-white active:scale-[0.99]' : 'bg-kraft/35 text-cocoa/60 cursor-not-allowed'}">
               ${ctaLabel}
             </button>
-            <p class="text-center text-[10px] text-cocoa/75">🛡️ Zero-Loss Guarantee: Points &amp; vouchers deduct only after tray drop-sensor confirmation.</p>
+            <p class="text-center text-[10px] text-cocoa/75">🛡️ Zero-Loss Guarantee: Spendable Paw Points deduct only after tray IR drop-sensor confirmation.</p>
           </div>
         `;
       }
@@ -1952,33 +1931,25 @@
               <span class="text-[10px] text-forest font-semibold">Lifetime PP never drops</span>
             </div>
 
-            <!-- Dual Treat Redemption Clarity Banner -->
+            <!-- Live Machine Spendable PP Redemption Card (No Vouchers) -->
             <div class="bg-white rounded-2xl p-3.5 shadow-card border border-tangerine/25 space-y-2">
-              <div class="flex items-center justify-between">
-                <p class="text-[11px] font-extrabold text-espresso">🦴 2 Ways to Redeem Physical 20g Treats</p>
-                <button onclick="state.scan.topTab='redeem'; state.redeem.payMethod='pp'; switchTab('scan')" class="text-[10px] font-bold text-tangerine underline">At Machine Now? →</button>
+              <div class="flex items-center justify-between gap-2">
+                <p class="text-[11px] font-extrabold text-espresso">🦴 Physical Luscious Recipe Pet Treats</p>
+                <button onclick="state.scan.topTab='redeem'; state.redeem.step='select'; switchTab('scan')" class="text-[10px] font-bold text-tangerine underline shrink-0">Redeem at Machine →</button>
               </div>
-              <div class="grid grid-cols-2 gap-2 text-[10px]">
-                <div class="bg-sand/80 rounded-xl p-2">
-                  <p class="font-bold text-espresso">① Instant at Machine</p>
-                  <p class="text-cocoa/80 mt-0.5 leading-snug">Use <strong>Scan → Redeem Treats</strong> to pay 100–150 PP directly &amp; dispense right away.</p>
-                </div>
-                <div class="bg-apricot/70 rounded-xl p-2">
-                  <p class="font-bold text-tangerine">② Pre-Claim Voucher</p>
-                  <p class="text-cocoa/80 mt-0.5 leading-snug">Buy below (120 PP) to save in <strong>Profile</strong> &amp; dispense any 20g slot later for <strong>0 extra PP</strong>.</p>
-                </div>
-              </div>
+              <p class="text-[10px] text-cocoa/85 bg-sand/80 rounded-xl p-2.5 leading-snug">
+                Physical <strong>Luscious Recipe</strong> treat packs (Compartment 1 &amp; Compartment 2, ₱25–₱60 value) are redeemed directly at any PetCycle RVM using <strong>live Spendable PP</strong> — prices adjust dynamically to current compartment stock.
+              </p>
             </div>
 
-            ${renderShopItemCard('🥣', 'Basic Virtual Pet Food', 'Keeps your digital buddy fed & happy', '20 PP', "buyWithPP('food', 20)")}
-            ${renderShopItemCard('🎟️', 'Pre-Claim 20g Treat Voucher', 'Save for later! Good for any 20g slot (A1–B2) · 0 extra PP at machine', '120 PP', "buyWithPP('voucher', 120)")}
+            ${renderShopItemCard('🥣', 'Basic Virtual Pet Snack', 'Digital buddy snack · Restores Happy mood', '20 PP', "buyWithPP('food', 20)")}
             ${renderShopItemCard('🌿', 'Eco-Collar Cosmetic', 'Wearable green collar with amber tag', state.pet.unlockedCosmetics.includes('collar') ? 'Owned' : '120 PP', "buyWithPP('collar', 120)", state.pet.unlockedCosmetics.includes('collar'))}
           </div>
         ` : sub === 'gems' ? (() => {
           const gemCatalog = [
             { id: 'hat', cat: 'cosmetic', catLabel: 'Cosmetic', icon: '👒', title: 'Explorer Hat', desc: 'Cosmetic safari hat for your Aspin or Puspin', price: '30 Gems', action: "buyWithGems('hat', 30)", owned: state.pet.unlockedCosmetics.includes('hat') },
             { id: 'eco', cat: 'habitat', catLabel: 'Habitat', icon: '🌲', title: 'Eco Trail Habitat', desc: 'Lush green forest backdrop for your pet stage', price: '45 Gems', action: "buyWithGems('eco', 45)", owned: state.pet.unlockedHabitats.includes('eco') },
-            { id: 'premFood', cat: 'premium', catLabel: 'Premium', icon: '✨', title: 'Premium Pet Food', desc: 'Golden sparkles & extended Playful mood (0x EXP boost)', price: '15 Gems', action: "buyWithGems('premFood', 15)", owned: false },
+            { id: 'premFood', cat: 'premium', catLabel: 'Premium', icon: '✨', title: 'Premium Virtual Pet Snack', desc: 'Digital buddy snack · Golden sparkles & extended Playful mood (0x EXP boost)', price: '15 Gems', action: "buyWithGems('premFood', 15)", owned: false },
             { id: 'crown', cat: 'cosmetic', catLabel: 'Cosmetic', icon: '👑', title: 'Golden Crown', desc: 'Royal wearable accessory for PetCycle supporters', price: '80 Gems', action: "buyWithGems('crown', 80)", owned: state.pet.unlockedCosmetics.includes('crown') },
             { id: 'frame', cat: 'premium', catLabel: 'Premium', icon: '🖼️', title: 'Animated Eco Profile Frame', desc: 'Glowing forest-to-tangerine human avatar frame', price: '40 Gems', action: "buyWithGems('frame', 40)", owned: state.user.unlockedFrames.includes('eco') }
           ];
@@ -2082,7 +2053,7 @@
             <div class="w-14 h-14 mx-auto rounded-2xl bg-mintwash flex items-center justify-center text-3xl">🐾</div>
             <div>
               <h3 class="font-display font-extrabold text-base text-espresso">Direct Partner Shelter Support</h3>
-              <p class="text-xs text-cocoa mt-1">Donate Paw Gems directly to our partnered Caloocan animal shelter for food, vaccines, and rescue care.</p>
+              <p class="text-xs text-cocoa mt-1">Donate Paw Gems directly to our partnered Caloocan animal shelter for Luscious Recipe pet treats, vaccines, and rescue care.</p>
             </div>
             <div class="bg-sand rounded-xl p-3 text-xs font-semibold text-espresso">
               Your Total Shelter Gem Donations: <span class="text-forest font-extrabold">${state.communityGoal.shelterGemsDonated} Gems</span>
@@ -2115,7 +2086,7 @@
 
     function renderProfile() {
       const avatarCls = (AVATAR_COLORS[state.user.avatarColor] || AVATAR_COLORS.espresso).cls;
-      const activeVoucherCount = state.vouchers.filter(v => v.status === 'Active').length;
+      const recentRedemptions = state.transactions.filter(tx => tx.type === 'redeem' || tx.type === 'refund').slice(0, 3);
       return `
         <!-- Human User Account Card -->
         <div class="bg-white rounded-3xl p-4 shadow-card flex items-center gap-3.5">
@@ -2153,27 +2124,25 @@
           <button onclick="jumpToPetCustomize()" class="px-3 py-1.5 rounded-xl bg-espresso text-white text-[11px] font-bold shrink-0">Customize Pet →</button>
         </div>
 
-        <!-- My Pre-Claim Vouchers & Redemptions -->
+        <!-- Physical Luscious Recipe Treat Redemptions (Live Spendable PP) -->
         <div class="bg-white rounded-2xl p-4 shadow-card">
-          <div class="flex items-center justify-between mb-2.5">
+          <div class="flex items-center justify-between mb-2.5 gap-2">
             <div>
-              <h3 class="font-display font-bold text-sm text-espresso">My Pre-Claim Vouchers</h3>
-              <p class="text-[10px] text-cocoa/75">${activeVoucherCount} active · Valid for any 20g machine slot (0 extra PP)</p>
+              <h3 class="font-display font-bold text-sm text-espresso">Machine Treat Redemptions</h3>
+              <p class="text-[10px] text-cocoa/75">2 Luscious Recipe compartments · Paid via live Spendable PP</p>
             </div>
-            <button onclick="switchTab('shop', 'points')" class="text-[10px] font-bold text-tangerine hover:underline">+ Get Voucher</button>
+            <button onclick="state.scan.topTab='redeem'; state.redeem.step='select'; switchTab('scan')" class="px-2.5 py-1.5 rounded-xl bg-forest hover:bg-[#246840] text-white text-[10px] font-bold shrink-0 shadow-sm transition">Redeem at Machine →</button>
           </div>
           <div class="space-y-2">
-            ${state.vouchers.map(v => `
-              <div class="p-3 rounded-xl border border-dashed ${v.status === 'Active' ? 'border-tangerine/50 bg-apricot/40' : 'border-kraft/40 bg-sand'} flex items-center justify-between gap-2">
+            ${recentRedemptions.length === 0 ? `
+              <p class="text-[11px] text-cocoa/75 bg-sand/70 rounded-xl p-3">No physical Luscious Recipe treats redeemed yet. Visit any PetCycle RVM and tap <strong>Scan → Redeem Treats</strong> to spend your live Spendable PP (${state.currencies.spendablePP} PP available).</p>
+            ` : recentRedemptions.map(tx => `
+              <div class="p-3 rounded-xl border ${tx.type === 'refund' ? 'border-forest/30 bg-mintwash/50' : 'border-kraft/30 bg-sand/60'} flex items-center justify-between gap-2">
                 <div class="min-w-0">
-                  <p class="text-xs font-bold text-espresso">${v.title}</p>
-                  <p class="font-mono text-[11px] font-bold text-tangerine mt-0.5">${v.code}</p>
-                  <p class="text-[10px] text-cocoa/75">${v.subtitle || 'Any 20g slot (A1–B2)'} · ${v.date}</p>
+                  <p class="text-xs font-bold text-espresso">${tx.title}</p>
+                  <p class="text-[10px] text-cocoa/75">${tx.detail} · ${tx.date}</p>
                 </div>
-                ${v.status === 'Active'
-                  ? `<button onclick="useVoucherAtMachine('${v.id}')" class="px-2.5 py-1.5 rounded-lg bg-forest hover:bg-[#246840] text-white text-[10px] font-bold shrink-0 shadow-sm transition">Redeem at Machine →</button>`
-                  : `<span class="text-[10px] font-bold text-cocoa/60 shrink-0">✓ Redeemed</span>`
-                }
+                <span class="text-[11px] font-extrabold ${tx.type === 'refund' ? 'text-forest' : 'text-tangerine'} shrink-0">${tx.amount}</span>
               </div>
             `).join('')}
           </div>
@@ -2326,8 +2295,8 @@
       state.currencies.basicFood += 1;
       addExp(5);
       renderApp();
-      spawnPetFloatText('+5 EXP · +1 Food');
-      showToast('Daily Check-In claimed! (+5 EXP, +1 Basic Pet Food)', 'green');
+      spawnPetFloatText('+5 EXP · +1 Snack');
+      showToast('Daily Check-In claimed! (+5 EXP, +1 Virtual Pet Snack)', 'green');
     }
 
     function doPetCare(action, emoji) {
@@ -2347,20 +2316,20 @@
     function openFeedModal() {
       showModal(`
         <div class="flex items-center justify-between mb-3">
-          <h3 class="font-display font-extrabold text-base text-espresso">Feed ${state.pet.name}</h3>
+          <h3 class="font-display font-extrabold text-base text-espresso">Feed ${state.pet.name} (Virtual Snacks)</h3>
           <button onclick="closeModal()" class="text-cocoa font-bold text-sm">✕</button>
         </div>
         <div class="space-y-2.5">
           <button onclick="feedPet('basic')" class="w-full p-3.5 rounded-2xl bg-sand hover:bg-apricot flex items-center justify-between text-left transition">
             <div>
-              <p class="text-xs font-bold text-espresso">🥣 Basic Pet Food (${state.currencies.basicFood} left)</p>
-              <p class="text-[10px] text-cocoa">Restores Happy mood</p>
+              <p class="text-xs font-bold text-espresso">🥣 Basic Virtual Pet Snack (${state.currencies.basicFood} left)</p>
+              <p class="text-[10px] text-cocoa">Digital buddy snack · Restores Happy mood</p>
             </div>
             <span class="px-3 py-1 rounded-lg bg-espresso text-white text-[11px] font-bold">Feed</span>
           </button>
           <button onclick="feedPet('premium')" class="w-full p-3.5 rounded-2xl bg-mintwash hover:bg-forest/15 flex items-center justify-between text-left transition">
             <div>
-              <p class="text-xs font-bold text-forest">✨ Premium Pet Food (${state.currencies.premiumFood} left)</p>
+              <p class="text-xs font-bold text-forest">✨ Premium Virtual Pet Snack (${state.currencies.premiumFood} left)</p>
               <p class="text-[10px] text-cocoa">Golden sparkles &amp; Extended Playful Mood (No EXP boost)</p>
             </div>
             <span class="px-3 py-1 rounded-lg bg-forest text-white text-[11px] font-bold">Feed</span>
@@ -2371,14 +2340,14 @@
 
     function feedPet(type) {
       if (type === 'basic') {
-        if (state.currencies.basicFood <= 0) return showToast('No Basic Pet Food left! Buy more in Shop.', 'orange');
+        if (state.currencies.basicFood <= 0) return showToast('No Basic Virtual Pet Snacks left! Buy more in Shop.', 'orange');
         state.currencies.basicFood -= 1;
         state.pet.mood = 'Happy';
         closeModal();
         renderApp();
         spawnPetFloatText('🥣 Yummy!');
       } else {
-        if (state.currencies.premiumFood <= 0) return showToast('No Premium Pet Food left! Visit Paw Gems Shop.', 'orange');
+        if (state.currencies.premiumFood <= 0) return showToast('No Premium Virtual Pet Snacks left! Visit Paw Gems Shop.', 'orange');
         state.currencies.premiumFood -= 1;
         state.pet.mood = 'Playful';
         state.pet.premiumMoodBoost = true;
@@ -2577,26 +2546,49 @@
     function setTxSyncFilter(sf) { state.scan.syncFilter = sf; renderApp(); }
     function toggleHistoryExpand() { state.scan.historyExpanded = !state.scan.historyExpanded; renderApp(); }
 
-    function setRedeemPayMethod(method) {
-      state.redeem.payMethod = method;
-      if (method === 'voucher') {
-        const firstActive = state.vouchers.find(v => v.status === 'Active');
-        if (firstActive) state.redeem.selectedVoucherId = firstActive.id;
-      }
-      renderApp();
+    function getMachineCompartments(machineId) {
+      const list = state.redeem.compartments[machineId] || state.redeem.compartments.ucc1;
+      return list.map(c => {
+        const sku = LUSCIOUS_SKUS[c.skuId] || LUSCIOUS_SKUS.chicken_breast;
+        return {
+          ...c,
+          name: sku.name,
+          flavor: sku.flavor,
+          petType: sku.petType,
+          estPhp: sku.estPhp,
+          icon: sku.icon
+        };
+      });
     }
 
     function setRedeemMachine(machineId) {
       state.redeem.machineId = machineId;
-      const mStock = state.redeem.stock[machineId] || {};
-      const firstInStock = TREAT_CATALOG.find(tr => (mStock[tr.id] || 0) > 0 && !state.redeem.jammedSlots[`${machineId}_${tr.id}`]);
-      state.redeem.selectedTreatId = firstInStock ? firstInStock.id : '';
+      const comps = getMachineCompartments(machineId);
+      const firstInStock = comps.find(c => (c.stock || 0) > 0 && !state.redeem.jammedSlots[`${machineId}_comp${c.compNo}`]);
+      state.redeem.selectedCompNo = firstInStock ? firstInStock.compNo : 1;
       renderApp();
     }
 
-    function selectRedeemTreat(treatId) {
-      state.redeem.selectedTreatId = treatId;
+    function selectRedeemCompartment(compNo) {
+      state.redeem.selectedCompNo = compNo;
       renderApp();
+    }
+
+    function simulateAdminStockSwap(compNo) {
+      const machineId = state.redeem.machineId;
+      const list = state.redeem.compartments[machineId];
+      if (!list) return;
+      const comp = list.find(c => c.compNo === compNo);
+      if (!comp) return;
+      const curIdx = LUSCIOUS_SKU_ORDER.indexOf(comp.skuId);
+      const nextSkuId = LUSCIOUS_SKU_ORDER[(curIdx + 1) % LUSCIOUS_SKU_ORDER.length];
+      const nextSku = LUSCIOUS_SKUS[nextSkuId];
+      comp.skuId = nextSkuId;
+      comp.cost = nextSku.defaultCost;
+      if (comp.stock <= 0) comp.stock = 6;
+      state.redeem.selectedCompNo = compNo;
+      renderApp();
+      showToast(`🛠️ Admin restocked ${comp.label}: ${nextSku.flavor} (${comp.cost} PP)`, 'green');
     }
 
     function clearDemoJam(jamKey) {
@@ -2612,51 +2604,37 @@
 
     function confirmDispenseTreat() {
       const machine = MACHINES.find(m => m.id === state.redeem.machineId);
-      const treat = TREAT_CATALOG.find(tr => tr.id === state.redeem.selectedTreatId);
-      if (!machine || !treat) return;
+      const comps = machine ? getMachineCompartments(machine.id) : [];
+      const treat = comps.find(c => c.compNo === state.redeem.selectedCompNo);
+      const rawComp = machine ? (state.redeem.compartments[machine.id] || []).find(c => c.compNo === state.redeem.selectedCompNo) : null;
+      if (!machine || !treat || !rawComp) return;
 
-      const jamKey = `${machine.id}_${treat.id}`;
-      if ((state.redeem.stock[machine.id][treat.id] || 0) <= 0 || state.redeem.jammedSlots[jamKey]) {
+      const jamKey = `${machine.id}_comp${treat.compNo}`;
+      if ((rawComp.stock || 0) <= 0 || state.redeem.jammedSlots[jamKey]) {
         return triggerSlotJamRefund();
       }
 
-      const usingVoucher = state.redeem.payMethod === 'voucher';
-      const activeVoucher = usingVoucher
-        ? state.vouchers.find(v => v.id === state.redeem.selectedVoucherId && v.status === 'Active')
-        : null;
-
-      if (usingVoucher && !activeVoucher) {
-        return showToast('No active Pre-Claim Voucher selected!', 'orange');
-      }
-      if (!usingVoucher && state.currencies.spendablePP < treat.cost) {
+      if (state.currencies.spendablePP < treat.cost) {
         return showToast('Not enough Spendable Paw Points!', 'orange');
       }
 
       const offlineNow = isMachineOffline(machine);
-      let amountLabel = '';
+      state.currencies.spendablePP -= treat.cost;
+      const amountLabel = `-${treat.cost} PP`;
 
-      if (usingVoucher && activeVoucher) {
-        activeVoucher.status = 'Redeemed';
-        activeVoucher.date = `Redeemed · ${machine.name} (${treat.slot})`;
-        amountLabel = `0 PP (${activeVoucher.code})`;
-      } else {
-        state.currencies.spendablePP -= treat.cost;
-        amountLabel = `-${treat.cost} PP`;
-      }
-
-      state.redeem.stock[machine.id][treat.id] -= 1;
+      rawComp.stock -= 1;
       state.analytics.redeemedTreatsCount += 1;
-      const remainingStock = state.redeem.stock[machine.id][treat.id];
+      const remainingStock = rawComp.stock;
 
       if (offlineNow) {
-        enqueueOfflinePacket(machine.name, 'Offline Dispense', `${treat.slot} · ${treat.name} (${amountLabel})`);
+        enqueueOfflinePacket(machine.name, 'Offline Dispense', `${treat.label} · ${treat.name} (${amountLabel})`);
       }
 
       state.transactions.unshift({
         id: 'TX-' + Math.floor(1000 + Math.random() * 9000),
         type: 'redeem',
         title: `Dispensed: ${treat.name}`,
-        detail: `${machine.name} · ${treat.slot}${usingVoucher ? ' · Pre-Claim Voucher' : ''}`,
+        detail: `${machine.name} · ${treat.label}`,
         amount: amountLabel,
         date: 'Just now',
         syncStatus: offlineNow ? 'queued' : 'synced'
@@ -2665,7 +2643,7 @@
       addNotification(
         'Transactional',
         `Treat Dispensed (${amountLabel})`,
-        `IR drop-sensor confirmed ${treat.name} in ${treat.slot} tray at ${machine.name}.`,
+        `IR drop-sensor confirmed ${treat.name} in ${treat.label} pickup tray at ${machine.name}.`,
         'scan'
       );
 
@@ -2676,14 +2654,14 @@
           <div class="w-14 h-14 mx-auto rounded-full bg-mintwash text-forest flex items-center justify-center text-3xl">🦴</div>
           <div>
             <h3 class="font-display font-extrabold text-lg text-espresso">Treat Dispensed!</h3>
-            <p class="text-xs text-cocoa">IR Drop-Sensor Confirmed · Collect 20g pack from tray</p>
+            <p class="text-xs text-cocoa">IR Drop-Sensor Confirmed · Collect Luscious Recipe pack from tray</p>
           </div>
           <div class="bg-sand rounded-2xl p-3.5 text-xs space-y-1.5 text-left">
             <div class="flex justify-between"><span>Treat</span><span class="font-bold text-espresso">${treat.icon} ${treat.name}</span></div>
-            <div class="flex justify-between"><span>Collect From</span><span class="font-bold text-tangerine">${treat.slot} Tray</span></div>
-            <div class="flex justify-between"><span>Payment Used</span><span class="font-bold text-forest">${usingVoucher && activeVoucher ? `Voucher ${activeVoucher.code} (0 PP)` : `${treat.cost} Spendable PP`}</span></div>
+            <div class="flex justify-between"><span>Collect From</span><span class="font-bold text-tangerine">${treat.label} Tray</span></div>
+            <div class="flex justify-between"><span>Payment Used</span><span class="font-bold text-forest">${treat.cost} Spendable PP</span></div>
             <div class="flex justify-between"><span>IoT Sync</span><span class="font-bold ${offlineNow ? 'text-tangerine' : 'text-forest'}">${offlineNow ? '⏳ Queued for 15m Batch Sync' : '✓ Cloud Synced'}</span></div>
-            <div class="flex justify-between"><span>Est. Slot Stock</span><span class="font-bold text-espresso">${remainingStock} left at ${machine.name}</span></div>
+            <div class="flex justify-between"><span>Est. Compartment Stock</span><span class="font-bold text-espresso">${remainingStock} left at ${machine.name}</span></div>
             <hr class="border-kraft/30 my-1"/>
             <div class="flex justify-between font-extrabold text-forest"><span>Spendable PP Left</span><span>${state.currencies.spendablePP} PP</span></div>
           </div>
@@ -2694,38 +2672,32 @@
 
     function triggerSlotJamRefund() {
       const machine = MACHINES.find(m => m.id === state.redeem.machineId) || MACHINES[0];
-      const treat = TREAT_CATALOG.find(tr => tr.id === state.redeem.selectedTreatId) || TREAT_CATALOG[0];
-      const usingVoucher = state.redeem.payMethod === 'voucher';
-      const activeVoucher = usingVoucher
-        ? state.vouchers.find(v => v.id === state.redeem.selectedVoucherId && v.status === 'Active')
-        : null;
+      const comps = getMachineCompartments(machine.id);
+      const treat = comps.find(c => c.compNo === state.redeem.selectedCompNo) || comps[0];
 
       const refId = 'REF-JAM-' + Math.floor(1000 + Math.random() * 9000);
       const ticketId = '#MNT-' + Math.floor(1000 + Math.random() * 9000);
       const offlineNow = isMachineOffline(machine);
       const nowStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 
-      // Flag slot as jammed so user sees realistic hardware lockout (resettable in demo)
-      state.redeem.jammedSlots[`${machine.id}_${treat.id}`] = ticketId;
+      // Flag compartment as jammed so user sees realistic hardware lockout (resettable in demo)
+      state.redeem.jammedSlots[`${machine.id}_comp${treat.compNo}`] = ticketId;
 
       if (offlineNow) {
-        enqueueOfflinePacket(machine.name, 'Jam Rollback & Alert', `${treat.slot} Timeout · ${refId} · ${ticketId}`);
+        enqueueOfflinePacket(machine.name, 'Jam Rollback & Alert', `${treat.label} Timeout · ${refId} · ${ticketId}`);
       }
 
-      const usedVoucher = !!(usingVoucher && activeVoucher);
-      const holdDesc = usedVoucher ? `Pre-Claim Voucher ${activeVoucher.code}` : `${treat.cost} Spendable PP`;
+      const holdDesc = `${treat.cost} Spendable PP`;
 
       state.redeem.lastJamReport = {
         refId,
         ticketId,
         machineId: machine.id,
         machineName: machine.name,
-        treatId: treat.id,
+        compNo: treat.compNo,
         treatName: treat.name,
         treatIcon: treat.icon,
-        slot: treat.slot,
-        usedVoucher,
-        voucherCode: usedVoucher ? activeVoucher.code : '',
+        slot: treat.label,
         heldAmount: treat.cost,
         holdDesc,
         wasOffline: offlineNow,
@@ -2735,9 +2707,9 @@
       state.transactions.unshift({
         id: refId,
         type: 'refund',
-        title: `Auto-Refund: Jam (${treat.slot})`,
-        detail: `${machine.name} · ${ticketId} · ${usedVoucher ? `${activeVoucher.code} Restored` : '0 PP Charged'}`,
-        amount: usedVoucher ? 'Voucher Safe' : '0 PP',
+        title: `Auto-Refund: Jam (${treat.label})`,
+        detail: `${machine.name} · ${ticketId} · 0 PP Charged`,
+        amount: '0 PP',
         date: 'Just now',
         syncStatus: offlineNow ? 'queued' : 'synced'
       });
@@ -2745,19 +2717,18 @@
       addNotification(
         'Transactional',
         `Dispense Jam Auto-Refund (${refId})`,
-        `${treat.slot} drop-sensor timed out at ${machine.name}. ${usedVoucher ? `Voucher ${activeVoucher.code} restored.` : '0 PP charged.'} Ticket ${ticketId} filed.`,
+        `${treat.label} drop-sensor timed out at ${machine.name}. 0 PP charged (${treat.cost} PP hold released). Ticket ${ticketId} filed.`,
         'scan'
       );
 
-      // Select next available non-jammed treat for convenience when user goes back
-      const mStock = state.redeem.stock[machine.id] || {};
-      const fallbackTreat = TREAT_CATALOG.find(tr => (mStock[tr.id] || 0) > 0 && !state.redeem.jammedSlots[`${machine.id}_${tr.id}`]);
-      if (fallbackTreat) state.redeem.selectedTreatId = fallbackTreat.id;
+      // Select other available non-jammed compartment for convenience when user goes back
+      const fallbackComp = comps.find(c => (c.stock || 0) > 0 && !state.redeem.jammedSlots[`${machine.id}_comp${c.compNo}`]);
+      if (fallbackComp) state.redeem.selectedCompNo = fallbackComp.compNo;
 
       state.redeem.step = 'jam_refund';
       renderApp();
       document.getElementById('app-content').scrollTop = 0;
-      showToast(`🛡️ Drop timeout on ${treat.slot} — Auto-refunded (${refId})`, 'orange');
+      showToast(`🛡️ Drop timeout on ${treat.label} — Auto-refunded (${refId})`, 'orange');
     }
 
     function viewJamInHistory() {
@@ -2781,7 +2752,7 @@
           <div class="w-14 h-14 mx-auto rounded-full bg-red-50 text-red-600 flex items-center justify-center text-2xl">⏱</div>
           <h3 class="font-display font-extrabold text-base text-espresso">Expired Machine QR (90s)</h3>
           <p class="text-xs text-cocoa leading-relaxed">The single-use machine screen QR timed out. Tap refresh on the RVM screen and scan again.</p>
-          <div class="bg-mintwash rounded-xl p-2.5 text-[11px] font-bold text-forest">✓ 0 Paw Points / Vouchers were deducted.</div>
+          <div class="bg-mintwash rounded-xl p-2.5 text-[11px] font-bold text-forest">✓ 0 Spendable Paw Points were deducted.</div>
           <button onclick="closeModal()" class="w-full py-2.5 rounded-xl bg-espresso text-white font-bold text-xs">Got It</button>
         </div>
       `);
@@ -2891,23 +2862,8 @@
       let txTitle = 'Shop Redemption';
       if (item === 'food') {
         state.currencies.basicFood += 1;
-        txTitle = 'Basic Virtual Pet Food';
-        showToast('Purchased +1 Basic Pet Food!', 'green');
-      } else if (item === 'voucher') {
-        const code = 'PETC-20G-' + Math.floor(1000 + Math.random() * 9000);
-        const newId = 'V-' + Date.now();
-        state.vouchers.unshift({
-          id: newId,
-          title: 'Pre-Claim 20g Pet Treat Voucher',
-          subtitle: 'Valid for any 20g machine slot (A1–B2) · 0 extra PP',
-          code,
-          status: 'Active',
-          date: 'Valid for 30 days'
-        });
-        state.redeem.selectedVoucherId = newId;
-        txTitle = `Pre-Claim 20g Voucher (${code})`;
-        addNotification('Transactional', `Pre-Claim Voucher Saved (${code})`, 'Open Profile → My Pre-Claim Vouchers or Scan → Redeem Treats to dispense any 20g treat for 0 extra PP.', 'profile');
-        showToast(`🎟️ Pre-Claim 20g Voucher saved to Profile! (${code})`, 'green');
+        txTitle = 'Basic Virtual Pet Snack';
+        showToast('Purchased +1 Basic Virtual Pet Snack!', 'green');
       } else if (item === 'collar') {
         state.pet.unlockedCosmetics.push('collar');
         state.pet.equippedCosmetics.push('collar');
@@ -3181,18 +3137,9 @@
       showToast(`💚 Thank you! Donated ${amount} Paw Gems to partner shelter.`, 'green');
     }
 
-    // Profile, Vouchers, Legal & Settings Actions
+    // Profile, Legal & Settings Actions
     function setLanguage(lang) { state.lang = lang; renderApp(); showToast(lang === 'fil' ? 'Naka-Filipino na ang app!' : 'Language switched to English', 'dark'); }
     function toggleEcoFrame() { state.user.equippedFrame = state.user.equippedFrame === 'eco' ? 'default' : 'eco'; renderApp(); }
-
-    function useVoucherAtMachine(voucherId) {
-      state.redeem.payMethod = 'voucher';
-      state.redeem.selectedVoucherId = voucherId;
-      state.scan.topTab = 'redeem';
-      state.redeem.step = 'select';
-      switchTab('scan');
-      showToast('🎟️ Voucher applied! Pick any in-stock 20g treat (0 extra PP).', 'green');
-    }
 
     function triggerSampleAnonToast() {
       if (!state.settings.anonToasts) return showToast('Anonymous toasts are currently OFF in settings.', 'orange');
@@ -3240,7 +3187,7 @@
             ['1. Transparent 60 / 30 / 10 Net Revenue Split', 'Gross PHP prices include 12% VAT where applicable. After licensed payment gateway fees (~2.5%), 100% of Net Revenue is earmarked at purchase: 60% Partner Animal Shelter Fund, 30% RVM Maintenance & Treat Restocking, and 10% Cloud & Scheduled-Sync Infrastructure.'],
             ['2. Strict Anti-Pay-to-Win Boundary', 'Paw Gems unlock strictly cosmetic or expressive items (hats, habitats, frames, sparkle mood). They never convert to Paw Points and never increase EXP or leaderboard rankings.'],
             ['3. Real-Money & Failed-Payment Protection', 'Unconfirmed e-wallet webhooks or declined cards charge ₱0.00 and credit 0 Gems. Completed Paw Gems deliveries are final except where required by Philippine consumer protection law (DTI) or verified duplicate gateway billing.'],
-            ['4. Machine Treat Zero-Loss Auto-Refund', 'Physical 20g treat redemptions use escrow hold: Spendable Paw Points or Pre-Claim Vouchers deduct only after the tray IR drop-sensor confirms dispense. Any coil jam triggers an automatic local rollback (REF-JAM-xxxx).']
+            ['4. Machine Treat Zero-Loss Auto-Refund', 'Physical Luscious Recipe treat redemptions (Compartment 1 & Compartment 2) use escrow hold: live Spendable Paw Points deduct only after the tray IR drop-sensor confirms dispense. Any coil jam triggers an automatic local rollback (REF-JAM-xxxx) with 0 PP charged.']
           ]
         }
       };
@@ -3325,7 +3272,7 @@
           </div>
           <div>
             <label class="text-[11px] font-bold text-cocoa">Additional Details for Technician (Optional)</label>
-            <input id="report-note-inp" type="text" placeholder="e.g. Packet stuck halfway on Slot A1..." class="w-full mt-1 px-3 py-2 rounded-xl border border-kraft/40 text-xs text-espresso focus:outline-none focus:border-tangerine"/>
+            <input id="report-note-inp" type="text" placeholder="e.g. Luscious Recipe pack stuck halfway in Compartment 1..." class="w-full mt-1 px-3 py-2 rounded-xl border border-kraft/40 text-xs text-espresso focus:outline-none focus:border-tangerine"/>
           </div>
           <button onclick="submitIssueReport()" class="w-full py-2.5 rounded-xl bg-tangerine text-white font-bold text-xs shadow-sm">Submit Report</button>
         </div>
