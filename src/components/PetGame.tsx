@@ -191,7 +191,7 @@ function PetRoomScene({
       ))}
       {petIsUsingChair &&
         furniturePlacements.some(({ item }) => item.petUse === "chair") && (
-          <span className="absolute right-5 top-6 z-20 text-xs text-[#143b2f]/70">
+          <span className="absolute bottom-[37%] left-1/2 z-20 -translate-x-1/2 rounded-full bg-white/75 px-2 py-1 text-[10px] font-medium text-[#143b2f]/75 shadow-sm">
             {name} is resting
           </span>
         )}
@@ -580,6 +580,7 @@ export default function PetGame({
   const openStore = (category: StoreCategoryFilter = "all") => {
     setStoreCategory(category);
     setScreen("store");
+    setPetIsUsingChair(false);
     setCurrencyInfo(null);
     setCustomizeMode(null);
     setIsPlayPanelOpen(false);
@@ -592,6 +593,7 @@ export default function PetGame({
     setPlacementReturnScreen(screen);
     setPlacementItemId(itemId);
     setScreen("rooms");
+    setPetIsUsingChair(false);
     setCustomizeMode(null);
     setIsPlayPanelOpen(false);
     setPetDestination(null);
@@ -1152,6 +1154,7 @@ export default function PetGame({
                   type="button"
                   onClick={() => {
                     setScreen("decorate");
+                    setPetIsUsingChair(false);
                     setPetDestination(null);
                     setCustomizeMode(null);
                     setIsPlayPanelOpen(false);
@@ -1319,10 +1322,10 @@ export default function PetGame({
           : "";
 
   return (
-    <div className="fixed inset-0 z-[60] flex justify-center overflow-hidden bg-[#101915] text-slate-800">
+    <div className="relative flex min-h-0 w-full flex-1 justify-center overflow-hidden bg-[#101915] text-slate-800">
       <div
         ref={gameFrameRef}
-        className="relative flex h-dvh w-full max-w-[430px] flex-col overflow-hidden bg-[#f3eadc] shadow-2xl"
+        className="relative flex h-full min-h-0 w-full flex-col overflow-hidden bg-[#f3eadc] shadow-2xl"
       >
         <header
           className={`z-40 flex shrink-0 items-start justify-between px-4 pb-3 pt-[max(0.75rem,env(safe-area-inset-top))] text-[#143b2f] ${

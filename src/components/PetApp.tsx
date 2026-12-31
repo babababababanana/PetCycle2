@@ -157,7 +157,7 @@ export default function PetApp({ onExitGame }: PetAppProps) {
 
   if (loadedProfile?.userId !== userId) {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-slate-900 text-white">
+      <main className="flex min-h-0 flex-1 items-center justify-center bg-slate-900 text-white">
         <p role="status">Loading your pet...</p>
       </main>
     );
@@ -189,7 +189,7 @@ export default function PetApp({ onExitGame }: PetAppProps) {
           onSetPetColor={setPetColor}
         />
         {showTutorial && (
-          <div className="fixed inset-0 z-[80] flex items-center justify-center bg-slate-950/75 p-4">
+          <div className="absolute inset-0 z-[80] flex items-center justify-center bg-slate-950/75 p-4">
             <section
               role="dialog"
               aria-modal="true"
@@ -262,7 +262,7 @@ export default function PetApp({ onExitGame }: PetAppProps) {
   }
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-slate-900 p-4 text-slate-800">
+    <main className="flex min-h-0 flex-1 items-center justify-center overflow-y-auto bg-slate-900 p-4 text-slate-800">
       <section className="w-full max-w-md rounded-3xl bg-white p-6 shadow-2xl sm:p-8">
         <button
           type="button"

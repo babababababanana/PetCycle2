@@ -115,17 +115,6 @@ export default function CommunityUserMobileApp() {
   const selectedMachine = machines.find((m) => m.id === selectedMachineId);
   const userInitials = getInitials(currentUser?.name || "Juan Dela Cruz");
 
-  if (isPetGameOpen) {
-    return (
-      <PetApp
-        onExitGame={() => {
-          setIsPetGameOpen(false);
-          setActiveTab("home");
-        }}
-      />
-    );
-  }
-
   return (
     <div className="h-dvh min-h-dvh overflow-hidden bg-slate-900 flex flex-col text-slate-800">
       {/* Frame Mode Toggle Bar (Desktop only) */}
@@ -154,11 +143,11 @@ export default function CommunityUserMobileApp() {
       </div>
 
       {/* Main Container - Centered Mobile Frame on Desktop */}
-      <div className="min-h-0 flex-1 flex items-center justify-center p-0 md:p-6 bg-slate-900/70 overflow-y-auto">
+      <div className="min-h-0 flex-1 flex items-center justify-center p-0 md:px-6 md:py-3 bg-slate-900/70 overflow-y-auto">
         <div
           className={`h-full min-h-0 w-full bg-slate-50 flex flex-col relative transition-all overflow-hidden ${
             deviceFrameMode
-              ? "max-h-[860px] max-w-[420px] md:rounded-[44px] shadow-2xl md:border-[10px] md:border-slate-800"
+              ? "max-h-[900px] max-w-[420px] md:rounded-[44px] shadow-2xl md:border-[10px] md:border-slate-800"
               : "max-w-2xl md:rounded-3xl shadow-xl"
           }`}
         >
@@ -169,6 +158,17 @@ export default function CommunityUserMobileApp() {
             </div>
           )}
 
+          {isPetGameOpen ? (
+            <div className="relative flex min-h-0 flex-1">
+              <PetApp
+                onExitGame={() => {
+                  setIsPetGameOpen(false);
+                  setActiveTab("home");
+                }}
+              />
+            </div>
+          ) : (
+            <>
           {/* App Top Bar */}
           <div className="px-4 py-3 bg-white border-b border-slate-100 shrink-0 flex items-center justify-between">
             <Link href="/" className="flex items-center gap-1 group">
@@ -801,6 +801,8 @@ export default function CommunityUserMobileApp() {
                 )}
               </div>
             </div>
+          )}
+            </>
           )}
         </div>
       </div>
