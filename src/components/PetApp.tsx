@@ -14,6 +14,9 @@ interface PetProfile {
 
 interface PetAppProps {
   onExitGame: () => void;
+  isCompanionFollowing: boolean;
+  onEnableCompanion: (profile: PetProfile) => void;
+  onDisableCompanion: () => void;
 }
 
 const PET_PROFILE_STORAGE_KEY = "petcycle_pet_profile_v1";
@@ -31,7 +34,12 @@ function isPetProfile(value: unknown): value is PetProfile {
   );
 }
 
-export default function PetApp({ onExitGame }: PetAppProps) {
+export default function PetApp({
+  onExitGame,
+  isCompanionFollowing,
+  onEnableCompanion,
+  onDisableCompanion,
+}: PetAppProps) {
   const {
     currentUser,
     petGame,
@@ -172,6 +180,7 @@ export default function PetApp({ onExitGame }: PetAppProps) {
         <PetGame
           name={loadedProfile.profile.name}
           species={loadedProfile.profile.species}
+          isCompanionFollowing={isCompanionFollowing}
           isLoggedIn={currentUser?.role === "user"}
           isLoading={!petGameReady}
           progress={petGame}
@@ -187,6 +196,12 @@ export default function PetApp({ onExitGame }: PetAppProps) {
           onEquipStoreItem={equipPetStoreItem}
           onPlaceFurniture={placePetFurniture}
           onSetPetColor={setPetColor}
+          onDisableCompanion={onDisableCompanion}
+          onEnableCompanion={() => {
+            if (loadedProfile.profile) {
+              onEnableCompanion(loadedProfile.profile);
+            }
+          }}
         />
         {showTutorial && (
           <div className="absolute inset-0 z-[80] flex items-center justify-center bg-slate-950/75 p-4">

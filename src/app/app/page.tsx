@@ -6,6 +6,8 @@ import { useRouter } from "next/navigation";
 import { usePetCycleStore } from "@/lib/store";
 import PetCycleLogo from "@/components/PetCycleLogo";
 import PetApp from "@/components/PetApp";
+import PetCompanion from "@/components/PetCompanion";
+import type { PetSpecies } from "@/lib/types";
 import {
   Home,
   MapPin,
@@ -55,11 +57,16 @@ export default function CommunityUserMobileApp() {
     transactions,
     alerts,
     depositItem,
+    petGame,
     logout,
   } = usePetCycleStore();
 
   const [activeTab, setActiveTab] = useState<MobileTab>("home");
   const [isPetGameOpen, setIsPetGameOpen] = useState(false);
+  const [companionProfile, setCompanionProfile] = useState<{
+    name: string;
+    species: PetSpecies;
+  } | null>(null);
 
   // Ensure community user always lands on the "home" tab upon login
   useEffect(() => {
@@ -161,10 +168,17 @@ export default function CommunityUserMobileApp() {
           {isPetGameOpen ? (
             <div className="relative flex min-h-0 flex-1">
               <PetApp
+                isCompanionFollowing={companionProfile !== null}
                 onExitGame={() => {
                   setIsPetGameOpen(false);
                   setActiveTab("home");
                 }}
+                onEnableCompanion={(profile) => {
+                  setCompanionProfile(profile);
+                  setIsPetGameOpen(false);
+                  setActiveTab("home");
+                }}
+                onDisableCompanion={() => setCompanionProfile(null)}
               />
             </div>
           ) : (
@@ -803,6 +817,13 @@ export default function CommunityUserMobileApp() {
             </div>
           )}
             </>
+          )}
+          {companionProfile && !isPetGameOpen && (
+            <PetCompanion
+              name={companionProfile.name}
+              species={companionProfile.species}
+              progress={petGame}
+            />
           )}
         </div>
       </div>

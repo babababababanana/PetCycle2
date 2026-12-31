@@ -108,11 +108,31 @@ body, h1, h2, h3, h4, h5, h6 {
   animation: pet-game-item-enter 180ms ease-out both;
 }
 
+@keyframes pet-character-hop {
+  0%, 100% {
+    transform: translateY(0) scale(1);
+  }
+  25% {
+    transform: translateY(-5px) scale(1.02, 0.97);
+  }
+  55% {
+    transform: translateY(-11px) scale(0.98, 1.03);
+  }
+  78% {
+    transform: translateY(-3px) scale(1.01, 0.99);
+  }
+}
+
+.pet-character-hop {
+  animation: pet-character-hop 460ms ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .pet-game-panel-enter,
   .pet-game-screen-enter,
   .pet-game-fade-enter,
-  .pet-game-item-enter {
+  .pet-game-item-enter,
+  .pet-character-hop {
     animation: none;
   }
 }

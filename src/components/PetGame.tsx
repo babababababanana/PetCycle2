@@ -13,6 +13,7 @@ import {
   Flame,
   Gamepad2,
   Paintbrush,
+  PawPrint,
   Play,
   Recycle,
   ShoppingBag,
@@ -97,6 +98,9 @@ interface PetGameProps {
   onEquipStoreItem: (itemId: string) => boolean;
   onPlaceFurniture: (itemId: string, spot: RoomFurnitureSpot) => boolean;
   onSetPetColor: (color: PetColor) => boolean;
+  isCompanionFollowing: boolean;
+  onEnableCompanion: () => void;
+  onDisableCompanion: () => void;
 }
 
 interface PetRoomSceneProps {
@@ -238,6 +242,9 @@ export default function PetGame({
   onEquipStoreItem,
   onPlaceFurniture,
   onSetPetColor,
+  isCompanionFollowing,
+  onEnableCompanion,
+  onDisableCompanion,
 }: PetGameProps) {
   const [screen, setScreen] = useState<GameScreen>("rooms");
   const [customizeMode, setCustomizeMode] = useState<
@@ -869,6 +876,20 @@ export default function PetGame({
           <Flame className="h-3 w-3 text-orange-600" />
           {visibleStreak}
         </span>
+        <button
+          type="button"
+          onClick={isCompanionFollowing ? onDisableCompanion : onEnableCompanion}
+          aria-label={
+            isCompanionFollowing
+              ? `Stop ${name} from following you around the recycler app`
+              : `Let ${name} follow you around the recycler app`
+          }
+          title={isCompanionFollowing ? "Stop following" : "Follow"}
+          className="inline-flex shrink-0 items-center gap-1 rounded-full bg-white/70 px-2 py-1 font-bold text-emerald-900 transition-colors hover:bg-white"
+        >
+          <PawPrint className="h-3.5 w-3.5" />
+          <span>{isCompanionFollowing ? "Stop" : "Follow"}</span>
+        </button>
       </div>
     </div>
   );
