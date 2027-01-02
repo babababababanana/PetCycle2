@@ -1,5 +1,5 @@
 import React from "react";
-import type { PetConfig } from "./pet";
+import type { PetConfig } from "./Pet Designs/pet";
 
 interface PetCanvasProps {
   config: PetConfig;
@@ -7,7 +7,6 @@ interface PetCanvasProps {
 
 export const PetCanvas: React.FC<PetCanvasProps> = ({ config }) => {
   const {
-    species,
     stage,
     animation,
     expression,
@@ -18,7 +17,7 @@ export const PetCanvas: React.FC<PetCanvasProps> = ({ config }) => {
     showOutline,
   } = config;
 
-  const isLoaf = species === "cat" && stage === "loaf";
+  const isResting = stage === "resting";
   const scale = stage === "baby" ? 0.84 : 1;
   const stroke = showOutline ? palette.outline : "none";
   const strokeWidth = showOutline ? 4.5 : 0;
@@ -84,7 +83,7 @@ export const PetCanvas: React.FC<PetCanvasProps> = ({ config }) => {
       >
         <defs>
           <clipPath id="bodyClip">
-            {isLoaf ? (
+            {isResting ? (
               <rect x="92" y="196" width="176" height="92" rx="46" />
             ) : (
               <ellipse cx="180" cy="242" rx="74" ry="64" />
@@ -128,7 +127,7 @@ export const PetCanvas: React.FC<PetCanvasProps> = ({ config }) => {
         </g>
 
         {/* Paws / Legs (hidden in loaf mode) */}
-        {!isLoaf && (
+        {!isResting && (
           <g>
             <rect
               className={animation === "walk" ? "leg-a" : ""}
@@ -157,7 +156,7 @@ export const PetCanvas: React.FC<PetCanvasProps> = ({ config }) => {
 
         {/* Body + Pattern Layer */}
         <g>
-          {isLoaf ? (
+          {isResting ? (
             <rect
               x="92"
               y="196"

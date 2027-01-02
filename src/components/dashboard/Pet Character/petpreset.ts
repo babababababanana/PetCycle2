@@ -1,4 +1,4 @@
-import type { FurPatternPreset } from "./pet";
+import type { FurPatternPreset } from "./Pet Designs/pet";
 
 export const PET_PRESETS: FurPatternPreset[] = [
   // DOG PRESETS (inspired by your dog sheets)

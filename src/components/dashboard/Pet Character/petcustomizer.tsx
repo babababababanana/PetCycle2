@@ -9,7 +9,7 @@ import {
   PetSpecies,
   PetStage,
   TailStyle,
-} from "./pet";
+} from "./Pet Designs/pet";
 
 interface PetCustomizerProps {
   config: PetConfig;
@@ -56,8 +56,7 @@ export const PetCustomizer: React.FC<PetCustomizerProps> = ({
     });
   };
 
-  const stages: PetStage[] =
-    config.species === "cat" ? ["baby", "adult", "loaf"] : ["baby", "adult"];
+  const stages: PetStage[] = ["baby", "adult", "resting"];
   const animations: PetAnimation[] = ["idle", "walk", "eat", "pet"];
   const expressions: PetExpression[] = ["cute", "happy", "grumpy", "shy"];
 
