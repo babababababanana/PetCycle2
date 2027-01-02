@@ -1,6 +1,6 @@
 "use client";
 import React, { useState } from "react";
-import PetCycleLogo from "./PetCycleLogo";
+import PetCycleLogo from "./dashboard/Pet Character/PetCycleLogo";
 import { Menu, X } from "lucide-react";
 import InstallAppButton from "./InstallAppButton";
 

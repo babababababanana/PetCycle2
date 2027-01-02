@@ -4,9 +4,9 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { usePetCycleStore } from "@/lib/store";
-import PetCycleLogo from "@/components/PetCycleLogo";
-import PetApp from "@/components/PetApp";
-import PetCompanion from "@/components/PetCompanion";
+import PetCycleLogo from "@/components/dashboard/Pet Character/PetCycleLogo";
+import PetApp from "@/components/dashboard/Pet Character/PetApp";
+import PetCompanion from "@/components/dashboard/Pet Character/PetCompanion";
 import type { PetSpecies } from "@/lib/types";
 import {
   Home,

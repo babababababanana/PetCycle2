@@ -5,7 +5,7 @@ import type {
   PointerEvent as ReactPointerEvent,
   RefObject,
 } from "react";
-import PetSprite from "@/components/PetSprite";
+import PetSprite from "@/components/dashboard/Pet Character/PetSprite";
 import type {
   PetColorOption,
   PetCondition,

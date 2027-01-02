@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { PointerEvent as ReactPointerEvent } from "react";
-import PetSprite from "@/components/PetSprite";
+import PetSprite from "@/components/dashboard/Pet Character/PetSprite";
 import { PET_COLORS, PET_STORE_ITEMS } from "@/lib/pet-game";
 import type { PetGameProgress, PetSpecies } from "@/lib/types";
 

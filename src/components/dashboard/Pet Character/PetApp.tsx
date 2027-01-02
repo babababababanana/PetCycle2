@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
 import { ArrowLeft, Cat, Dog } from "lucide-react";
-import PetGame from "@/components/PetGame";
+import PetGame from "@/components/dashboard/Pet Character/PetGame";
 import { usePetCycleStore } from "@/lib/store";
 import type { PetSpecies } from "@/lib/types";
 

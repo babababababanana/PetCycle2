@@ -21,8 +21,8 @@ import {
   Trophy,
   X,
 } from "lucide-react";
-import PetStore from "@/components/PetStore";
-import PetCharacter from "@/components/PetCharacter";
+import PetStore from "@/components/dashboard/Pet Character/PetStore";
+import PetCharacter from "@/components/dashboard/Pet Character/PetCharacter";
 import {
   PET_COLORS,
   PET_DAILY_MOOD_DECAY,

@@ -19,7 +19,7 @@ import {
   Building2,
   ChevronRight,
 } from "lucide-react";
-import PetCycleLogo from "@/components/PetCycleLogo";
+import PetCycleLogo from "@/components/dashboard/Pet Character/PetCycleLogo";
 import { usePetCycleStore } from "@/lib/store";
 
 export interface NavItem {

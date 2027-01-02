@@ -1,5 +1,5 @@
 import React from "react";
-import PetCycleLogo from "./PetCycleLogo";
+import PetCycleLogo from "./dashboard/Pet Character/PetCycleLogo";
 import { Mail } from "lucide-react";
 
 export default function Footer() {
